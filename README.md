@@ -161,6 +161,8 @@ If you want to work on the plugin, or use its pandoc filter on its own:
   Sans, which comes with the plugin.
 - **LaTeX for a journal** - A body with `\cite` commands, ready for a journal's
   or conference's own class.
+- **Embedded notes come along** - Write a chapter as `![[Method]]` and
+  `![[Results]]`, and the export has their text, citations included.
 
 ### 5.2 Citations
 
@@ -188,8 +190,7 @@ If you want to work on the plugin, or use its pandoc filter on its own:
 - **Comments stay behind** - `%%…%%` and `<!-- … -->` never leave the vault.
 - **Only the properties that matter** - Tags and the rest of your properties
   stay out of the file.
-- **No Obsidian leftovers** - Block IDs, tags, embedded notes and plugin blocks
-  are left out.
+- **No Obsidian leftovers** - Block IDs, tags and plugin blocks are left out.
 
 ### 5.4 Your institution's rules
 
@@ -216,7 +217,8 @@ sense inside Obsidian:
 | `![[figure.png\|300]]`, `![[figure.png\|A chart\|300]]` | The image, 300 pixels wide. |
 | `![A chart](figure.png)` | The image, wherever it is in your vault, as Obsidian finds it. |
 | An image with `*Sales by month.*` on the line right under it | A figure, with "Sales by month." as its caption. An image on its own gets no caption: its alt text is for readers who can't see it. A Markdown export keeps the image and the line in italics as you wrote them. |
-| An embedded note, PDF or canvas | Left out. It only works inside your vault. |
+| `![[Method]]`, `![[Method#Sampling]]`, `![[Method#^abc123]]` | The text Obsidian shows there: the whole note, the heading with its section, or the paragraph or list item with that block ID. A whole note leaves out its H1 on the first line, which is its title, so a chapter fits under your own heading for it. The embedded note's properties and comments stay behind, like the note's own. |
+| An embedded PDF or canvas | Left out. It only works inside your vault. |
 | `dataview`, `dataviewjs`, `tasks`, `query` and `base` blocks | Left out. Outside Obsidian, they'd only show their query. |
 | `> [!note] Title` | A quote with the title in bold. A callout without a title is a plain quote. |
 | One newline | A line break, as Obsidian shows it, unless you turned on strict line breaks. |
@@ -410,8 +412,8 @@ comparing its SHA-256 hash, a fingerprint of the file's contents.
 
 ### 11.1 What it reads
 
-- **Notes:** The note you export, and the citation keys of the notes it links
-  to. For **Insert citation**, the citation key property of your notes, to
+- **Notes:** The note you export, the notes it embeds, and the citation keys
+  of the notes it links to. For **Insert citation**, the citation key property of your notes, to
   link to a paper's note.
 - **Bibliography:** The `.bib` file you set in **Bibliography**, when you
   export and when you insert a citation, and any `--bibliography` in **Pandoc

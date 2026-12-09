@@ -3,6 +3,18 @@
 What changed in each release of Due Credit, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- An embedded note goes into the export. `![[Method]]` brings the whole
+  note, `![[Method#Sampling]]` that heading and its section, and
+  `![[Method#^abc123]]` the paragraph or list item with that block ID, as
+  Obsidian shows them. A whole note comes without its H1 on the first line,
+  which is its title, so a chapter fits under your own heading for it.
+  Citations in the embedded text are checked and cited
+  like your own, and its properties and comments stay behind. Before, an
+  embedded note was left out of the export, so check a note that embeds
+  something you didn't mean to send.
+
 ## 1.9.1
 
 - A `%%comment%%` stays out of an export in more kinds of note. A line

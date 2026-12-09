@@ -1,5 +1,5 @@
 // Export a note: read it, make it pandoc's markdown, and run pandoc.
-import { existsSync, realpathSync } from 'fs';
+import { existsSync, readFileSync, realpathSync } from 'fs';
 import { readFile } from 'fs/promises';
 import { homedir } from 'os';
 import path, { basename, dirname, isAbsolute, join } from 'path';
@@ -95,6 +95,16 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 			const dest = app.metadataCache.getFirstLinkpathDest(linkpath, file.path);
 			if (!dest) return null;
 			return { path: dest.path, file: pandoc.see(adapter.getFullPath(dest.path)), frontmatter: app.metadataCache.getFileCache(dest)?.frontmatter };
+		},
+		// An embedded note, from disk, and never the note itself: Obsidian
+		// shows nothing for a note that embeds itself.
+		read: (path) => {
+			if (path === file.path) return null;
+			try {
+				return readFileSync(adapter.getFullPath(path), 'utf8');
+			} catch {
+				return null;
+			}
 		},
 		// Not exported without them: the author and date would go missing without a word.
 		parseYaml: (yaml) => {
