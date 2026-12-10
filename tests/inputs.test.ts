@@ -70,6 +70,14 @@ describe('exportInputs', () => {
 		expect(exportInputs('docx', { ...settings, bibliography: 'lib.json' }, null, where())).toEqual({ problem: expect.stringContaining("isn't one") as unknown });
 	});
 
+	it('finds a style path from the vault, the setting’s as a note’s, and says a web address plainly', () => {
+		const styled = new Set([...files, '/v/Styles/journal.csl']);
+		const at = { ...where(), exists: (path: string) => styled.has(path) };
+		expect(exportInputs('docx', { ...settings, csl: 'Styles/journal.csl' }, null, at)).toMatchObject({ csl: '/v/Styles/journal.csl' });
+		expect(exportInputs('docx', settings, { csl: 'https://www.zotero.org/styles/apa' }, at)).toEqual({ problem: expect.stringContaining("This note's csl property is a web address") as unknown });
+		expect(exportInputs('docx', { ...settings, csl: 'https://www.zotero.org/styles/apa' }, null, at)).toEqual({ problem: expect.stringContaining('Citation style is a web address') as unknown });
+	});
+
 	it('exports without citations with no bibliography set', () => {
 		expect(exportInputs('md', { ...settings, bibliography: '' }, null, where())).toMatchObject({ bibliography: null });
 	});

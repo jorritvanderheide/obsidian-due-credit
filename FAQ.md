@@ -288,6 +288,14 @@ there. Use the name of a style Zotero has installed, such as `apa`, or a path
 from your vault. Take the property out, and the note exports with the
 setting's style or template.
 
+### "… is a web address, and Due Credit doesn't download anything. …"
+
+**Citation style**, or a note's `csl` property, names a style by its web
+address, like `https://www.zotero.org/styles/apa`. Pandoc would download it,
+and Due Credit doesn't go online. Install the style in Zotero and use its
+name, `apa`, or download the `.csl` file and give its path, from your vault
+or starting with `/` or `~`.
+
 ### How do I change the PDF's font, paper size or margins?
 
 With **Pandoc arguments**: `-V "mainfont=TeX Gyre Pagella"` for a font you

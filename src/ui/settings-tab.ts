@@ -2,9 +2,9 @@ import { existsSync } from 'fs';
 import { homedir } from 'os';
 import path, { join } from 'path';
 import { FileSystemAdapter, Notice, PluginSettingTab, type App, type SettingDefinitionItem } from 'obsidian';
-import { findOnPath, installedStyles, isFile, keyPropertyStatus, pandocFor, settingPath, stylePath } from 'obsidian-citation-core';
+import { findOnPath, installedStyles, isFile, keyPropertyStatus, pandocFor, settingPath } from 'obsidian-citation-core';
 import { refused, splitArgs } from '../core/arguments';
-import { bibliographyProblem, choosePdfEngine } from '../core/inputs';
+import { bibliographyProblem, choosePdfEngine, noteStylePath, webStyle } from '../core/inputs';
 import { loadSettings, type Settings } from '../core/settings';
 import { pickStyle } from './style-picker';
 import type DueCredit from '../main';
@@ -78,9 +78,11 @@ export class SettingsTab extends PluginSettingTab {
 	}
 
 	private cslStatus(): string {
+		const adapter = this.app.vault.adapter;
 		const value = this.plugin.settings.csl;
-		if (value === '') return '';
-		const path = stylePath(value, homedir());
+		if (value === '' || !(adapter instanceof FileSystemAdapter)) return '';
+		if (/^[a-z][a-z0-9+.-]*:\/\//i.test(value)) return ` ⚠ ${webStyle(false)}`;
+		const path = noteStylePath(value, adapter.getBasePath(), homedir());
 		return existsSync(path) ? '' : ` ⚠ There's no citation style at ${path}.`;
 	}
 

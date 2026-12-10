@@ -107,6 +107,9 @@ first.
   it, so `@marsh2024` and Enter cite marsh2024, not marsh2024a. Enter on a
   bare `@marsh2024` meant as pandoc's own in-text citation turns it into a
   link too; Escape keeps it as written.
+- A path under **Citation style** is found from your vault, as a note's `csl`
+  property is: `Styles/journal.csl` didn't work there before. A style given
+  as a web address says plainly that Due Credit doesn't download anything.
 
 ## 1.9.1
 
