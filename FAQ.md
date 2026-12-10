@@ -318,9 +318,24 @@ a full path, or one starting with `~`.
 
 ### How do I change the PDF's font, paper size or margins?
 
-With **Pandoc arguments**: `-V "mainfont=TeX Gyre Pagella"` for a font you
-have installed, `-V papersize=letter` for US letter, and
-`-V geometry:margin=2.5cm` for the margins.
+It depends on the program that makes your PDF, which Settings → Due Credit
+→ **Pandoc** names. With xelatex, add to **Pandoc arguments**:
+`-V "mainfont=TeX Gyre Pagella"` for a font you have installed,
+`-V papersize=letter` for US letter, and `-V geometry:margin=2.5cm` for the
+margins.
+
+With typst, the font works the same way, and US letter is
+`-V papersize=us-letter`. Typst stops at `papersize=letter`, and it leaves
+`-V geometry:…` out. For the margins, put them in a file of their own, like
+`margins.yaml` in your vault:
+
+```yaml
+margin:
+  x: 2.5cm
+  y: 2.5cm
+```
+
+Then add `--metadata-file=margins.yaml` to **Pandoc arguments**.
 
 ### Why can't I save the export inside my vault?
 
