@@ -26,8 +26,9 @@ Due Credit does only a few things:
   Pandoc arguments set, it asks pandoc which files they would read
   (`--dump-args`).
 - It reads that note, the notes it embeds, the citation keys of the notes it
-  links to, your bibliography, your citation style and Word template,
-  whether strict line breaks are on in your vault's settings, and the folders
+  links to, your bibliography and any under Pandoc arguments, your citation
+  style and Word template or the ones a note's `csl` and `reference-doc`
+  properties name, whether strict line breaks are on in your vault's settings, and the folders
   on your PATH, and on a Mac the folders its installers use, to find pandoc,
   and xelatex or typst for a PDF. Insert citation and typing
   `@` read the citation key property of your notes. The settings tab reads
@@ -46,7 +47,9 @@ details. Anything that does one of these is a security problem:
 
 - makes Due Credit run a program other than pandoc,
 - makes it write somewhere you didn't choose,
-- lets the text of a note change what pandoc reads, writes or runs,
+- lets the text of a note make pandoc write or run anything, or read
+  anything beyond what the note shows and embeds and the style and Word
+  template its `csl` and `reference-doc` properties name,
 - or makes Due Credit connect to the internet.
 
 The plugin directory's health report warns that Due Credit executes programs

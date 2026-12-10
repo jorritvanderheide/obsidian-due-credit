@@ -77,8 +77,12 @@ export interface ExportInputs {
 	referenceDoc: string | null;
 	/** Your Pandoc arguments, none of them refused, and without LaTeX's citation commands. */
 	extra: string[];
-	/** Whether any bibliography is given, the setting's or one under Pandoc arguments: then every lost citation is worth a word. */
-	cites: boolean;
+	/**
+	 * Every bibliography pandoc gets, the setting's and any under your Pandoc
+	 * arguments, each a .bib that's there, for the export to read the keys
+	 * of. With one, every lost citation is worth a word.
+	 */
+	bibliographies: string[];
 	/** The PDF engine when your arguments name none; unset for Word and Markdown, and for an engine of yours. */
 	pdfEngine?: 'xelatex' | 'typst';
 }
@@ -145,11 +149,15 @@ export function exportInputs(
 	if (other !== undefined) {
 		return { problem: `Your Pandoc arguments give ${other} as a bibliography, and Due Credit reads keys only from a .bib file, so no link to a paper in it would become a citation. Use Better BibTeX's .bib export there instead.` };
 	}
-	const cites = bibliography !== null || yours.length > 0;
-	if (format !== 'pdf') return { bibliography, csl, referenceDoc, extra, cites };
+	const gone = yours.find((path) => !exists(path));
+	if (gone !== undefined) {
+		return { problem: `Your Pandoc arguments give ${gone} as a bibliography, and there's no file there. Fix the path, or take it out of Pandoc arguments in Settings → Due Credit.` };
+	}
+	const bibliographies = [...(bibliography === null ? [] : [bibliography]), ...yours];
+	if (format !== 'pdf') return { bibliography, csl, referenceDoc, extra, bibliographies };
 	const engine = choosePdfEngine(extra, onPath);
 	if (engine.kind === 'none') {
 		return { problem: "A PDF needs xelatex, which comes with a TeX distribution, or typst, and Due Credit can't find either. Install one, and restart Obsidian so it sees it. Word and Markdown work without them." };
 	}
-	return { bibliography, csl, referenceDoc, extra, cites, ...(engine.kind === 'found' ? { pdfEngine: engine.engine } : {}) };
+	return { bibliography, csl, referenceDoc, extra, bibliographies, ...(engine.kind === 'found' ? { pdfEngine: engine.engine } : {}) };
 }

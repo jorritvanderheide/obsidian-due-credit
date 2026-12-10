@@ -7,6 +7,7 @@ import path, { basename, dirname, join } from 'path';
 import { remote, shell } from 'electron';
 import { FileSystemAdapter, MarkdownView, Notice, parseYaml, type TFile } from 'obsidian';
 import {
+	bibEntries,
 	checkArgs,
 	ExportError,
 	findOnPath,
@@ -69,7 +70,7 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 		onPath: (name) => findOnPath(name, process.env, path, isFile, process.platform),
 	});
 	if ('problem' in inputs) throw new ExportError(inputs.problem);
-	const { bibliography, csl, referenceDoc, extra, pdfEngine, cites } = inputs;
+	const { bibliography, csl, referenceDoc, extra, pdfEngine, bibliographies } = inputs;
 
 	const pandoc = await pandocFor(settings.pandocPath, vault, SETTINGS);
 	// Every export, for a pandoc that turns some citations into text.
@@ -100,8 +101,19 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 		extra,
 	};
 
+	// The keys, for the filter, read here: in Lua it would open the files by
+	// their bytes, which on Windows can miss one under a user folder like Jörg's.
+	const keys: string[] = [];
+	for (const path of bibliographies) {
+		try {
+			keys.push(...bibEntries(await readFile(path, 'utf8')).map((entry) => entry.key));
+		} catch {
+			throw new ExportError(`Due Credit couldn't read the bibliography at ${path}. Check that the file is there and that you can open it.`);
+		}
+	}
+
 	// One folder of pandoc's files for the check and the export.
-	const done = await withFiles(prepared, async (files) => {
+	const done = await withFiles({ ...prepared, bibliographyKeys: bibliographies.length > 0 ? keys : undefined }, async (files) => {
 		// The citations about to come out as plain text, as the filter itself
 		// reports them. Asked whenever there's a bibliography, so an empty one
 		// can't lose them all without a word; without any, every link is meant
@@ -109,7 +121,7 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 		const report = await runCheck(pandoc, checkArgs({ ...files, ...reading, output: files.checked }), prepared.markdown, files.checked);
 		const lost = lostCitations(report, prepared.linkOf);
 		const count = lost.papers.length + lost.unresolved.length;
-		if ((cites || report.keys.length > 0) && count > 0 && !(await confirmLost(context, lost, count, report.keys))) return null;
+		if (bibliographies.length > 0 && count > 0 && !(await confirmLost(context, lost, count, report.keys))) return null;
 
 		const output = await askOutput(context, file, format, vault);
 		if (output === null) return null;

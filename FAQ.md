@@ -125,6 +125,19 @@ only from a `.bib`, so every link to a paper in that file would come out as
 plain text. Export that library from Zotero as Better BibTeX too, and give
 pandoc the `.bib`.
 
+### "Your Pandoc arguments give … as a bibliography, and there's no file there. …"
+
+A `--bibliography` or `-M bibliography=` under **Pandoc arguments** names a
+file that isn't there. A path that doesn't start with `/`, `C:\` or `~`
+starts from your vault. Fix the path, or take it out and use **Bibliography**
+instead.
+
+### "Due Credit couldn't read the bibliography at …. Check that the file is there and that you can open it."
+
+The bibliography is there, but Due Credit couldn't open it. Usually another
+program has it locked, or your user account isn't allowed to read it. Check
+that you can open the file in a text editor, then export again.
+
 ### "There's no citation style at …"
 
 A style name like `apa` is looked up in Zotero's styles folder,

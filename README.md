@@ -471,12 +471,13 @@ doesn't send anything anywhere.
   to link to a paper's note.
 - **Bibliography:** The `.bib` file you set in **Bibliography**, when you
   export, when you insert a citation, and while you search for one after `@`.
-  Pandoc also reads any `--bibliography` in **Pandoc arguments** when you
-  export.
+  Due Credit and pandoc also read any `--bibliography` in **Pandoc
+  arguments** when you export.
 - **Citation style:** From Zotero's styles folder (`~/Zotero/styles`), or the
-  `.csl` file you set. When you click **Choose a citation style**, the name
+  `.csl` file you set, or the one a note's `csl` property names. When you click **Choose a citation style**, the name
   of every style in that folder.
-- **Word template:** The `.docx` you set, if any.
+- **Word template:** The `.docx` you set, if any, or the one a note's
+  `reference-doc` property names.
 - **Obsidian's settings:** Whether strict line breaks are on, from the vault's
   `app.json`.
 - **The settings tab:** The properties of every note, when Obsidian starts

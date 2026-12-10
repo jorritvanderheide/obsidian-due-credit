@@ -56,7 +56,7 @@ describe('exportInputs', () => {
 	const settings = { bibliography: 'lib.bib', csl: 'apa', referenceDoc: 'uni.docx', extraArgs: '' };
 
 	it('takes the settings’ files, and the Word template only for Word', () => {
-		expect(exportInputs('docx', settings, null, where())).toEqual({ bibliography: '/v/lib.bib', csl: '/home/a/Zotero/styles/apa.csl', referenceDoc: '/v/uni.docx', extra: [], cites: true });
+		expect(exportInputs('docx', settings, null, where())).toEqual({ bibliography: '/v/lib.bib', csl: '/home/a/Zotero/styles/apa.csl', referenceDoc: '/v/uni.docx', extra: [], bibliographies: ['/v/lib.bib'] });
 		expect(exportInputs('md', settings, null, where())).toMatchObject({ referenceDoc: null });
 	});
 
@@ -84,8 +84,9 @@ describe('exportInputs', () => {
 
 	it('checks a bibliography under Pandoc arguments as it checks the setting’s', () => {
 		expect(exportInputs('docx', { ...settings, bibliography: '', extraArgs: '--bibliography=~/Zotero/lib.json' }, null, where())).toEqual({ problem: expect.stringContaining('/home/a/Zotero/lib.json as a bibliography') as unknown });
-		expect(exportInputs('md', { ...settings, bibliography: '', extraArgs: '--bibliography=lib.bib' }, null, where())).toMatchObject({ cites: true });
-		expect(exportInputs('md', { ...settings, bibliography: '' }, null, where())).toMatchObject({ cites: false });
+		expect(exportInputs('md', { ...settings, bibliography: '', extraArgs: '--bibliography=lib.bib' }, null, where())).toMatchObject({ bibliographies: ['/v/lib.bib'] });
+		expect(exportInputs('md', { ...settings, bibliography: '', extraArgs: '-M bibliography=~/lab.bib' }, null, where())).toEqual({ problem: expect.stringContaining("give /home/a/lab.bib as a bibliography, and there's no file there") as unknown });
+		expect(exportInputs('md', { ...settings, bibliography: '' }, null, where())).toMatchObject({ bibliographies: [] });
 	});
 
 	it('refuses an argument that changes what Due Credit decides', () => {

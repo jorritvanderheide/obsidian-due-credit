@@ -113,6 +113,12 @@ first.
 - On Windows, `~\` is your home folder too, in the settings and under
   **Pandoc arguments**, and the settings show a Windows path as an example
   next to `~`.
+- Due Credit reads the keys in your bibliography itself and hands them to
+  its filter. On Windows, a bibliography under a user folder with a letter
+  like ö in its name could go unread, and every citation came out as plain
+  text. `-M bibliography=~/lab.bib` under **Pandoc arguments** did the same.
+  A bibliography there that isn't where it says stops the export with a
+  message.
 
 ## 1.9.1
 
