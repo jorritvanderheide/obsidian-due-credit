@@ -49,9 +49,14 @@ export function choosePdfEngine(extra: string[], onPath: (name: string) => strin
 }
 
 /**
- * What to say about a citation style given as a web address: pandoc would
- * download it, and Due Credit goes online for nothing, as its disclosure says.
+ * Whether a citation style is given as a web address, which pandoc would
+ * download: Due Credit goes online for nothing, as its disclosure says.
  */
+export function isWebAddress(value: string): boolean {
+	return /^[a-z][a-z0-9+.-]*:\/\//i.test(value);
+}
+
+/** What to say about a citation style that `isWebAddress`. */
 export function webStyle(note: boolean): string {
 	const where = note ? "This note's csl property" : 'Settings → Due Credit → Citation style';
 	return `${where} is a web address, and Due Credit doesn't download anything. Install the style in Zotero and use its name, or download the .csl file and give its path.`;
@@ -126,7 +131,7 @@ export function exportInputs(
 	}
 	let csl: string | null = null;
 	const style = own.csl ?? (settings.csl || null);
-	if (style !== null && /^[a-z][a-z0-9+.-]*:\/\//i.test(style)) {
+	if (style !== null && isWebAddress(style)) {
 		return { problem: webStyle(own.csl !== null) };
 	}
 	if (own.csl !== null) {

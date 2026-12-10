@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bibliographyProblem, choosePdfEngine, exportInputs, missingNoteFile, noteOverrides, noteStylePath, type Where } from '../src/core/inputs';
+import { bibliographyProblem, choosePdfEngine, exportInputs, isWebAddress, missingNoteFile, noteOverrides, noteStylePath, type Where } from '../src/core/inputs';
 
 describe('choosePdfEngine', () => {
 	const on = (...names: string[]) => (name: string) => (names.includes(name) ? `/bin/${name}` : null);
@@ -40,6 +40,15 @@ describe('missingNoteFile', () => {
 	});
 });
 
+
+describe('isWebAddress', () => {
+	it('is an address with a scheme, and no path, on Windows either', () => {
+		expect(isWebAddress('https://www.zotero.org/styles/apa')).toBe(true);
+		expect(isWebAddress('apa')).toBe(false);
+		expect(isWebAddress('C:\\Styles\\apa.csl')).toBe(false);
+		expect(isWebAddress('C:/Styles/apa.csl')).toBe(false);
+	});
+});
 
 describe('bibliographyProblem', () => {
 	it('says when the file is of another kind, or not there, and nothing when it is a .bib that is', () => {

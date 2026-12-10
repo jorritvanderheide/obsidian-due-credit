@@ -40,7 +40,7 @@ These paths are in the core's repository, not this one.
 | `src/core/citations.ts` | Reading the filter's report and sorting the citations about to be lost, the key a missing one most likely was, and whether any note has the key property. |
 | `src/core/bibliography.ts` | A `.bib`'s works as the picker shows them: key, names, year and title. |
 | `src/core/writing.ts` | Writing a citation, and a page into one, with the locator words held to the filter's, and finding an `@` being typed. |
-| `src/core/document.ts` | The document's metadata, pandoc's arguments for each format and for the check, the PDF's look, and what pandoc's error output means. |
+| `src/core/document.ts` | The document's metadata, how every run reads a note and the check's arguments (`readingArgs`, `citingArgs`, `checkArgs`), and what pandoc's error output means. |
 | `src/core/paths.ts` | Settings paths, `~`, where a citation style is, whether a file is a `.bib`, what to say when a file isn't there, and whether a path is inside the vault. |
 | `src/core/installed.ts` | Which pandoc runs (`pandocExecutable`), which versions work, and finding a program on the PATH. |
 | `src/pandoc.ts` | Running pandoc, the check before a run (`runCheck`), and writing its files to a temporary folder. |
@@ -48,8 +48,9 @@ These paths are in the core's repository, not this one.
 | `pandoc/` | The Lua filters. |
 | `fonts/` | Open Sans, for PDF. |
 
-**Every decision belongs in the core.** `commands/` and `ui/` wire it to
-Obsidian and decide nothing.
+**Every decision is pure and tested.** One every plugin shares is in the
+core, and one only Due Credit makes is in its own `src/core/`. `commands/` and
+`ui/` wire them to Obsidian and decide nothing.
 
 ## An export, from start to finish
 
