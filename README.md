@@ -241,6 +241,11 @@ The reference list is headed References, or Bibliography under a style that
 cites in footnotes. To call it something else, like Literatuur in a Dutch text,
 set `reference-section-title` in the note's properties.
 
+Citations and the reference list arrive as ordinary text, in your citation
+style. They aren't Zotero fields that update in Word, so a change goes in the
+note, and you export again. See the
+[FAQ](FAQ.md#can-i-update-the-citations-in-word-as-with-zoteros-word-plugin).
+
 <br/>
 
 ## 7 Citations

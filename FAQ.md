@@ -174,6 +174,17 @@ applied, because the class decides.
 
 ## The exported file
 
+### Can I update the citations in Word, as with Zotero's Word plugin?
+
+No. In the Word file, a citation and the reference list are ordinary text,
+formatted in your citation style. Zotero's Word plugin writes fields that it
+can update later, and that needs Zotero running while the file is made. Due
+Credit only reads your bibliography and never talks to Zotero.
+
+Your note is where the citations live. If a supervisor asks for a change,
+make it in the note and export again. Comments in the Word file are only for
+you to read: copy what you want to keep into the note first.
+
 ### Why aren't my tags and properties in the Word file?
 
 That's on purpose. Word keeps every property pandoc gives it inside the file,
