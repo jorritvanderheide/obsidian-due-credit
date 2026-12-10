@@ -73,9 +73,9 @@ Due Credit needs Obsidian 1.13 or later, on desktop.
 2. **Cite something.** In a note, run **Insert citation** and pick a paper
    from your bibliography, or press Tab to add a page. It writes a link to
    the paper by its citation key:
-   `Archives shape what can be known [[marsh2024]].` You can also type `@`
-   and part of an author, title or key, like `@marsh`, and pick the paper
-   from the list that opens. Typing the link yourself works just as well.
+   `Archives shape what can be known [[marsh2024]].` You can also type `@`,
+   which opens a list of your papers, and then part of an author, title or
+   key, like `@marsh`, to narrow it down. Typing the link yourself works just as well.
 3. **Export it.** Run **Export to Word**, or right-click the note and choose it
    from the menu. Pick where to save it, and open the file. The sentence now
    reads "Archives shape what can be known (Marsh 2024).", and there's a
@@ -177,8 +177,8 @@ If you want to work on the plugin, or use its pandoc filter on its own:
 - **Insert citation** - Pick a paper from your bibliography and get
   `[[citekey]]`, linked to the paper's note when it has one. Press Tab in the
   picker to add a page.
-- **Type @ to cite** - Type `@marsh` in a sentence and pick the paper from
-  the list that opens. Enter writes the same link as **Insert citation**, and
+- **Type @ to cite** - Type `@` in a sentence, and a list of your papers
+  opens. Go on typing, like `@marsh`, to narrow it down. Enter writes the same link as **Insert citation**, and
   Escape keeps what you typed. Type `-@marsh` for a citation without the
   author, and `@marsh#12` for page 12. An `@` inside a word, like an email
   address, or in code opens nothing.

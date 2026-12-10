@@ -1,4 +1,5 @@
-// Type @ to cite. What follows it searches the bibliography by the same text
+// Type @ to cite. The list opens on the @, with every work in the
+// bibliography's order, and what follows it searches the bibliography by the same text
 // as Insert citation's picker, though word for word where the picker matches
 // loosely, since Enter here replaces what you typed, and picking a work puts
 // the same link in its place.
@@ -45,12 +46,12 @@ export class CitationSuggest extends EditorSuggest<Entry> {
 		return { start: { line: cursor.line, ch: found.from }, end: cursor, query: found.query };
 	}
 
-	/** Every work the search finds by author, year, title or key, best first (`orderWorks`). */
+	/** Every work the search finds by author, year, title or key, best first (`orderWorks`), or every work for a lone `@`. */
 	async getSuggestions(context: EditorSuggestContext): Promise<Entry[]> {
 		const search = prepareSimpleSearch(context.query);
 		const found: { entry: Entry; score: number }[] = [];
 		for (const entry of await worksToSuggest(this.host)) {
-			const match = search(workText(entry));
+			const match = context.query === '' ? { score: 0 } : search(workText(entry));
 			if (match) found.push({ entry, score: match.score });
 		}
 		return orderWorks(context.query, found);
