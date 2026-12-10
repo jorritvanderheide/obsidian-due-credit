@@ -144,7 +144,7 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 	});
 	if (done === null) return;
 
-	settings.lastFolder = dirname(done.output);
+	context.settings.lastFolder = dirname(done.output);
 	await context.saveSettings();
 	exported(done.output, done.warnings);
 }
