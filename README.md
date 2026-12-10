@@ -40,8 +40,10 @@ that only makes sense in Obsidian, like your comments and tags, stays behind.
    runs inside Obsidian, and it makes Word, Markdown and LaTeX files.
 2. **For PDF, install pandoc and a TeX distribution** that includes xelatex,
    such as [TeX Live](https://tug.org/texlive/) or
-   [MiKTeX](https://miktex.org/). You can skip this if you only need Word,
-   Markdown or LaTeX.
+   [MiKTeX](https://miktex.org/). A TeX distribution is a large download. If
+   you'd rather not, install [typst](https://typst.app/open-source/), a single
+   small program, and Due Credit uses that instead. You can skip this if you
+   only need Word, Markdown or LaTeX.
 3. **For citations, export a `.bib` file from Zotero** with
    [Better BibTeX](https://retorque.re/zotero-better-bibtex/)'s auto-export
    turned on, so it stays up to date as you add papers. A CSL JSON file
@@ -161,7 +163,7 @@ If you want to work on the plugin, or use its pandoc filter on its own:
   tab.
 - **Export again** - Send a draft to the same file as last time, without the
   save dialog.
-- **A PDF that looks good** - Typeset with xelatex on A4, left-aligned, in Open
+- **A PDF that looks good** - Typeset with xelatex, or typst, on A4, left-aligned, in Open
   Sans, which comes with the plugin.
 - **LaTeX for a journal** - A body with `\cite` commands, ready for a journal's
   or conference's own class.
@@ -356,7 +358,7 @@ you already use. You can set your own in Settings → Hotkeys.
   citation at the cursor, for when your sentence already names them. Run it
   again to put them back.
 - `Due Credit: Export to Word` - A `.docx` with citations and a reference list.
-- `Due Credit: Export to PDF` - The same, typeset with xelatex.
+- `Due Credit: Export to PDF` - The same, typeset with xelatex, or with typst when there's no TeX on your computer.
 - `Due Credit: Export to Markdown` - Plain Markdown under its title, with
   citations, for pasting elsewhere.
 - `Due Credit: Export to LaTeX` - A body with `\cite` commands, for a journal's
@@ -377,7 +379,7 @@ its tab, so you can export a note without opening it.
 
 | Setting | Default | |
 | --- | --- | --- |
-| **Pandoc** | `pandoc` | If you installed pandoc, this can usually stay `pandoc`. If Due Credit doesn't find it, give its full path. Without pandoc installed, Due Credit offers to download a copy that runs inside Obsidian, for Word, Markdown and LaTeX. A PDF needs pandoc installed, and xelatex, which comes with any TeX distribution. |
+| **Pandoc** | `pandoc` | If you installed pandoc, this can usually stay `pandoc`. If Due Credit doesn't find it, give its full path. Without pandoc installed, Due Credit offers to download a copy that runs inside Obsidian, for Word, Markdown and LaTeX. A PDF needs pandoc installed, and xelatex, which comes with any TeX distribution, or typst. |
 | **Pandoc arguments** | None | Added to every export, like `--toc`, `--number-sections`, `-V geometry:margin=2.5cm` or, with pandoc installed, `--filter pandoc-crossref`. A filter of yours runs after Due Credit's own and before the citations are formatted. Put quotes around a value with spaces. `~` is your home folder, and a relative path starts from your vault. A `--bibliography` here is checked before an export, as the **Bibliography** setting is. Due Credit can't pass on an argument that changes where the file goes, how the note is read or the format, and if you add one, it says so here. |
 | **Output folder** | `~/Documents` | Where the save dialog opens the first time you export. After that, it opens where your last export went, until you change this. |
 | **Word template** | Pandoc's own | A `.docx` with the fonts, headings and margins your university or journal wants, for Word exports to use. Leave it empty for pandoc's default styles. A note with a `reference-doc` property uses that template instead. |
@@ -523,7 +525,8 @@ at the cursor. It never writes anywhere else in your vault.
 ### 11.4 What it runs
 
 - **Pandoc:** The one you set in **Pandoc**, and for a PDF, xelatex through
-  pandoc. Before each export, Due Credit asks an installed pandoc its version
+  pandoc, or typst when there's no xelatex. To choose, Due Credit looks for
+  both on your PATH. Before each export, Due Credit asks an installed pandoc its version
   (`pandoc --version`). An installed pandoc can read and write anything you
   can.
 - **The built-in pandoc,** when there's no pandoc installed. It runs inside

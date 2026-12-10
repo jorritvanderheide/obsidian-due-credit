@@ -12,6 +12,7 @@ import {
 	BUILT_IN,
 	builtInFolder,
 	choosePandoc,
+	choosePdfEngine,
 	missingBibliography,
 	missingNoteFile,
 	missingStyle,
@@ -117,6 +118,15 @@ export async function exportNote(context: Context, file: TFile, format: Format, 
 	if (format === 'pdf' && choosePandoc(settings.pandocPath, (name) => findOnPath(name, process.env, path, existsSync)).kind === 'built-in') {
 		throw new ExportError("A PDF needs pandoc and xelatex installed, and Due Credit can't find pandoc. Install both, or set pandoc's full path in Settings → Due Credit. Word, Markdown and LaTeX work without them.");
 	}
+	// xelatex, or typst on a computer without TeX, unless your arguments name an engine.
+	let pdfEngine: 'xelatex' | 'typst' | undefined;
+	if (format === 'pdf') {
+		const choice = choosePdfEngine(extra, (name) => findOnPath(name, process.env, path, existsSync));
+		if (choice.kind === 'none') {
+			throw new ExportError("A PDF needs xelatex, which comes with a TeX distribution, or typst, and Due Credit can't find either. Install one, and restart Obsidian so it sees it. Word, Markdown and LaTeX work without them.");
+		}
+		if (choice.kind === 'found') pdfEngine = choice.engine;
+	}
 	const pandoc = await pandocToRun(app, settings.pandocPath, vault);
 	if (pandoc === null) return;
 	// Once a session, for a pandoc that turns some citations into text.
@@ -217,6 +227,7 @@ export async function exportNote(context: Context, file: TFile, format: Format, 
 							hardLineBreaks: lineBreaks(appConfig),
 							referenceDoc,
 							extra: args,
+							pdfEngine,
 							output,
 						},
 						(host) => pandoc.see(host),

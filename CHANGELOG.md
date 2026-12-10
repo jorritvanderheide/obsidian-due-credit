@@ -52,6 +52,11 @@ breaking is in [Compatibility](docs/compatibility.md).
   since no key has a space. A missing key comes with the one it most likely
   became, as "did you mean marsh2024a?", and the list says so when a
   bibliography is a kind of file Due Credit can't read keys from.
+- A PDF without TeX. When xelatex isn't installed and
+  [typst](https://typst.app/open-source/) is, Due Credit makes the PDF with
+  typst, in Open Sans on A4. `--pdf-engine=typst` under **Pandoc arguments**
+  works too: before, Due Credit's LaTeX lines went along and broke it. An
+  engine of yours is the only one passed on.
 - When a PDF export fails because a LaTeX package or a font isn't
   installed, or the PDF engine isn't, the message says that first, and what
   to install. Pandoc's own words follow.

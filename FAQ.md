@@ -60,8 +60,17 @@ happening, install pandoc from [pandoc.org](https://pandoc.org/installing.html).
 ### A PDF export fails, but Word works
 
 A PDF needs xelatex, which comes with a TeX distribution such as
-[TeX Live](https://tug.org/texlive/) or [MiKTeX](https://miktex.org/). Install
-one, and restart Obsidian so it sees the new PATH.
+[TeX Live](https://tug.org/texlive/) or [MiKTeX](https://miktex.org/), or
+[typst](https://typst.app/open-source/), which is one small program. Install
+one, and restart Obsidian so it sees the new PATH. With both installed, Due
+Credit uses xelatex. To use typst anyway, add `--pdf-engine=typst` under
+**Pandoc arguments**.
+
+### "A PDF needs xelatex, which comes with a TeX distribution, or typst, and Due Credit can't find either. …"
+
+Due Credit looked for both on your PATH, and found neither. Install one, as
+above. If you just installed it, restart Obsidian, which reads the PATH when
+it starts.
 
 ### "Your TeX distribution doesn't have the LaTeX package …, which the PDF needs."
 
@@ -75,7 +84,8 @@ keep coming, the full TeX Live has them all.
 
 A `-V mainfont=` under **Pandoc arguments** names a font that isn't
 installed. Install it, or check how its name is spelled. Without a
-`mainfont`, Due Credit uses the Open Sans it brings along.
+`mainfont`, Due Credit uses the Open Sans it brings along. Typst doesn't stop
+at a font it can't find: it warns, and the PDF comes out in another font.
 
 ### "The PDF needs …, and pandoc can't find it."
 
