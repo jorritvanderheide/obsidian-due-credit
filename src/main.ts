@@ -1,7 +1,8 @@
 import { Notice, Plugin, TFile } from 'obsidian';
-import { ExportError, FORMATS, type Format } from 'obsidian-citation-core';
+import { ExportError } from 'obsidian-citation-core';
 import { addPage, insertCitation, toggleAuthorAt } from './commands/cite';
 import { exportNote } from './commands/export';
+import { FORMATS, type Format } from './core/formats';
 import { loadSettings, type Settings } from './core/settings';
 import { CitationSuggest } from './ui/citation-suggest';
 import { SettingsTab } from './ui/settings-tab';

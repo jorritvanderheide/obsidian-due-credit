@@ -83,8 +83,9 @@ On top of that, pandoc is asked what it makes of your arguments (`--dump-args`),
 and a word it would read as an input file is refused too: the export would be
 of that file instead of the note.
 
-`--natbib` and `--biblatex`, left from the LaTeX export 1.x had, are taken out:
-every format renders citations with citeproc, and a PDF would stop at them.
+`--natbib` and `--biblatex`, left from the LaTeX export 1.x had, are taken out
+(`withoutCitationCommands`): every format renders citations with citeproc, and
+a PDF would stop at them.
 
 ## Changing the shape
 

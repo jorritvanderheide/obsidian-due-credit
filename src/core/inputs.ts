@@ -2,8 +2,9 @@
 // template, from the settings or the note, your Pandoc arguments, and the PDF
 // engine. Every rule for choosing them is here, so the export only acts on
 // the answer, and each rule has a test.
-import { isBibFile, missingBibliography, missingStyle, pdfEngineIn, settingPath, stylePath, type Format } from 'obsidian-citation-core';
-import { bibliographiesIn, refused, splitArgs } from './arguments';
+import { isBibFile, missingBibliography, missingStyle, settingPath, stylePath } from 'obsidian-citation-core';
+import { bibliographiesIn, refused, splitArgs, withoutCitationCommands } from './arguments';
+import { pdfEngineIn, type Format } from './formats';
 import type { Settings } from './settings';
 
 /**
@@ -74,7 +75,7 @@ export interface ExportInputs {
 	bibliography: string | null;
 	csl: string | null;
 	referenceDoc: string | null;
-	/** Your Pandoc arguments, none of them refused. */
+	/** Your Pandoc arguments, none of them refused, and without LaTeX's citation commands. */
 	extra: string[];
 	/** Whether any bibliography is given, the setting's or one under Pandoc arguments: then every lost citation is worth a word. */
 	cites: boolean;
@@ -132,7 +133,7 @@ export function exportInputs(
 		if (!exists(csl)) return { problem: missingStyle(csl) };
 	}
 
-	const extra = splitArgs(settings.extraArgs, home);
+	const extra = withoutCitationCommands(splitArgs(settings.extraArgs, home));
 	const refusal = refused(extra);
 	if (refusal) {
 		return { problem: `Your Pandoc arguments include ${refusal.arg}, which Due Credit can't pass on to pandoc, because ${refusal.why}. Take it out of Pandoc arguments in Settings → Due Credit.` };

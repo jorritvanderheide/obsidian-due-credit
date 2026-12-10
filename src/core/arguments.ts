@@ -30,6 +30,16 @@ export function splitArgs(value: string, home: string): string[] {
 	return args.map((each) => each.replace(/^~(?=[/\\]|$)/, home).replace(/^(--[\w-]+=)~(?=[/\\])/, `$1${home}`));
 }
 
+/**
+ * Your arguments without `--natbib` and `--biblatex`, which chose LaTeX's
+ * citation commands for the LaTeX export 1.x had and can be left in your
+ * settings. Citeproc renders citations now, and a PDF would stop at a
+ * bibliography its LaTeX never had.
+ */
+export function withoutCitationCommands(args: string[]): string[] {
+	return args.filter((arg) => arg !== '--natbib' && arg !== '--biblatex');
+}
+
 // What Due Credit decides itself, or what would break a promise it makes, and
 // why, by the options that do it: long ones by name, short ones with or
 // without their value attached.

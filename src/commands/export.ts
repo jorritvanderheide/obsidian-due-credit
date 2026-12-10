@@ -10,7 +10,6 @@ import {
 	checkArgs,
 	ExportError,
 	findOnPath,
-	FORMATS,
 	insideVault,
 	isFile,
 	lineBreaks,
@@ -18,17 +17,16 @@ import {
 	nearKey,
 	noteStyle,
 	obsidianVault,
-	pandocArgs,
 	pandocFor,
 	prepare,
 	runCheck,
 	splitFrontmatter,
 	withExtension,
 	withFiles,
-	type Format,
 	type Lost,
 } from 'obsidian-citation-core';
 import { inputFiles } from '../core/arguments';
+import { FORMATS, pandocArgs, type Format } from '../core/formats';
 import { exportInputs } from '../core/inputs';
 import { startFolder } from '../core/settings';
 import { confirm } from '../ui/confirm';

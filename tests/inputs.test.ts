@@ -92,6 +92,12 @@ describe('exportInputs', () => {
 		expect(exportInputs('docx', { ...settings, extraArgs: '--toc -o x.docx' }, null, where())).toEqual({ problem: expect.stringContaining('Your Pandoc arguments include -o') as unknown });
 	});
 
+	it('leaves out LaTeX citation commands, left in your arguments from the LaTeX export, for the check and every format', () => {
+		for (const format of ['docx', 'pdf', 'md'] as const) {
+			expect(exportInputs(format, { ...settings, extraArgs: '--biblatex --toc --natbib' }, null, where())).toMatchObject({ extra: ['--toc'] });
+		}
+	});
+
 	it('picks xelatex, then typst, for a PDF, and none for an engine of yours', () => {
 		expect(exportInputs('pdf', settings, null, where())).toMatchObject({ pdfEngine: 'xelatex' });
 		expect(exportInputs('pdf', settings, null, where(['typst']))).toMatchObject({ pdfEngine: 'typst' });

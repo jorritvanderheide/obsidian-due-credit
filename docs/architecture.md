@@ -12,18 +12,16 @@ The rules every plugin shares are in
 library Due Credit shares with its sibling plugins and bundles into `main.js`:
 how a note is read, what cites and the check, running pandoc, and writing a
 citation. What only Due Credit decides is in its own `src/core/`, pure and
-tested: its settings, what an export uses, and your Pandoc arguments. The rest
-wires the two to Obsidian. Its formats and their arguments, `pandocArgs` with
-the PDF's look, are still in the shared core, since the core's tests of how a
-note reads run through them; they move here once those tests have a run of
-their own.
+tested: its settings, what an export uses, its formats and their arguments,
+and your Pandoc arguments. The rest wires the two to Obsidian.
 
 | Path | What it holds |
 | --- | --- |
 | `src/core/settings.ts` | The settings shape, defaults and loading, and where the save dialog opens. Pure, with a test named after it. |
 | `src/core/inputs.ts` | What an export uses (`exportInputs`): the bibliography, the note's or the settings' style and Word template, your Pandoc arguments and the PDF engine, or what's wrong. `bibliographyProblem` is the one check of the bibliography the export, Insert citation and the settings tab share. Pure, with a test named after it. |
+| `src/core/formats.ts` | The three formats (`FORMATS`) and pandoc's arguments for each (`pandocArgs`): the core's reading of a note (`readingArgs`), then the format, your arguments and citeproc (`citingArgs`). A PDF gets xelatex or typst, Open Sans, A4 and left-aligned text, and an engine or font of yours wins. Pure, with a test named after it; its last tests make a Word file and PDFs through a real pandoc. |
 | `src/core/works.ts` | The order an `@` search offers works in (`orderWorks`): a whole key first, then keys that start with it, then the best matches. Pure, with a test named after it. |
-| `src/core/arguments.ts` | Your Pandoc arguments: read from the setting (`splitArgs`), kept from changing what Due Credit decides (`refused`), and a word pandoc would read in place of the note (`inputFiles`). Pure, with a test named after it; one test runs pandoc for its list of options. |
+| `src/core/arguments.ts` | Your Pandoc arguments: read from the setting (`splitArgs`), kept from changing what Due Credit decides (`refused`), without the LaTeX citation commands 1.x used (`withoutCitationCommands`), and a word pandoc would read in place of the note (`inputFiles`). Pure, with a test named after it; one test runs pandoc for its list of options. |
 | `src/commands/export.ts` | The export: checks the settings and the note's own style and template, finds pandoc and the PDF engine, prepares the note, has pandoc check its citations, asks where to save, runs pandoc, reports back. |
 | `src/commands/cite.ts` | Insert citation, Add page to citation and Toggle author in citation: the bibliography's works, read again only when the file changed, and the paper's note to link to. Also the works and the link for the `@` suggestions. |
 | `src/ui/` | The confirmation dialog, the settings tab, the citation picker (`citation-picker.ts`), the suggestions after `@` (`citation-suggest.ts`), the style picker (`style-picker.ts`) and the page question (`prompt.ts`). |

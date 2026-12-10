@@ -96,7 +96,7 @@ These keep being read the way they are now:
 - **The plugin ID** `due-credit` never changes. It's the plugin's folder, where
   `data.json` lives, and the start of every command ID.
 - **Command IDs** are `due-credit:export-docx`, `export-pdf` and `export-md`,
-  made from the keys of `FORMATS` in the core's `core/document.ts`, and
+  made from the keys of `FORMATS` in `src/core/formats.ts`, and
   `due-credit:insert-citation`, `due-credit:add-page` and
   `due-credit:toggle-author`. People bind hotkeys to them, so renaming or
   removing one is breaking, as removing `export-tex` was in 2.0.0. A
