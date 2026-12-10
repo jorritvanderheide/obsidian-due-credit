@@ -45,7 +45,8 @@ first.
   block ID, as Obsidian shows them. A whole note comes without its H1 on the
   first line, which is its title, so a chapter fits under your own heading
   for it. Citations in the embedded text are checked and cited like your
-  own, and its properties and comments stay behind.
+  own, and its properties and comments stay behind. Its links lead where
+  they lead from the embedded note, so relative paths work too.
 
 **New:**
 
@@ -119,6 +120,18 @@ first.
   text. `-M bibliography=~/lab.bib` under **Pandoc arguments** did the same.
   A bibliography there that isn't where it says stops the export with a
   message.
+- A paper linked in the `abstract`, `subtitle` or another property that
+  goes into the file, like `abstract: Builds on [[Marsh (2024)]]`, is cited.
+  Before, it came out as words.
+- An image by reference of a note, `![x][r]` with `[r]: Notes.md`, is left
+  out, as `![](Notes.md)` is. Pandoc packed the whole note into a Word
+  file, with its properties and comments. A note that starts with an
+  invisible byte order mark, which some Windows editors write, keeps its
+  properties out too.
+- **Toggle author in citation** works on a citation key with a slash, like
+  `jones/2019`.
+- A pandoc path pasted with quotes around it, as Windows' "Copy as path"
+  writes it, works under **Pandoc**.
 - An option's value under **Pandoc arguments** is read as pandoc reads it:
   `--pdf-engine-opt -shell-escape` was refused as if it were `-h`. An empty
   argument, `""`, is refused with a message, where pandoc stopped with an
