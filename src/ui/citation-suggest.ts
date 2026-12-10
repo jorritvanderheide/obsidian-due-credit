@@ -6,6 +6,7 @@
 import { EditorSuggest, prepareSimpleSearch, type Editor, type EditorPosition, type EditorSuggestContext, type EditorSuggestTriggerInfo, type Instruction } from 'obsidian';
 import { byline, citeQuery, type Entry } from 'obsidian-citation-core';
 import { citationFor, worksToSuggest } from '../commands/cite';
+import { orderWorks } from '../core/works';
 import type { Context } from '../context';
 
 /** The hints under the list, for what the search typed so far will write. */
@@ -41,7 +42,7 @@ export class CitationSuggest extends EditorSuggest<Entry> {
 		return { start: { line: cursor.line, ch: found.from }, end: cursor, query: found.query };
 	}
 
-	/** Every work the search finds by author, year, title or key, best first. */
+	/** Every work the search finds by author, year, title or key, best first (`orderWorks`). */
 	async getSuggestions(context: EditorSuggestContext): Promise<Entry[]> {
 		const search = prepareSimpleSearch(context.query);
 		const found: { entry: Entry; score: number }[] = [];
@@ -49,7 +50,7 @@ export class CitationSuggest extends EditorSuggest<Entry> {
 			const match = search(`${byline(entry)} ${entry.title} ${entry.key}`);
 			if (match) found.push({ entry, score: match.score });
 		}
-		return found.sort((a, b) => b.score - a.score).map(({ entry }) => entry);
+		return orderWorks(context.query, found);
 	}
 
 	/** The title, and under it who, when, and the key, as in the picker. */

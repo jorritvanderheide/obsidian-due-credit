@@ -103,6 +103,10 @@ first.
   needs what pandoc 3.1.1 added. An older pandoc from 3.1.1 on is warned about
   on every export and under **Pandoc** in the settings, where it was once a
   session.
+- After `@`, a whole key comes first in the list, then keys that start with
+  it, so `@marsh2024` and Enter cite marsh2024, not marsh2024a. Enter on a
+  bare `@marsh2024` meant as pandoc's own in-text citation turns it into a
+  link too; Escape keeps it as written.
 
 ## 1.9.1
 

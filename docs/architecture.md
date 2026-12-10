@@ -22,6 +22,7 @@ their own.
 | --- | --- |
 | `src/core/settings.ts` | The settings shape, defaults and loading, and where the save dialog opens. Pure, with a test named after it. |
 | `src/core/inputs.ts` | What an export uses (`exportInputs`): the bibliography, the note's or the settings' style and Word template, your Pandoc arguments and the PDF engine, or what's wrong. `bibliographyProblem` is the one check of the bibliography the export, Insert citation and the settings tab share. Pure, with a test named after it. |
+| `src/core/works.ts` | The order an `@` search offers works in (`orderWorks`): a whole key first, then keys that start with it, then the best matches. Pure, with a test named after it. |
 | `src/core/arguments.ts` | Your Pandoc arguments: read from the setting (`splitArgs`), kept from changing what Due Credit decides (`refused`), and a word pandoc would read in place of the note (`inputFiles`). Pure, with a test named after it; one test runs pandoc for its list of options. |
 | `src/commands/export.ts` | The export: checks the settings and the note's own style and template, finds pandoc and the PDF engine, prepares the note, has pandoc check its citations, asks where to save, runs pandoc, reports back. |
 | `src/commands/cite.ts` | Insert citation, Add page to citation and Toggle author in citation: the bibliography's works, read again only when the file changed, and the paper's note to link to. Also the works and the link for the `@` suggestions. |
