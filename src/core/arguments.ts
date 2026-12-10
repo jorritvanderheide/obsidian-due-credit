@@ -75,12 +75,41 @@ function gives(arg: string, option: string): boolean {
 	return false;
 }
 
-/** The first argument Due Credit will not pass on, and why, or null. */
+/**
+ * Pandoc's long options that take a value, written in full. Pandoc takes the
+ * word after one without `=` as its value, whatever it starts with:
+ * `--pdf-engine-opt -shell-escape` gives xelatex `-shell-escape`, and is no
+ * `-h`. One missing here only means its value is checked as an option.
+ */
+const VALUED_LONG = new Set([
+	'--pdf-engine-opt', '--pdf-engine', '--metadata', '--metadata-file', '--variable', '--filter', '--lua-filter',
+	'--template', '--csl', '--bibliography', '--reference-doc', '--resource-path', '--include-in-header',
+	'--include-before-body', '--include-after-body', '--toc-depth', '--number-offset', '--top-level-division',
+	'--shift-heading-level-by', '--wrap', '--columns', '--dpi', '--highlight-style', '--syntax-highlighting',
+	'--syntax-definition', '--data-dir', '--css', '--citation-abbreviations', '--reference-location', '--id-prefix',
+	'--slide-level', '--tab-stop', '--eol', '--default-image-extension', '--indented-code-classes', '--track-changes',
+	'--email-obfuscation', '--title-prefix', '--request-header', '--abbreviations', '--markdown-headings',
+]);
+
+/** Whether the word after `arg` is its value: a long option above, or a bundle that ends in a short one that takes one, `-V`. */
+function takesValue(arg: string): boolean {
+	if (arg.startsWith('--')) return VALUED_LONG.has(arg);
+	if (!arg.startsWith('-') || arg === '-') return false;
+	const letters = arg.slice(1);
+	const valued = [...letters].findIndex((letter) => VALUED.has(letter));
+	return valued === letters.length - 1;
+}
+
+/** The first argument Due Credit will not pass on, and why, or null. An option's value is no option. */
 export function refused(args: string[]): { arg: string; why: string } | null {
-	for (const arg of args) {
+	for (let i = 0; i < args.length; i++) {
+		const arg = args[i]!;
+		// `""`, which pandoc would take for a file to export instead of the note.
+		if (arg === '') return { arg: '""', why: 'pandoc would read an empty argument as a file to export instead of the note' };
 		for (const [options, why] of REFUSED) {
 			if (options.some((option) => gives(arg, option))) return { arg, why };
 		}
+		if (takesValue(arg)) i++;
 	}
 	return null;
 }

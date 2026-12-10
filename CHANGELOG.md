@@ -119,6 +119,10 @@ first.
   text. `-M bibliography=~/lab.bib` under **Pandoc arguments** did the same.
   A bibliography there that isn't where it says stops the export with a
   message.
+- An option's value under **Pandoc arguments** is read as pandoc reads it:
+  `--pdf-engine-opt -shell-escape` was refused as if it were `-h`. An empty
+  argument, `""`, is refused with a message, where pandoc stopped with an
+  error about a file with no name.
 
 ## 1.9.1
 

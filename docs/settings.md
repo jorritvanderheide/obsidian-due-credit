@@ -78,6 +78,12 @@ Due Credit decides or break a promise it makes:
 | `-d`, `--defaults` | A defaults file can set any of the above. |
 | `--extract-media`, `--log` | They write a file of their own, which could be in the vault. |
 | `--help`, `--version`, `--print-default-data-file` and the like | They print something and export nothing. |
+| `""`, an empty argument | Pandoc would read it as a file to export instead of the note. |
+
+The word after an option that takes a value is its value, as pandoc reads it,
+and isn't checked as an option: `--pdf-engine-opt -shell-escape` passes. The
+long options this knows are `VALUED_LONG`; the value of one it doesn't know
+is checked like any other word.
 
 On top of that, pandoc is asked what it makes of your arguments (`--dump-args`),
 and a word it would read as an input file is refused too: the export would be

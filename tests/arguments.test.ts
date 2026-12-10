@@ -44,6 +44,19 @@ describe('refused', () => {
 		expect(refused(['--toc', '--toc-depth=2', '-V', 'x=1', '-N', '--number-sections', '--filter', 'pandoc-crossref', '--pdf-engine=lualatex', '--top-level-division=chapter', '-M', 'lang=nl'])).toBeNull();
 	});
 
+	it('reads the word after an option that takes a value as its value, as pandoc does', () => {
+		expect(refused(['--pdf-engine-opt', '-shell-escape'])).toBeNull();
+		expect(refused(['-V', '-o', '--toc'])).toBeNull();
+		expect(refused(['-sV', 'x=1', '-o', 'out.docx'])?.arg).toBe('-o');
+		expect(refused(['--toc', '-o', 'out.docx'])?.arg).toBe('-o');
+		expect(refused(['--pdf-engine-opt=-shell-escape', '-o'])?.arg).toBe('-o');
+	});
+
+	it('refuses an empty argument, which pandoc would export instead of the note, but not an empty value', () => {
+		expect(refused(['--toc', ''])).toEqual({ arg: '""', why: expect.stringContaining('an empty argument') as unknown });
+		expect(refused(['-V', ''])).toBeNull();
+	});
+
 	it('says why', () => {
 		expect(refused(['-o', 'x'])?.why).toContain('save dialog');
 	});
