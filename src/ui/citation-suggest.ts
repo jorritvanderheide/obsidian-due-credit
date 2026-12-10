@@ -61,7 +61,7 @@ export class CitationSuggest extends EditorSuggest<Entry> {
 	selectSuggestion(entry: Entry): void {
 		const context = this.context;
 		if (!context) return;
-		const cited = citationFor(this.host, entry.key, this.author, this.page);
+		const cited = citationFor(this.host, entry.key, this.author, this.page, context.file?.path ?? '');
 		context.editor.replaceRange(cited, context.start, context.end);
 		context.editor.setCursor({ line: context.start.line, ch: context.start.ch + cited.length });
 	}

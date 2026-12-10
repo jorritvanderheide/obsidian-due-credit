@@ -53,32 +53,35 @@ export async function worksToSuggest(context: Context): Promise<Entry[]> {
 }
 
 /**
- * What a citation of the key links to: the paper's note by its name, when a
- * note has the key in the citation key property, so the link resolves in the
- * vault; otherwise the key, which cites just the same.
+ * What a citation of the key links to: the paper's note, when a note has the
+ * key in the citation key property, so the link resolves in the vault;
+ * otherwise the key, which cites just the same. The note as Obsidian would
+ * link it from `source`, the note being written: by its name, or with as much
+ * of its folder as it takes to tell it from another note of that name, which
+ * the export would otherwise resolve instead.
  */
-function targetOf(app: App, key: string, property: string): string {
+function targetOf(app: App, key: string, property: string, source: string): string {
 	const note = app.vault.getMarkdownFiles().find((file) => propertyKey(app.metadataCache.getFileCache(file)?.frontmatter, property) === key);
-	return note?.basename ?? key;
+	return note ? app.metadataCache.fileToLinktext(note, source, true) : key;
 }
 
 /** The citation of a work, the link Insert citation writes for it, with the author or without, and the page typed, if any. */
-export function citationFor(context: Context, key: string, author: boolean, page: string): string {
-	return citationLink(targetOf(context.app, key, context.settings.keyProperty), page, author);
+export function citationFor(context: Context, key: string, author: boolean, page: string, source: string): string {
+	return citationLink(targetOf(context.app, key, context.settings.keyProperty, source), page, author);
 }
 
 function askPage(app: App, name: string, cta: string): Promise<string | null> {
 	return prompt(app, `Page in ${name}`, '4, or ch. 3', cta);
 }
 
-export async function insertCitation(context: Context, editor: Editor): Promise<void> {
+export async function insertCitation(context: Context, editor: Editor, source: string): Promise<void> {
 	const { app } = context;
 	const entries = await works(context);
 	if (entries === null) return;
 	const picked = await pickWork(app, entries);
 	if (picked === null) return;
 
-	const target = targetOf(app, picked.entry.key, context.settings.keyProperty);
+	const target = targetOf(app, picked.entry.key, context.settings.keyProperty, source);
 	// Dismissing the page question cancels the citation, as Escape does
 	// anywhere: a citation without the page you meant is a quiet mistake.
 	let page = '';
