@@ -1,9 +1,10 @@
 import { existsSync } from 'fs';
 import { homedir } from 'os';
-import { basename } from 'path';
-import { FileSystemAdapter, PluginSettingTab, type App, type SettingDefinitionItem } from 'obsidian';
-import { bibliographyKind, bibliographyPaths, keyPropertyStatus, papersFolderStatus, refused, settingPath, splitArgs, stylePath } from 'obsidian-citation-core';
+import { basename, join } from 'path';
+import { FileSystemAdapter, Notice, PluginSettingTab, type App, type SettingDefinitionItem } from 'obsidian';
+import { bibliographyKind, bibliographyPaths, installedStyles, keyPropertyStatus, papersFolderStatus, refused, settingPath, splitArgs, stylePath } from 'obsidian-citation-core';
 import { loadSettings, type Settings } from '../core/settings';
+import { pickStyle } from './style-picker';
 import type DueCredit from '../main';
 
 export class SettingsTab extends PluginSettingTab {
@@ -58,6 +59,16 @@ export class SettingsTab extends PluginSettingTab {
 		if (value === '') return '';
 		const path = stylePath(value, homedir());
 		return existsSync(path) ? '' : ` ⚠ There's no citation style at ${path}.`;
+	}
+
+	/** Offer Zotero's installed styles by title, and put the one picked in the setting. */
+	private async chooseStyle(): Promise<void> {
+		const styles = await installedStyles(homedir());
+		if (styles.length === 0) {
+			new Notice(`There are no styles in ${join(homedir(), 'Zotero', 'styles')}. Install one in Zotero under Settings → Cite, or type the path to a .csl file under Citation style.`);
+			return;
+		}
+		pickStyle(this.app, styles, (style) => void this.setControlValue('csl', style.name));
 	}
 
 	private papersStatus(): string {
@@ -135,6 +146,11 @@ export class SettingsTab extends PluginSettingTab {
 							'The name of a style Zotero has installed, such as apa or ieee, or the path to a .csl file. Leave it empty for Chicago author-date. LaTeX exports leave the styling to the journal’s class.' +
 							this.cslStatus(),
 						control: { type: 'text', key: 'csl', placeholder: 'Chicago author-date' },
+					},
+					{
+						name: 'Choose a citation style',
+						desc: 'Pick one of the styles Zotero has installed, by its name, to fill in Citation style.',
+						action: () => void this.chooseStyle(),
 					},
 				],
 			},

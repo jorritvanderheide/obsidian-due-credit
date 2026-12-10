@@ -31,6 +31,9 @@ breaking is in [Compatibility](docs/compatibility.md).
   exports it, works as well as a `.bib`. Before, a link to a paper in a CSL
   JSON file exported as plain text. The settings tab now says when a file is
   of a kind Due Credit can't read keys from.
+- **Choose a citation style** under **Citation style** lists the styles
+  Zotero has installed by the names Zotero shows, like "American
+  Psychological Association 7th edition", and fills in the setting for you.
 - A pandoc-crossref label, like `@fig:sales`, reaches
   `--filter pandoc-crossref` under **Pandoc arguments**, which numbers it.
   Before, it came out as the words `@fig:sales`.

@@ -358,6 +358,7 @@ its tab, so you can export a note without opening it.
 | **Papers folder** | `Literature` | The folder with your paper notes. Before an export, Due Credit lists every link to a paper note whose key isn't in your bibliography. |
 | **Citation key property** | `citekey` | The property that holds a paper note's citation key. A link to a note with one cites that key, whatever the note is called. |
 | **Citation style** | Chicago author-date | A style Zotero has installed, such as `apa`, or the path to a `.csl` file. |
+| **Choose a citation style** | | Pick one of the styles Zotero has installed, by its name, to fill in **Citation style**. |
 
 A setting that has to agree with your vault or your computer says so right
 under it, in the settings: a bibliography, Word template or style that isn't
@@ -430,7 +431,8 @@ comparing its SHA-256 hash, a fingerprint of the file's contents.
   `@`, and any `--bibliography` in **Pandoc
   arguments** when you export.
 - **Citation style:** From Zotero's styles folder (`~/Zotero/styles`), or the
-  `.csl` file you set.
+  `.csl` file you set. When you click **Choose a citation style**, the name
+  of every style in that folder.
 - **Word template:** The `.docx` you set, if any.
 - **Obsidian's settings:** Whether strict line breaks are on, from the vault's
   `app.json`.
