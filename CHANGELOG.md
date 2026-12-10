@@ -39,6 +39,9 @@ breaking is in [Compatibility](docs/compatibility.md).
   or pandoc, and a **Copy from …** button takes over its values. To do this,
   Due Credit reads their settings when Obsidian starts and after you change
   one of its own.
+- When a PDF export fails because a LaTeX package or a font isn't
+  installed, or the PDF engine isn't, the message says that first, and what
+  to install. Pandoc's own words follow.
 - A pandoc-crossref label, like `@fig:sales`, reaches
   `--filter pandoc-crossref` under **Pandoc arguments**, which numbers it.
   Before, it came out as the words `@fig:sales`.

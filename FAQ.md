@@ -63,6 +63,26 @@ A PDF needs xelatex, which comes with a TeX distribution such as
 [TeX Live](https://tug.org/texlive/) or [MiKTeX](https://miktex.org/). Install
 one, and restart Obsidian so it sees the new PATH.
 
+### "Your TeX distribution doesn't have the LaTeX package …, which the PDF needs."
+
+A small TeX distribution, like BasicTeX on a Mac or a fresh MiKTeX, leaves
+out packages that pandoc's PDF uses. With TeX Live, install the one it names
+with `tlmgr install` and its name, in a terminal. MiKTeX's console can
+install it too, or install packages by itself when you allow it. If more
+keep coming, the full TeX Live has them all.
+
+### "The PDF asks for the font …, and xelatex can't find it on your computer."
+
+A `-V mainfont=` under **Pandoc arguments** names a font that isn't
+installed. Install it, or check how its name is spelled. Without a
+`mainfont`, Due Credit uses the Open Sans it brings along.
+
+### "The PDF needs …, and pandoc can't find it."
+
+A `--pdf-engine` under **Pandoc arguments** names a program pandoc can't
+find on your PATH. Install it, or take the argument out. If it's installed
+already, restart Obsidian so it sees the new PATH.
+
 ### "A PDF needs pandoc and xelatex installed, and Due Credit can't find pandoc. …"
 
 The built-in pandoc runs inside Obsidian, and can't run xelatex. Install
