@@ -143,7 +143,7 @@ export class SettingsTab extends PluginSettingTab {
 					},
 					{
 						name: 'Citation key property',
-						desc: 'The property that holds a paper note’s citation key. A link to a note with one cites that key, whatever the note is called. When Better BibTeX changes a key, your links keep working once the property has the new one. Paper Trail writes citekey.' + this.keyStatus(),
+						desc: 'The property that holds a paper note’s citation key. A link to a note with one cites that key, whatever the note is called. When Better BibTeX changes a key, your links keep working once the property has the new one, and until then the check before an export lists the link. A paper note without the property isn’t checked. Paper Trail writes citekey.' + this.keyStatus(),
 						control: { type: 'text', key: 'keyProperty', placeholder: 'citekey' },
 					},
 					{
