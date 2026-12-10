@@ -5,15 +5,43 @@ breaking is in [Compatibility](docs/compatibility.md).
 
 ## Unreleased
 
+2.0.0 keeps Due Credit to one job: getting a note out of your vault as a Word
+file, a PDF or Markdown, with real citations. What it no longer does comes
+first.
+
+**Changes that need you to do something:**
+
+- **Install pandoc.** The built-in pandoc, which Due Credit downloaded when
+  you had none, is gone. Install pandoc from
+  [pandoc.org](https://pandoc.org/installing.html). On a computer where you
+  can't install programs, download pandoc's zip file, unpack it, and set the
+  full path to `pandoc` under **Pandoc**. Without one, an export says so. The
+  built-in pandoc you downloaded before stays in your cache folder until you
+  delete it: `~/.cache/obsidian-citation-core` on Linux,
+  `~/Library/Caches/obsidian-citation-core` on macOS and
+  `obsidian-citation-core\Cache` in `%LOCALAPPDATA%` on Windows. In the Open
+  may still use it.
+- **The LaTeX export is gone,** with **Export to LaTeX** and its command. A
+  hotkey you gave it does nothing now. `--natbib` and `--biblatex` left in
+  **Pandoc arguments** are ignored.
+- **The Output folder setting is gone.** The save dialog opens where your last
+  export went, or in your Documents folder.
+- **The Papers folder setting is gone.** A paper note now needs the
+  **Citation key property**, `citekey` by default, or a name that is its key.
+  Without either, a link to it exports as its words, and it isn't listed
+  before the export. Paper Trail writes the property for you.
+
+**New:**
+
 - An embedded note goes into the export. `![[Method]]` brings the whole
   note, `![[Method#Sampling]]` that heading and its section, and
   `![[Method#^abc123]]` the paragraph or list item with that block ID, as
   Obsidian shows them. A whole note comes without its H1 on the first line,
   which is its title, so a chapter fits under your own heading for it.
-  Citations in the embedded text are checked and cited
-  like your own, and its properties and comments stay behind. Before, an
-  embedded note was left out of the export, so check a note that embeds
-  something you didn't mean to send.
+  Citations in the embedded text are checked and cited like your own, and its
+  properties and comments stay behind. Before, an embedded note was left out
+  of the export, so check a note that embeds something you didn't mean to
+  send.
 - Type `@` to cite. In a sentence, `@marsh` opens a list of the papers in
   your bibliography that match by author, title or key, and Enter writes the
   same link as **Insert citation**. Escape, a space, or a search with no
@@ -24,34 +52,24 @@ breaking is in [Compatibility](docs/compatibility.md).
   type it after a `#`: `@marsh#12` writes `[[marsh2024|marsh2024, p. 12]]`.
   A page with a space in it, like "ch. 3", needs **Add page to citation**
   after the link is in.
-
-- Several bibliographies, and CSL JSON. Put each file on a line of its own
-  under **Bibliography**, like your own library and a lab's group library,
-  and a link to a key in any of them cites. A CSL JSON `.json`, as Zotero
-  exports it, works as well as a `.bib`. Before, a link to a paper in a CSL
-  JSON file exported as plain text. The settings tab now says when a file is
-  of a kind Due Credit can't read keys from.
-- **Choose a citation style** under **Citation style** lists the styles
-  Zotero has installed by the names Zotero shows, like "American
-  Psychological Association 7th edition", and fills in the setting for you.
-- The settings say when Paper Trail, In the Open or Take the Floor uses
-  another bibliography, citation style, papers folder, citation key property
-  or pandoc, and a **Copy from …** button takes over its values. To do this,
-  Due Credit reads their settings when Obsidian starts and after you change
-  one of its own.
 - A note can have a citation style and Word template of its own: a `csl`
   property, like `csl: ieee`, and a `reference-doc` property with a
   template's path. They count for that note's export only. If your notes
   already have a `csl` property from Zettlr, they now export in that style.
-- **Export again** exports a note to the file it went to last time, in the
-  same format, without the save dialog. It asks first when that file changed
-  since your last export, like a Word file someone commented on. For this,
-  `data.json` keeps each exported note's path and where it went.
+- **Choose a citation style** under **Citation style** lists the styles
+  Zotero has installed by the names Zotero shows, like "American
+  Psychological Association 7th edition", and fills in the setting for you.
+- The check before an export is pandoc's own. Pandoc runs once with Due
+  Credit's filter and says which links would come out as plain text, so the
+  list always agrees with the export. A `--bibliography` under **Pandoc
+  arguments** counts now, where before its papers could be listed as lost.
 - Fewer false alarms before an export. A link to a note you haven't written
   yet, like `[[Situated knowledge]]`, is no longer listed as a lost citation,
   since no key has a space. A missing key comes with the one it most likely
-  became, as "did you mean marsh2024a?", and the list says so when a
-  bibliography is a kind of file Due Credit can't read keys from.
+  became, as "did you mean marsh2024a?".
+- A **Bibliography** that isn't a `.bib` file, like a CSL JSON export, stops
+  the export with a message, and the settings tab says so too. Before, its
+  links exported as plain text without a word.
 - A PDF without TeX. When xelatex isn't installed and
   [typst](https://typst.app/open-source/) is, Due Credit makes the PDF with
   typst, in Open Sans on A4. `--pdf-engine=typst` under **Pandoc arguments**
@@ -63,6 +81,9 @@ breaking is in [Compatibility](docs/compatibility.md).
 - A pandoc-crossref label, like `@fig:sales`, reaches
   `--filter pandoc-crossref` under **Pandoc arguments**, which numbers it.
   Before, it came out as the words `@fig:sales`.
+- The FAQ says what you get in Word: citations as ordinary text, which you
+  change in the note and export again, since Zotero's Word fields would need
+  Zotero running.
 
 ## 1.9.1
 

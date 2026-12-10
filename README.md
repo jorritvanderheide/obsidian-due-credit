@@ -1,6 +1,6 @@
 # Due Credit
 
-**Export a note to Word, PDF, Markdown or LaTeX through pandoc, with its links turned into real citations.**
+**Export a note to Word, PDF or Markdown through pandoc, with its links turned into real citations.**
 
 Works well with [Paper Trail](https://community.obsidian.md/plugins/paper-trail),
 which turns your Zotero library into a reading queue, with a note for each
@@ -33,22 +33,22 @@ that only makes sense in Obsidian, like your comments and tags, stays behind.
 
 ## 1 Installation
 
-1. **Pandoc** makes the file. If you have it installed, Due Credit uses it.
-   It needs pandoc 3.6.4 or later, and it's tested with 3.13. If you don't, or can't install it, as on
-   a computer your work manages, Due Credit offers to download pandoc for you
-   the first time you export. This built-in pandoc is a 17 MB download that
-   runs inside Obsidian, and it makes Word, Markdown and LaTeX files.
-2. **For PDF, install pandoc and a TeX distribution** that includes xelatex,
-   such as [TeX Live](https://tug.org/texlive/) or
-   [MiKTeX](https://miktex.org/). A TeX distribution is a large download. If
-   you'd rather not, install [typst](https://typst.app/open-source/), a single
-   small program, and Due Credit uses that instead. You can skip this if you
-   only need Word, Markdown or LaTeX.
+1. **Install pandoc,** which makes the file, from
+   [pandoc.org/installing](https://pandoc.org/installing.html). Due Credit
+   needs pandoc 3.6.4 or later, and it's tested with 3.13. On a computer where
+   you can't install programs, as one your work manages, download pandoc's zip
+   file instead, unpack it anywhere, and set the full path to `pandoc` under
+   Settings → Due Credit → **Pandoc**.
+2. **For PDF, also install a TeX distribution** that includes xelatex, such as
+   [TeX Live](https://tug.org/texlive/) or [MiKTeX](https://miktex.org/). A TeX
+   distribution is a large download. If you'd rather not, install
+   [typst](https://typst.app/open-source/), a single small program, and Due
+   Credit uses that instead. You can skip this if you only need Word or
+   Markdown.
 3. **For citations, export a `.bib` file from Zotero** with
    [Better BibTeX](https://retorque.re/zotero-better-bibtex/)'s auto-export
-   turned on, so it stays up to date as you add papers. A CSL JSON file
-   works too, and so do several, like your own library and a group library.
-   Without one, links export as plain text.
+   turned on, so it stays up to date as you add papers. Without one, links
+   export as plain text.
 4. **Install Due Credit.** In Obsidian, go to Settings → Community plugins →
    Browse, search for "Due Credit", and install and enable it. You can also
    find it on
@@ -80,7 +80,7 @@ Due Credit cites from your `.bib`, and doesn't make a note for each paper. A
 link cites the paper either way, note or not. For a note per paper, use
 [Paper Trail](#101-paper-trail), or click the link to make one yourself.
 
-![The menu of a note, with Export to Word, Export to PDF, Export to Markdown and Export to LaTeX](https://raw.githubusercontent.com/jorritvanderheide/obsidian-due-credit/main/images/export.png)
+<!-- SCREENSHOT images/export: the menu of a note, with Export to Word, Export to PDF and Export to Markdown -->
 
 <br/>
 
@@ -94,9 +94,8 @@ handful of properties, like the author and date, go into the file.
 [Section 11](#11-network-and-file-disclosure) lists exactly what it reads and
 writes.
 
-It only connects to the internet to download the built-in pandoc, when you
-have no pandoc installed and say yes. The only program it starts is an
-installed pandoc. The built-in one runs inside Obsidian.
+It doesn't connect to the internet. The only program it starts is the pandoc
+you installed.
 
 The health report in Obsidian's plugin directory warns about two things. Both
 are part of how the export works:
@@ -107,9 +106,8 @@ are part of how the export works:
   Credit reads your bibliography and citation style wherever you keep them,
   and checks that the files in your settings exist. For each export, it puts
   the files pandoc needs from Due Credit in a temporary folder, like its
-  filters, the PDF font and the note's properties, and for the built-in pandoc
-  the note itself. It also keeps the built-in pandoc in your cache folder, and
-  makes sure an export doesn't land in your vault.
+  filters, the PDF font and the note's properties, and makes sure an export
+  doesn't land in your vault.
 
 Every change is tested. Every release is built in public on GitHub, and you
 can check that the file you installed is the one GitHub built.
@@ -142,7 +140,7 @@ If you want to work on the plugin, or use its pandoc filter on its own:
 - [**Pipeline**](https://codeberg.org/BW20/obsidian-citation-core/src/branch/main/docs/pipeline.md) - Every step from a note to pandoc's input,
   in order.
 - [**Citations**](docs/citations.md) - Every link form that becomes a
-  citation, how Insert citation writes them, footnote styles, LaTeX, and the
+  citation, how Insert citation writes them, footnote styles, and the
   agreement with Paper Trail.
 - [**Settings**](docs/settings.md) - How settings are stored, and which pandoc
   arguments are refused and why.
@@ -157,16 +155,12 @@ If you want to work on the plugin, or use its pandoc filter on its own:
 
 ### 5.1 Exporting
 
-- **Four formats** - Word, PDF, Markdown and LaTeX, from the command palette or
-  a note's right-click menu.
+- **Three formats** - Word, PDF and Markdown, from the command palette or a
+  note's right-click menu.
 - **Without opening the note** - Export any note from the file explorer or its
   tab.
-- **Export again** - Send a draft to the same file as last time, without the
-  save dialog.
-- **A PDF that looks good** - Typeset with xelatex, or typst, on A4, left-aligned, in Open
-  Sans, which comes with the plugin.
-- **LaTeX for a journal** - A body with `\cite` commands, ready for a journal's
-  or conference's own class.
+- **A PDF that looks good** - Typeset with xelatex, or typst, on A4,
+  left-aligned, in Open Sans, which comes with the plugin.
 - **Embedded notes come along** - Write a chapter as `![[Method]]` and
   `![[Results]]`, and the export has their text, citations included.
 
@@ -210,7 +204,7 @@ If you want to work on the plugin, or use its pandoc filter on its own:
 - **A style and template per note** - A `csl` or `reference-doc` property
   gives one note a style or Word template of its own.
 - **Your own pandoc arguments** - Add a table of contents, numbered sections,
-  margins, a font, or, with pandoc installed, a filter like pandoc-crossref.
+  margins, a font, or a filter like pandoc-crossref.
 
 <br/>
 
@@ -237,7 +231,7 @@ sense inside Obsidian:
 | One newline | A line break, as Obsidian shows it, unless you turned on strict line breaks. |
 | A backslash, like `C:\path\x` | As written, as Obsidian shows it. Before a space, pandoc reads one as a space that doesn't break, so write `\\` for a backslash there. LaTeX meant for a PDF, like `\newpage`, goes in as `` `\newpage`{=latex} ``. |
 | `[Smith](smith-2017.md)` or `[Smith](smith-2017)`, a Markdown link to a note | The same as `[[smith-2017\|Smith]]`, so a link to a paper note is a citation. |
-| `==highlight==` | Highlighted in Word, PDF and Markdown. Plain text in LaTeX. |
+| `==highlight==` | Highlighted in Word, PDF and Markdown. |
 | `[^1]` and `^[inline]` footnotes | Footnotes, read the way Obsidian reads them. |
 | A line of `#tags` | Left out. A tag in a sentence stays as its word: `#project/alpha` becomes "project/alpha". |
 
@@ -317,30 +311,34 @@ A paper note doesn't have to be named after its key. If the note
 `Marsh (2024) The Quiet Archive` has `citekey: marsh2024` in its properties, a
 link to it comes out as (Marsh 2024). And when Better BibTeX changes a key,
 links made before still cite the paper, as soon as the note's property has the
-new key.
+new key. A note without the property is one of your own notes to Due Credit,
+unless it's named for its key, so a link to it exports as its words.
 [Paper Trail](https://community.obsidian.md/plugins/paper-trail) writes the
 property for you.
 
 ### 7.4 Before the export
 
-Before an export runs, Due Credit lists every link that's about to come out as
-plain text instead of a citation:
+Before an export runs, Due Credit asks pandoc which links are about to come
+out as plain text instead of a citation, and lists them:
 
 - **A link to a paper note whose key isn't in your bibliography.** Usually
   Better BibTeX changed the key, or its auto-export hasn't run since you added
-  the paper. A paper note without a citation key property is looked up by its
-  name, so it only cites when it's named for its key.
+  the paper.
 - **A link to no note at all, whose name isn't a key either.** For example, a
   paper you cited before its auto-export ran. A note you haven't written yet
   is only listed when its name is one word, like `[[Heidegger]]`, since no key
   has a space in it.
 
+A link to a paper note without the **Citation key property** isn't listed,
+because Due Credit can't tell it from a note of your own. If your paper notes
+don't have the property, the settings tab says so.
+
 When a key is close to one in your bibliography, like `marsh2024` next to
 `marsh2024a`, the list says "did you mean marsh2024a?". You can export
 anyway, or go and fix them first. A link to a note of your own is never listed.
 
-For more, like footnote styles, LaTeX, and using the filter with pandoc on its
-own, see [Citations](docs/citations.md) in the docs and the [FAQ](FAQ.md).
+For more, like footnote styles and using the filter with pandoc on its own, see
+[Citations](docs/citations.md) in the docs and the [FAQ](FAQ.md).
 
 <br/>
 
@@ -358,15 +356,10 @@ you already use. You can set your own in Settings → Hotkeys.
   citation at the cursor, for when your sentence already names them. Run it
   again to put them back.
 - `Due Credit: Export to Word` - A `.docx` with citations and a reference list.
-- `Due Credit: Export to PDF` - The same, typeset with xelatex, or with typst when there's no TeX on your computer.
+- `Due Credit: Export to PDF` - The same, typeset with xelatex, or with typst
+  when there's no TeX on your computer.
 - `Due Credit: Export to Markdown` - Plain Markdown under its title, with
   citations, for pasting elsewhere.
-- `Due Credit: Export to LaTeX` - A body with `\cite` commands, for a journal's
-  or conference's class.
-- `Due Credit: Export again` - Exports the note to the file it went to last
-  time, in the same format, without the save dialog. If that file changed
-  since, for example because someone added comments in Word, it asks before
-  replacing it.
 
 Each export is also on a note's right-click menu, in the file explorer or on
 its tab, so you can export a note without opening it.
@@ -379,31 +372,28 @@ its tab, so you can export a note without opening it.
 
 | Setting | Default | |
 | --- | --- | --- |
-| **Pandoc** | `pandoc` | If you installed pandoc, this can usually stay `pandoc`. If Due Credit doesn't find it, give its full path. Without pandoc installed, Due Credit offers to download a copy that runs inside Obsidian, for Word, Markdown and LaTeX. A PDF needs pandoc installed, and xelatex, which comes with any TeX distribution, or typst. |
-| **Pandoc arguments** | None | Added to every export, like `--toc`, `--number-sections`, `-V geometry:margin=2.5cm` or, with pandoc installed, `--filter pandoc-crossref`. A filter of yours runs after Due Credit's own and before the citations are formatted. Put quotes around a value with spaces. `~` is your home folder, and a relative path starts from your vault. A `--bibliography` here is checked before an export, as the **Bibliography** setting is. Due Credit can't pass on an argument that changes where the file goes, how the note is read or the format, and if you add one, it says so here. |
-| **Output folder** | `~/Documents` | Where the save dialog opens the first time you export. After that, it opens where your last export went, until you change this. |
-| **Word template** | Pandoc's own | A `.docx` with the fonts, headings and margins your university or journal wants, for Word exports to use. Leave it empty for pandoc's default styles. A note with a `reference-doc` property uses that template instead. |
+| **Pandoc** | `pandoc` | Due Credit runs the pandoc you installed, from [pandoc.org/installing](https://pandoc.org/installing.html). If you installed it, this can usually stay `pandoc`. If Due Credit doesn't find it, give its full path, which also works for pandoc's zip file on a computer where you can't install programs. A PDF also needs xelatex, which comes with any TeX distribution, or typst. |
+| **Pandoc arguments** | None | Added to every export, like `--toc`, `--number-sections`, `-V geometry:margin=2.5cm` or `--filter pandoc-crossref`. A filter of yours runs after Due Credit's own and before the citations are formatted. Put quotes around a value with spaces. `~` is your home folder, and a relative path starts from your vault. Due Credit can't pass on an argument that changes where the file goes, how the note is read or the format, and if you add one, it says so here. |
+| **Word template** | Pandoc's own | A `.docx` with the fonts, headings and margins your university or journal wants, for Word exports to use. It can be in your vault, or outside it with a path starting with `/` or `~`. Leave it empty for pandoc's default styles. A note with a `reference-doc` property uses that template instead. |
 
 **Citations**
 
 | Setting | Default | |
 | --- | --- | --- |
-| **Bibliography** | `Literature/library.bib` | The `.bib` file that Better BibTeX's auto-export keeps up to date, or a CSL JSON file. For more than one, like your own library and a group library, put each on a line of its own. A link to one of their keys exports as a citation, and any other link as its text. A file can be in your vault, or outside it with a path starting with `/` or `~`. Leave it empty to export without citations, unless a `--bibliography` under **Pandoc arguments** gives one. |
-| **Papers folder** | `Literature` | The folder with your paper notes. Before an export, Due Credit lists every link to a paper note whose key isn't in your bibliography. |
-| **Citation key property** | `citekey` | The property that holds a paper note's citation key. A link to a note with one cites that key, whatever the note is called. |
-| **Citation style** | Chicago author-date | A style Zotero has installed, such as `apa`, or the path to a `.csl` file. A note with a `csl` property uses that style instead. |
+| **Bibliography** | `Literature/library.bib` | The `.bib` file that Better BibTeX's auto-export keeps up to date. A link to one of its keys, like `[[marsh2024]]`, exports as a citation, and any other link as its text. The file can be in your vault, or outside it with a path starting with `/` or `~`. Leave it empty to export without citations. |
+| **Citation key property** | `citekey` | The property that holds a paper note's citation key. A link to a note with one cites that key, whatever the note is called. When Better BibTeX changes a key, your links keep working once the property has the new one. |
+| **Citation style** | Chicago author-date | The name of a style Zotero has installed, such as `apa` or `ieee`, or the path to a `.csl` file. A note with a `csl` property uses that style instead. |
 | **Choose a citation style** | | Pick one of the styles Zotero has installed, by its name, to fill in **Citation style**. |
 
 A setting that has to agree with your vault or your computer says so right
 under it, in the settings: a bibliography, Word template or style that isn't
-there, an argument Due Credit can't pass on, a papers folder with no notes in
-it, or a citation key property no note has.
+there, a bibliography that isn't a `.bib` file, an argument Due Credit can't
+pass on, or a citation key property no note has.
 
-Paper Trail, In the Open and Take the Floor ask for some of the same settings.
-When one of them is installed and uses another bibliography, citation style,
-papers folder, citation key property or pandoc, the setting says so, like "In
-the Open uses ieee." A **Copy from In the Open** button at the end of the
-settings then takes over its values in one click.
+A second bibliography, like a lab's group library, can go under **Pandoc
+arguments** as `--bibliography=~/Zotero/lab.bib`. Its keys cite, and the check
+before an export knows them. Insert citation and `@` only offer the papers in
+**Bibliography**.
 
 <br/>
 
@@ -437,8 +427,7 @@ note as a post on your own website, if your site takes
 website. It reads a note the same way Due Credit does, with the same code, and
 turns your links into citations with a reference list.
 
-Give both plugins the same **Bibliography** and **Citation style**, or click
-**Copy from In the Open** in the settings. A chapter
+Give both plugins the same **Bibliography** and **Citation style**. A chapter
 you export and a blog post you publish from it then cite the same way, and
 your comments stay behind in both.
 
@@ -448,49 +437,35 @@ your comments stay behind in both.
 your speaker notes on your own screen. It reads a note the same way Due Credit does, with the same code,
 so **Insert citation** writes the links it shows as citations.
 
-Give both plugins the same **Bibliography** and **Citation style**, or click
-**Copy from Take the Floor** in the settings. Your chapter and your talk then
-cite the same way.
+Give both plugins the same **Bibliography** and **Citation style**. Your
+chapter and your talk then cite the same way.
 
 <br/>
 
 ## 11 Network and file disclosure
 
-Due Credit runs entirely on your computer, and doesn't send anything of yours
-anywhere. It connects to the internet for one thing only. When you have no
-pandoc installed and agree to download the built-in one, it gets
-`pandoc-3.13-wasm.zip` from pandoc's release on GitHub. Before keeping it, Due
-Credit checks that the download is exactly the file it was tested with, by
-comparing its SHA-256 hash, a fingerprint of the file's contents.
+Due Credit runs entirely on your device. It never connects to the internet and
+doesn't send anything anywhere.
 
 ### 11.1 What it reads
 
 - **Notes:** The note you export, the notes it embeds, and the citation keys
   of the notes it links to. For **Insert citation** and `@`, the citation key property of your notes,
   to link to a paper's note.
-- **Bibliography:** The `.bib` or CSL JSON files you set in **Bibliography**, when you
-  export, when you insert a citation, and while you search for one after
-  `@`, and any `--bibliography` in **Pandoc
-  arguments** when you export.
+- **Bibliography:** The `.bib` file you set in **Bibliography**, when you
+  export, when you insert a citation, and while you search for one after `@`.
+  Pandoc also reads any `--bibliography` in **Pandoc arguments** when you
+  export.
 - **Citation style:** From Zotero's styles folder (`~/Zotero/styles`), or the
   `.csl` file you set. When you click **Choose a citation style**, the name
   of every style in that folder.
 - **Word template:** The `.docx` you set, if any.
 - **Obsidian's settings:** Whether strict line breaks are on, from the vault's
   `app.json`.
-- **The settings tab:** The path and properties of every note, while it's
-  open, to say when your **Papers folder** has no notes or no note has your
-  **Citation key property**.
-- **Your other citation plugins' settings:** the `data.json` of Paper Trail,
-  In the Open and Take the Floor, when they're installed. Due Credit reads
-  them when Obsidian starts, after you change one of its settings, and when
-  you click **Copy from …**, to say where they differ from yours and to copy
-  them.
-- **Your PATH:** each folder on it, for a pandoc installed there.
-- **The built-in pandoc:** `pandoc-3.13.wasm` in your cache folder, when
-  there's no pandoc installed. Once a session, Due Credit checks its hash to
-  make sure the file hasn't changed. A file that doesn't match is deleted, and
-  downloaded again if you agree.
+- **The settings tab:** The properties of every note, when Obsidian starts
+  and while the tab is open, to say when no note has your **Citation key
+  property**.
+- **Your PATH:** each folder on it, for xelatex or typst, to make a PDF with.
 
 ### 11.2 What it writes
 
@@ -503,46 +478,31 @@ at the cursor. It never writes anywhere else in your vault.
   **Toggle author in citation**.
 - **The export:** Only the file you pick in the save dialog, never inside your
   vault.
-- **The built-in pandoc:** when you agree to download it, `pandoc-3.13.wasm`
-  in your user cache folder, outside the vault. The 17 MB download unpacks to
-  this 62 MB file. It goes in `~/.cache/obsidian-citation-core` on Linux (or
-  in `$XDG_CACHE_HOME`), `~/Library/Caches/obsidian-citation-core` on macOS,
-  and `obsidian-citation-core\Cache` in `%LOCALAPPDATA%` on Windows. If you
-  also use [In the Open](#102-in-the-open), it uses the same file. You can
-  delete it. It's downloaded again, if you agree, the next time it's needed.
 - **Temporary files:** For each export, the files pandoc needs from Due
-  Credit (its filters, a Markdown template and the PDF font) and the note's
-  properties go in a temporary folder. With the built-in pandoc, the note's
-  text goes in a second one. Both are removed afterwards.
+  Credit (its filters, a Markdown template and the PDF font), the note's
+  properties, the citation keys of the paper notes it links to, and the
+  report of the check before the export go in a temporary folder. They're
+  removed afterwards.
 
 ### 11.3 What it stores
 
 - **Settings:** Its own `data.json` in the plugin folder, including the folder
-  your last export went to. For **Export again**, it also keeps the path of
-  each note you exported, with the file it went to, the format, and when that
-  file was written. A note you delete is taken out.
+  your last export went to.
 
 ### 11.4 What it runs
 
-- **Pandoc:** The one you set in **Pandoc**, and for a PDF, xelatex through
-  pandoc, or typst when there's no xelatex. To choose, Due Credit looks for
-  both on your PATH. Before each export, Due Credit asks an installed pandoc its version
-  (`pandoc --version`). An installed pandoc can read and write anything you
-  can.
-- **The built-in pandoc,** when there's no pandoc installed. It runs inside
-  Obsidian, and Due Credit only gives it your vault, the folders of the files
-  in your settings and your Pandoc arguments, the folder you export to, and
-  its temporary folders. Node, which runs it inside Obsidian, doesn't
-  guarantee that a program can't get past those folders, for example through
-  a link in your vault to a folder outside it. So don't rely on those folders
-  to keep a file private from it.
+- **Pandoc:** The one you set in **Pandoc**, twice for each export: first a
+  quick run that checks which links would come out as plain text, then the
+  export itself. For a PDF, pandoc runs xelatex, or typst when there's no
+  xelatex. To choose, Due Credit looks for both on your PATH. Before each
+  export, Due Credit asks pandoc its version (`pandoc --version`). Pandoc can
+  read and write anything you can.
 
 Nothing else runs.
 
 When your note shows an image from the web, like `![](https://…/figure.png)`,
-an installed pandoc downloads it to put it in the file. That's how pandoc
-works, and it only happens for images on the web. The built-in pandoc can't
-download anything. It puts the image's description in its place, and says so.
+pandoc downloads it to put it in the file. That's how pandoc works, and it
+only happens for images on the web.
 
 ### 11.5 How releases are built
 

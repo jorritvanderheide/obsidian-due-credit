@@ -10,12 +10,20 @@ Due Credit's version is `MAJOR.MINOR.PATCH`. A minor or patch release breaks
 nothing below. A major release may, and the changelog then says what changed
 and what to do.
 
+2.0.0 was such a release. It dropped the built-in pandoc, so an export needs
+the pandoc you installed, and the LaTeX export, with its command
+`export-tex`. It dropped the **Output folder** and **Papers folder** settings,
+and with the papers folder, a paper note without the **Citation key
+property** is read as a note of your own: a link to it, not named for its key,
+exports as its words and isn't listed before the export.
+
 ## Settings
 
 They're in the plugin's `data.json`, in the shape in
 [Settings](settings.md#shape), and `loadSettings` in `src/core/settings.ts`
-reads them. Every save writes every key. The shape hasn't changed since 1.0.0,
-so `version` is still 1.
+reads them. Every save writes every key. 2.0.0 removed `outputFolder` and
+`literatureFolder`, which needs no step: the loader drops keys it doesn't know.
+No key was renamed, so `version` is still 1.
 
 - **Renaming a key, or changing what a value means**, is breaking unless
   `loadSettings` reads the old one and carries it over, with `SETTINGS_VERSION`
@@ -68,12 +76,10 @@ drops the rest the next time it saves.
 
 These keep being read the way they are now:
 
-- **The bibliography**, a `.bib` file from Better BibTeX: a key is read from a
-  line that starts an entry, `@article{key,` (`bibKeys` in the core's `core/citations.ts`
-  and `read_bib` in the filter). From a CSL JSON file, each item's `id`
-  (`cslKeys`). The **Bibliography** setting names one file on each line, and
-  a setting with one path reads as it always has. **Insert citation** lists the same entries
-  (`worksIn` in the core's `core/bibliography.ts`).
+- **The bibliography**, one `.bib` file from Better BibTeX: a key is read from
+  a line that starts an entry, `@article{key,` (`read_bib` in the filter).
+  **Insert citation** lists the same entries (`bibEntries` in the core's
+  `core/bibliography.ts`), and a test holds them to the keys the filter reads.
 - **What the citation commands write:** `[[key]]`, or the paper's note by its
   name, a page in the label, `[[key|key, p. 4]]`, and a `-` against the key,
   `[[key|-key, p. 4]]`, as
@@ -87,11 +93,12 @@ These keep being read the way they are now:
 
 - **The plugin ID** `due-credit` never changes. It's the plugin's folder, where
   `data.json` lives, and the start of every command ID.
-- **Command IDs** are `due-credit:export-docx`, `export-pdf`, `export-md` and
-  `export-tex`, made from the keys of `FORMATS` in the core's `core/document.ts`,
-  and `due-credit:insert-citation`, `due-credit:add-page` and
-  `due-credit:toggle-author`. People bind hotkeys to them, so renaming or removing one is breaking. A command's
-  name may change.
+- **Command IDs** are `due-credit:export-docx`, `export-pdf` and `export-md`,
+  made from the keys of `FORMATS` in the core's `core/document.ts`, and
+  `due-credit:insert-citation`, `due-credit:add-page` and
+  `due-credit:toggle-author`. People bind hotkeys to them, so renaming or
+  removing one is breaking, as removing `export-tex` was in 2.0.0. A
+  command's name may change.
 - There are no views or `obsidian://` URIs to keep.
 
 ## Paper Trail
@@ -113,16 +120,13 @@ The citation forms are an agreement with Paper Trail, described in
   breaking, because `versions.json` tells an older Obsidian which release it
   can still install. So every release keeps its line there: `npm version` adds
   it, and the release workflow refuses a tag without one.
-- **Desktop only** (`isDesktopOnly`), because an export runs pandoc, and the
-  built-in one runs through Node's WASI.
+- **Desktop only** (`isDesktopOnly`), because an export runs pandoc.
 - **Pandoc:** the README says which version Due Credit is tested with, the one
-  CI pins, which is the built-in pandoc's too, and the oldest that works,
-  3.6.4 (the core's `OLDEST_PANDOC`). An older one from 3.0 on still runs,
-  with a notice once a session. Needing a newer pandoc for something that
-  already worked is breaking, and so is refusing a pandoc that runs today. An installed pandoc on the PATH,
-  or the one the setting names, keeps coming first: running the built-in one
-  instead, when one is installed, is breaking. So is the built-in one losing a
-  format it makes: Word, Markdown and LaTeX.
+  CI pins (the core's `TESTED_PANDOC`), and the oldest that works, 3.6.4 (the
+  core's `OLDEST_PANDOC`). An older one from 3.0 on still runs, with a notice
+  once a session. Needing a newer pandoc for something that already worked is
+  breaking, and so is refusing a pandoc that runs today. Due Credit runs the
+  pandoc on the PATH, or the one the setting names, and no other.
 
 ## Not covered
 

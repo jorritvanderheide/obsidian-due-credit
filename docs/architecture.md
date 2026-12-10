@@ -2,8 +2,8 @@
 
 Due Credit turns a note into pandoc's input, runs pandoc, and writes the file
 you chose. It also writes citations, at the cursor, from the bibliography. It
-writes nothing else in the vault and talks to nothing but pandoc, except to
-download the built-in pandoc, once, when there's none installed.
+writes nothing else in the vault and talks to nothing but the pandoc you
+installed.
 
 ## Layers
 
@@ -15,12 +15,12 @@ Obsidian.
 
 | Path | What it holds |
 | --- | --- |
-| `src/core/settings.ts` | The settings shape, defaults and loading. Pure, with a test named after it. |
-| `src/commands/export.ts` | The export: checks the settings, picks the pandoc (asking before downloading the built-in one), reads the note, asks where to save, or for Export again takes the last file, runs pandoc, reports back. |
-| `src/commands/cite.ts` | Insert citation, Add page to citation and Toggle author in citation: the bibliographies' works, read again only when a file changed, and the paper's note to link to. Also the works and the link for the `@` suggestions. |
+| `src/core/settings.ts` | The settings shape, defaults and loading, and where the save dialog opens. Pure, with a test named after it. |
+| `src/commands/export.ts` | The export: checks the settings and the note's own style and template, finds pandoc and the PDF engine, prepares the note, has pandoc check its citations, asks where to save, runs pandoc, reports back. |
+| `src/commands/cite.ts` | Insert citation, Add page to citation and Toggle author in citation: the bibliography's works, read again only when the file changed, and the paper's note to link to. Also the works and the link for the `@` suggestions. |
 | `src/ui/` | The confirmation dialog, the settings tab, the citation picker (`citation-picker.ts`), the suggestions after `@` (`citation-suggest.ts`), the style picker (`style-picker.ts`) and the page question (`prompt.ts`). |
 | `src/context.ts` | What a command gets from the plugin: the app, the settings and a way to save them, and nothing else. |
-| `src/main.ts` | Registers the eight commands, the `@` suggestions and the file menu items, and keeps each note's last export through renames and deletes. |
+| `src/main.ts` | Registers the six commands, the `@` suggestions and the file menu items. |
 | `src/modules.d.ts` | What esbuild bundles from the core, and the part of Electron used here. |
 
 ### The core
@@ -29,16 +29,16 @@ These paths are in the core's repository, not this one.
 
 | In the core | What it decides |
 | --- | --- |
-| `src/core/prepare.ts` | Every step from a note to pandoc's input, in order. See [Pipeline](https://codeberg.org/BW20/obsidian-citation-core/src/branch/main/docs/pipeline.md). |
-| `src/core/markdown.ts` | The individual rewrites: comments, tags, block IDs, footnotes, headings, images, links to paper notes. |
-| `src/core/citations.ts` | Reading a `.bib`'s or CSL JSON file's keys, a link's key, which links are about to lose their citation, and whether the papers folder and the key property match any note. |
-| `src/core/bibliography.ts` | The works in every bibliography, `.bib` or CSL JSON, as the picker shows them: key, names, year and title. |
-| `src/core/writing.ts` | Writing a citation, and a page into one, with the locator words held to the filter's. |
-| `src/core/document.ts` | The document's metadata, pandoc's arguments for each format, and which arguments of yours are refused. |
-| `src/core/paths.ts` | Settings paths, `~`, where a citation style is, what to say when a file isn't there, and whether a path is inside the vault. |
-| `src/core/built-in.ts` | Which pandoc runs (`choosePandoc`), the built-in one's version and hashes (`BUILT_IN`), its cache folder, and the paths it sees (`Mounts`, `seen`, `seenArgs`). |
-| `src/pandoc.ts` | Running pandoc, installed or built-in through WASI, and writing its files to a temporary folder. |
-| `src/wasm.ts` | The built-in pandoc on disk: loading it, checked against its hash, downloading it, and `pandocFor`. |
+| `src/core/prepare.ts` | Every step from a note to pandoc's input, in order, with what each link is in the vault and each paper note's key. See [Pipeline](https://codeberg.org/BW20/obsidian-citation-core/src/branch/main/docs/pipeline.md). |
+| `src/core/markdown.ts` | The individual rewrites: comments, tags, block IDs, footnotes, headings, images. |
+| `src/core/citations.ts` | Reading the filter's report and sorting the citations about to be lost, the key a missing one most likely was, and whether any note has the key property. |
+| `src/core/bibliography.ts` | A `.bib`'s works as the picker shows them: key, names, year and title. |
+| `src/core/writing.ts` | Writing a citation, and a page into one, with the locator words held to the filter's, and finding an `@` being typed. |
+| `src/core/document.ts` | The document's metadata, a note's own style and template, pandoc's arguments for each format and for the check, the PDF engine, which arguments of yours are refused, and the plain words for a failed PDF. |
+| `src/core/paths.ts` | Settings paths, `~`, where a citation style is, whether a file is a `.bib`, what to say when a file isn't there, and whether a path is inside the vault. |
+| `src/core/installed.ts` | Which pandoc runs (`pandocExecutable`), which versions work, and finding a program on the PATH. |
+| `src/pandoc.ts` | Running pandoc, the check before a run (`runCheck`), and writing its files to a temporary folder. |
+| `src/styles.ts` | The citation styles Zotero has installed, by title. |
 | `pandoc/` | The Lua filters. |
 | `fonts/` | Open Sans, for PDF. |
 
@@ -47,32 +47,36 @@ Obsidian and decide nothing.
 
 ## An export, from start to finish
 
-1. **Check the settings.** The bibliography, Word template and citation style
-   have to exist; a PDF needs an installed pandoc. Then the pandoc is chosen
-   (the core's `pandocFor`, which asks before downloading the built-in one),
-   since your pandoc arguments can't include a refused one, or a word pandoc
-   would read as a file (`--dump-args`, asked of that pandoc). Each failure is
-   a sentence saying what to do.
+1. **Check the settings.** The bibliography has to be a `.bib` that exists, and
+   the Word template and citation style have to exist, the note's own from its
+   `reference-doc` and `csl` properties first. Your pandoc arguments can't
+   include a refused one. A PDF needs xelatex or typst on the PATH. Then
+   pandoc is found and asked its version (the core's `pandocFor`), and asked
+   whether it would read a word of your arguments as a file (`--dump-args`).
+   Each failure is a sentence saying what to do.
 2. **Read the note**, from the editor when it's open, because the file can be a
    moment behind what you just typed.
 3. **Prepare it** with `prepare`: the note as pandoc's markdown, its metadata,
-   and the links about to lose their citation.
-4. **Confirm** the lost citations, if there are any.
+   each paper note's key, and what each link is in the vault.
+4. **Check the citations.** Pandoc runs on the prepared note with only the
+   reading arguments, your arguments and the filter (`checkArgs`). The filter
+   reports the links it turned into words and the keys it read, and
+   `lostCitations` sorts them. If any are about to be lost, a dialog lists
+   them, with "did you mean" from `nearKey`, and you can export anyway.
 5. **Ask where to save**, with Electron's save dialog (through `remote`, as
    Obsidian's own PDF export does), and refuse a path inside the vault, by real
    path, so a symlink can't get around it.
-6. **Run pandoc**, with every path as that pandoc sees it (`seen`,
-   `seenArgs`), from a temporary folder holding the filters, the Markdown
-   template, the font and the metadata. The folder is removed afterwards.
+6. **Run pandoc** from a temporary folder holding the filters, the Markdown
+   template, the font, the metadata and the paper notes' keys. The folder is
+   removed afterwards.
 7. **Report** where the file went, with Open and Show in folder, and pandoc's
    warnings if there were any.
 
 ## How pandoc is run
 
-The note goes in on stdin, or as a file for the built-in pandoc, and its
-metadata in a file of its own. Pandoc reads a
-block between `---` lines as metadata wherever it is, and in a note that is text
-Obsidian shows.
+The note goes in on stdin, and its metadata in a file of its own. Pandoc reads
+a block between `---` lines as metadata wherever it is, and in a note that is
+text Obsidian shows.
 
 Filters and citeproc run in the order they are given:
 
@@ -87,23 +91,16 @@ flowchart LR
 - `obsidian.lua` handles Obsidian syntax that needs pandoc's reading of the note
   and has nothing to do with citations.
 - `wikilink-citations.lua` has to run before citeproc, which can only cite what
-  it has already made.
+  it has already made. It's the only place that decides what cites. A link to
+  a paper note under another name cites the key the note has, which the
+  plugin gives it in a file (`citation-keys`).
 - Your own arguments come after Due Credit's, so an option of yours wins over
   its default, and before citeproc, so a filter like pandoc-crossref runs where
-  it has to. A `--filter` needs an installed pandoc; a `--lua-filter` works
-  with either.
+  it has to.
 - `after-citeproc.lua` clears the bibliography's and style's paths, which the
   Word writer would otherwise keep as properties, user name and all. Under a
   footnote style it also finishes footnotes. See
   [Citations](citations.md#footnote-styles).
-
-LaTeX skips citeproc and keeps `\cite` commands instead.
-
-The built-in pandoc runs inside Obsidian, through Node's WASI. It sees the
-vault as `/`, and each other folder a file it needs is in as `/.pandoc-<n>`,
-with `/` between folders and `:` between the resource path's; nothing else on
-the disk. It runs no other program, so no PDF engine and no `--filter`, and
-fetches nothing over the network, so an image on the web is left out.
 
 ## Bundled files
 
@@ -116,16 +113,8 @@ export.
 Open Sans is bundled because few machines have it, and xelatex stops at a font
 it can't find. A `mainfont` of your own replaces it.
 
-The built-in pandoc isn't bundled: it is 62 MB, downloaded once when someone
-without pandoc agrees, by the core's `src/wasm.ts`, and pinned by hash in its
-`core/built-in.ts`.
+## A rule that is written twice
 
-## Two rules that are written twice
-
-- **What is a citation:** in `wikilink-citations.lua`, and in
-  `core/citations.ts` for the check. One table of cases in
-  `tests/pandoc.test.ts` runs through both.
-- **Whether a style uses footnotes:** `noteStyle` in `core/document.ts`, and
-  `note_style` in `after-citeproc.lua`.
-
-Both are in the core. Change one side and the other follows.
+**Whether a style uses footnotes:** `noteStyle` in `core/document.ts`, and
+`note_style` in `after-citeproc.lua`. Both are in the core. Change one side and
+the other follows. What is a citation is written once, in the filter.

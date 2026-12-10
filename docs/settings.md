@@ -8,11 +8,8 @@ The settings shape, defaults and loading are in `src/core/settings.ts`.
 | --- | --- | --- |
 | `version` | `1` | |
 | `pandocPath` | `pandoc` | The default |
-| `outputFolder` | `~/Documents` | The default |
-| `lastFolder` | `''` | No export yet. Remembered, not shown in the tab. |
-| `exports` | `{}` | No note exported yet. For each note's path, its last export's `output`, `format` and the file's `modified` time, for Export again. Remembered, not shown in the tab. A note's entry follows a rename and goes with a delete. |
-| `bibliography` | `Literature/library.bib` | Export without citations. One path on each line. |
-| `literatureFolder` | `Literature` | The default |
+| `lastFolder` | `''` | No export yet: the dialog opens in `~/Documents`. Remembered, not shown in the tab. |
+| `bibliography` | `Literature/library.bib` | Export without citations. One `.bib` file. |
 | `keyProperty` | `citekey` | The default |
 | `csl` | `''` | Pandoc's default, Chicago author-date |
 | `referenceDoc` | `''` | Pandoc's own Word styles |
@@ -23,6 +20,9 @@ reads anymore is dropped. Values are trimmed, because a stray space in a path is
 a silent miss. A blanked address falls back to its default, except where empty
 is an answer (the right-hand column).
 
+1.x also stored `outputFolder` and `literatureFolder`. 2.0.0 reads neither, and
+they're gone from `data.json` the first time it saves.
+
 ## Paths
 
 A path setting is relative to the vault, or absolute, or starts with `~` for
@@ -32,19 +32,17 @@ is looked up in Zotero's styles folder, `~/Zotero/styles/<name>.csl`
 
 A setting that has to agree with something outside the plugin says when it
 doesn't, in a line under it in the settings tab: a bibliography, Word template
-or style that isn't there, a refused argument, a papers folder with no notes
-(`papersFolderStatus`) and a key property no note has (`keyPropertyStatus`).
-An export stops with a sentence when the bibliography, Word template or style
-isn't there.
+or style that isn't there, a bibliography that isn't a `.bib` (`isBibFile`), a
+refused argument, and a key property no note has (`keyPropertyStatus`). An
+export stops with a sentence when the bibliography, Word template or style
+isn't there, or the bibliography isn't a `.bib`.
 
 ## Pandoc
 
-`pandoc`, the default, or empty, is the pandoc on the PATH (`findOnPath`), or
-the built-in one when there's none (`choosePandoc`, both in the core's
-`core/built-in.ts`). Any other value is used as it is, and never falls back to
-the built-in one, so a wrong path says "Couldn't find pandoc at …". A PDF
-needs an installed pandoc, and is refused before the built-in one would be
-downloaded.
+`pandoc`, the default, or empty, is the pandoc on the PATH. Any other value is
+used as it is (`pandocExecutable`, in the core's `core/installed.ts`). Without
+a pandoc, the default says how to install one, and a path says "Couldn't find
+pandoc at …". There's no built-in pandoc any more.
 
 ## Pandoc arguments
 
@@ -54,11 +52,9 @@ Windows path is written as it is), and `~` at the start of a path is the home
 folder.
 
 The arguments go after Due Credit's own, so yours win, and before citeproc, so a
-filter of yours runs before citations are rendered. A `--lua-filter` works
-with either pandoc; a `--filter` is a program of its own, which only an
-installed pandoc can run. For the built-in pandoc, an absolute path to a file
-is given as the name it sees the file by (`seenArgs`); a relative one is
-read from the vault, as an installed pandoc reads it.
+filter of yours runs before citations are rendered. A relative path is read
+from the vault. The check before an export gets your arguments too, so a
+`--bibliography` of yours counts there (`checkArgs`).
 
 Some are refused (`refused` in the core's `core/document.ts`), because they'd change what
 Due Credit decides or break a promise it makes:
@@ -72,13 +68,12 @@ Due Credit decides or break a promise it makes:
 | `--extract-media`, `--log` | They write a file of their own, which could be in the vault. |
 | `--help`, `--version`, `--print-default-data-file` and the like | They print something and export nothing. |
 
-On top of that, the chosen pandoc, which may first be the built-in one's
-download question, is asked what it makes of your arguments (`--dump-args`),
+On top of that, pandoc is asked what it makes of your arguments (`--dump-args`),
 and a word it would read as an input file is refused too: the export would be
 of that file instead of the note.
 
-`--natbib` and `--biblatex` only reach a LaTeX export. The other formats render
-citations with citeproc.
+`--natbib` and `--biblatex`, left from the LaTeX export 1.x had, are taken out:
+every format renders citations with citeproc, and a PDF would stop at them.
 
 ## Changing the shape
 
@@ -92,6 +87,6 @@ Settings written by a released version exist in other people's vaults.
 
 ## What may be a setting
 
-Addresses, not opinions: where pandoc is, where the dialog opens, which Word
-template, bibliography, papers folder and style. How a note becomes a document
+Addresses, not opinions: where pandoc is, which Word template, bibliography,
+key property and style. How a note becomes a document
 is the product, and stays in code.

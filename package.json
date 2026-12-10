@@ -1,7 +1,7 @@
 {
 	"name": "obsidian-due-credit",
 	"version": "1.9.1",
-	"description": "Export a note to Word, PDF, Markdown or LaTeX through pandoc, with its links turned into real citations.",
+	"description": "Export a note to Word, PDF or Markdown through pandoc, with its links turned into real citations.",
 	"main": "main.js",
 	"type": "module",
 	"scripts": {

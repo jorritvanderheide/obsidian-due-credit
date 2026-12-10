@@ -5,29 +5,28 @@ Can't find your answer here? Please
 
 - [Getting it to run](#getting-it-to-run)
 - [Citations](#citations)
-- [Footnote styles and LaTeX](#footnote-styles-and-latex)
+- [Footnote styles](#footnote-styles)
 - [The exported file](#the-exported-file)
 - [Other](#other)
 
 ## Getting it to run
 
-### "Download pandoc?"
+### "This needs pandoc, and it isn't installed. …"
 
-Due Credit can't find pandoc on your computer, so it offers to download the
-built-in pandoc, a version that runs inside Obsidian. It's a 17 MB download
-from pandoc's release on GitHub, kept outside your vault. It makes Word,
-Markdown and LaTeX, but not a PDF.
+Due Credit runs the pandoc you installed, and it can't find one. Install it
+from [pandoc.org](https://pandoc.org/installing.html), and restart Obsidian. On
+a computer where you can't install programs, download pandoc's zip file,
+unpack it anywhere, and set **Pandoc** in Settings → Due Credit to the full
+path of the `pandoc` program inside it.
 
-If pandoc is installed and Due Credit still asks, Obsidian may not see the same
+If pandoc is installed and you still see this, Obsidian may not see the same
 PATH as your terminal. Run `which pandoc` (macOS, Linux) or `where pandoc`
-(Windows) in a terminal, and set **Pandoc** in Settings → Due Credit to the
-path it shows.
+(Windows) in a terminal, and set **Pandoc** to the path it shows.
 
 ### "Couldn't find pandoc at "…". Check the path in Settings → Due Credit, or set it back to "pandoc"."
 
 The path in **Pandoc** doesn't lead to a pandoc. Fix the path, or set it back
-to `pandoc`. Due Credit then uses the pandoc on your PATH, or offers the
-built-in one if there isn't one.
+to `pandoc`, and Due Credit uses the pandoc on your PATH.
 
 ### "Your pandoc is version …, and it needs to be 3.6.4 or later. Update pandoc, or set the full path to a newer one in Settings → Due Credit."
 
@@ -44,18 +43,6 @@ Due Credit says this once a session and exports anyway.
 Ubuntu 24.04 and Debian 13 install a pandoc in this range. Update it from
 [pandoc's website](https://pandoc.org/installing.html), or set the full path
 to a newer one in **Pandoc**.
-
-### "Couldn't download pandoc: …"
-
-Either the download from GitHub failed, or the built-in pandoc couldn't be
-saved in your cache folder. The rest of the message says which. Try again
-later, or install pandoc from [pandoc.org](https://pandoc.org/installing.html).
-
-### "The pandoc download didn't match the version this plugin was tested with, so it wasn't used. Try again later, or install pandoc yourself."
-
-The file that came back from GitHub isn't exactly the one Due Credit was tested
-with, so Due Credit didn't keep it or run it. Try again later. If it keeps
-happening, install pandoc from [pandoc.org](https://pandoc.org/installing.html).
 
 ### A PDF export fails, but Word works
 
@@ -93,23 +80,17 @@ A `--pdf-engine` under **Pandoc arguments** names a program pandoc can't
 find on your PATH. Install it, or take the argument out. If it's installed
 already, restart Obsidian so it sees the new PATH.
 
-### "A PDF needs pandoc and xelatex installed, and Due Credit can't find pandoc. …"
-
-The built-in pandoc runs inside Obsidian, and can't run xelatex. Install
-pandoc and a TeX distribution, or set pandoc's full path in the settings if
-it's installed already.
-
-### "Could not fetch resource …: pandoc was compiled without HTTP support"
-
-The built-in pandoc can't download an image your note links to on the web,
-so the file has the image's description in its place. Save the image in your
-vault and embed that, or install pandoc, which downloads it.
-
 ### "There's no bibliography at …"
 
-A line under **Bibliography** points at a file that isn't there. Point it at the
-`.bib` or CSL JSON file Zotero exports, or take the line out. With nothing
-left, Due Credit exports without citations.
+**Bibliography** points at a file that isn't there. Point it at the `.bib`
+file Better BibTeX exports, or clear it to export without citations.
+
+### "Due Credit reads a .bib file, and … isn't one, so no link would become a citation. …"
+
+**Bibliography** points at a file of another kind, like a CSL JSON export.
+Due Credit's filter reads keys from a `.bib` only. In Zotero, export your
+library with Better BibTeX's format and its auto-export turned on, and point
+**Bibliography** at that `.bib` file.
 
 ### "There's no citation style at …"
 
@@ -149,6 +130,12 @@ by, so you can fix them first. A link to one of your own notes
 always exports as its words. That's on purpose, because your reader can't open
 your vault.
 
+A paper note needs the **Citation key property**, `citekey` by default, or a
+name that is its key. Without either, Due Credit can't tell it from a note of
+your own, so a link to it exports as its words and isn't listed before the
+export. [Paper Trail](https://community.obsidian.md/plugins/paper-trail) writes
+the property for you.
+
 ### My citation came out as "((Marsh 2024))"
 
 Don't put your own parentheses around a citation, because the export adds
@@ -180,7 +167,7 @@ have. `[[marsh2024|marsh2024, p. 12]]` works better, and it's what
 The README covers the common ones. [Citations](docs/citations.md) in the docs
 lists every form Due Credit reads.
 
-## Footnote styles and LaTeX
+## Footnote styles
 
 ### How do citations work with a footnote style?
 
@@ -195,13 +182,6 @@ That's the `-` against the key. It says your sentence names the author, and
 that leaves them out of the footnote too. Under a footnote style, you usually
 want the author in the footnote, so drop the `-`. If you switch a draft from an
 author-date style to a footnote style, read those citations again.
-
-### What does a LaTeX export give me?
-
-A body to paste into a journal's or conference's own class, with `\cite`
-commands intact so the class formats them. Natbib's by default, or biblatex's
-`\autocite` with `--biblatex` in **Pandoc arguments**. No citation style is
-applied, because the class decides.
 
 ## The exported file
 
@@ -278,8 +258,8 @@ docs shows the command.
 
 ### Does it work on mobile?
 
-No. Due Credit runs pandoc, installed or built-in, and both need parts of
-Obsidian that only the desktop app has.
+No. Due Credit runs the pandoc you installed, and only Obsidian's desktop app
+can run a program.
 
 ### Why don't the commands have hotkeys?
 

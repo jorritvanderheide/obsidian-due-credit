@@ -1,5 +1,7 @@
 # A lean Due Credit: the spec
 
+Built on 2026-12-10.
+
 Settled on 2026-12-10. It says what Due Credit is once it's lean, what it
 keeps, what goes, and what has to stay compatible. The decisions that were
 open are marked **Decided**, with the reason.

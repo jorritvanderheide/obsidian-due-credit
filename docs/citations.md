@@ -1,18 +1,17 @@
 # Citations
 
 Everything about how a link becomes a citation, including the cases the README
-leaves out. The rules are in `pandoc/wikilink-citations.lua`, and repeated in
-`src/core/citations.ts` for the check before an export, both in
-[obsidian-citation-core](https://codeberg.org/BW20/obsidian-citation-core), the
-core Due Credit shares with its sibling plugins.
+leaves out. The rules are in `pandoc/wikilink-citations.lua`, and nowhere
+else, in [obsidian-citation-core](https://codeberg.org/BW20/obsidian-citation-core),
+the core Due Credit shares with its sibling plugins.
 
 ## What becomes a citation
 
-A wikilink becomes a citation when a bibliography has an entry by that key,
-in a `.bib` or `.bibtex` file or in a CSL JSON `.json` one: a key only in a
-YAML one is never found. Each line of the **Bibliography** setting names one
-file, and every file counts. Anything else exports as its words: a link to a note of your own reads
-as the text Obsidian shows, never as a dead link.
+A wikilink becomes a citation when a bibliography has an entry by that key, in
+a `.bib` or `.bibtex` file. The filter reads keys from no other kind. The
+**Bibliography** setting names one `.bib`, and a `--bibliography` under
+**Pandoc arguments** adds another. Anything else exports as its words: a link to
+a note of your own reads as the text Obsidian shows, never as a dead link.
 
 Every form below is read. Due Credit writes three of them, `[[key]]`, a
 page in the label and a `-` against the key, through **Insert citation**,
@@ -57,10 +56,9 @@ Pandoc reads `@marsh2024` in a sentence as an in-text citation, "Marsh (2024)",
 and `@marsh2024 [p. 12]` as one with a page. When the bibliography has no entry
 by that key, as with a handle like `@jack` in your prose or in a passage you
 quoted, it stays as written. In brackets, `[@typo]` was meant as a citation, and
-pandoc prints "(typo?)" for it. That needs every bibliography to be a `.bib`,
-`.bibtex` or CSL JSON file. With a YAML one, from the setting or under
-**Pandoc arguments**, Due Credit can't tell which keys there are, and leaves it
-to pandoc.
+pandoc prints "(typo?)" for it. That needs every bibliography to be a `.bib`.
+With one of another kind under **Pandoc arguments**, the filter can't tell
+which keys there are, and leaves it to pandoc.
 
 ### The label
 
@@ -89,11 +87,11 @@ have, and its hover preview says so.
 ### Paper notes under any name
 
 A link to a note whose **Citation key property** (`citekey` by default) holds a
-key cites that key, whatever the note is called. `citeByKey` in
-the core's `core/markdown.ts` rewrites such links to the key before pandoc runs, because
-the filter only knows a link's name, and also works by hand without a vault. A
-key that the label repeats changes with it, so the label still spells the
-citation out.
+key cites that key, whatever the note is called. `prepare` reads each linked
+note's property in the vault, and the filter gets them in a file
+(`citation-keys`), so it cites the note's key. A label may spell out the key or
+the note's name, `[[Marsh (2024)|see Marsh (2024), p. 4]]`, and is read around
+either. Without that file, as by hand, the filter knows only a link's name.
 
 ## Footnote styles
 
@@ -120,24 +118,17 @@ Whether a style cites in footnotes is read twice: by `noteStyle` in
 the core's `core/document.ts`, and by `note_style` in `after-citeproc.lua`. Change one and
 the other follows.
 
-## LaTeX
-
-A LaTeX export keeps the `\cite` commands, so the journal's own class formats
-them: natbib's by default, or biblatex's `\autocite` with `--biblatex` in
-**Pandoc arguments**, which a class with a footnote style makes a footnote. No
-citation style is applied, because the class decides.
-
 ## The check before an export
 
-Before running pandoc, the export lists every link that's about to come out as
-words instead of a citation (`missing` in the core's `core/prepare.ts`):
+Before the export, pandoc runs once on the prepared note with only the
+reading arguments, your Pandoc arguments and the filter (`checkArgs` in the
+core's `core/document.ts`). The filter reports every wikilink it turned into
+words, and every key it read. `lostCitations` in `core/citations.ts` sorts
+the links by what each one is in the vault:
 
 - **A link to a paper note whose key the bibliography doesn't have.** A paper
-  note is one with a citation key property, or one in the papers folder. The
-  key is almost always one Better BibTeX changed, or the paper is newer than
-  its last auto-export. A note in the papers folder without the property is
-  looked up by its name, so one not named for its key lands here too, and the
-  dialog says so.
+  note is one with the citation key property. The key is almost always one
+  Better BibTeX changed, or the paper is newer than its last auto-export.
 - **A link to no note at all, whose name isn't a key either.** Insert citation
   links a paper that has no note by its key, so a paper cited before its
   auto-export ran lands here. A note not written yet does too, but only when
@@ -148,26 +139,20 @@ Each listed key comes with the bibliography's nearest, two edits at most, as
 "did you mean marsh2024a?" (`nearKey`). Of two as near, one that starts with
 the missing key wins, since Better BibTeX adds a letter to a key it changes.
 
-A link to a note of your own is never listed. The check reads the note before
-any link is pointed at its key. It knows the keys of the **Bibliography**
-setting and of every `--bibliography` under **Pandoc arguments**
-(`bibliographiesIn`), from `.bib` and CSL JSON files only, as the filter does
-(`referenceKeys`), so it lists a key that's only in a YAML bibliography: that
-one won't cite.
+A link to a note of your own is never listed. That includes a paper note
+without the citation key property, unless it's named for its key: without
+the property, nothing tells it from a note of your own. 1.x had a **Papers
+folder** setting for that, and 2.0.0 doesn't. With no keys at all, as without
+a bibliography, there's nothing to cite from, and nothing is listed.
 
-## One rule, written twice
-
-The filter decides what is a citation, and the core's `core/citations.ts` repeats its
-`read_bib`, `key_of` and `spelled`, so the check can list the citations about to
-be lost before pandoc loses them. Change one and the other follows. One table of
-cases in `tests/pandoc.test.ts` ("one rule, written twice") runs through both. All three are in the core.
-
-The filter runs before `--citeproc`, because citeproc can only cite what the
-filter has already made.
+The filter is the only place that decides what cites, so the check can't
+disagree with the export. A `--bibliography` under **Pandoc arguments**
+counts, because pandoc reads it in both runs. The filter runs before
+`--citeproc`, because citeproc can only cite what the filter has already made.
 
 ## Writing them
 
-**Insert citation** picks a work from the bibliographies, the same files the
+**Insert citation** picks a work from the bibliography, the same `.bib` the
 export cites from, so whatever it offers can be cited. It writes `[[key]]`,
 or the paper's note by its name when a note has the key in its citation key
 property, so the link resolves in the vault and lands in the paper's
