@@ -159,6 +159,8 @@ If you want to work on the plugin, or use its pandoc filter on its own:
   a note's right-click menu.
 - **Without opening the note** - Export any note from the file explorer or its
   tab.
+- **Export again** - Send a draft to the same file as last time, without the
+  save dialog.
 - **A PDF that looks good** - Typeset with xelatex on A4, left-aligned, in Open
   Sans, which comes with the plugin.
 - **LaTeX for a journal** - A body with `\cite` commands, ready for a journal's
@@ -359,6 +361,10 @@ you already use. You can set your own in Settings → Hotkeys.
   citations, for pasting elsewhere.
 - `Due Credit: Export to LaTeX` - A body with `\cite` commands, for a journal's
   or conference's class.
+- `Due Credit: Export again` - Exports the note to the file it went to last
+  time, in the same format, without the save dialog. If that file changed
+  since, for example because someone added comments in Word, it asks before
+  replacing it.
 
 Each export is also on a note's right-click menu, in the file explorer or on
 its tab, so you can export a note without opening it.
@@ -510,7 +516,9 @@ at the cursor. It never writes anywhere else in your vault.
 ### 11.3 What it stores
 
 - **Settings:** Its own `data.json` in the plugin folder, including the folder
-  your last export went to.
+  your last export went to. For **Export again**, it also keeps the path of
+  each note you exported, with the file it went to, the format, and when that
+  file was written. A note you delete is taken out.
 
 ### 11.4 What it runs
 

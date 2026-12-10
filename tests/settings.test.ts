@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, SETTINGS_VERSION, loadSettings, startFolder } from '../src/core/settings';
+import { DEFAULT_SETTINGS, SETTINGS_VERSION, deletedExports, loadSettings, movedExports, startFolder } from '../src/core/settings';
 
 describe('loadSettings', () => {
 	it('fills in defaults', () => {
@@ -85,6 +85,7 @@ describe('settings saved by a released version', () => {
 			csl: 'apa',
 			referenceDoc: 'Templates/university.docx',
 			extraArgs: '--toc --number-sections',
+			exports: {},
 		});
 	});
 
@@ -117,5 +118,33 @@ describe('startFolder', () => {
 
 	it('uses the output folder before the first export', () => {
 		expect(startFolder(loadSettings(null), () => true)).toBe('~/Documents');
+	});
+});
+
+describe('the last exports', () => {
+	const last = { output: '/home/a/Out/Chapter.docx', format: 'docx' as const, modified: 1700000000000 };
+
+	it('keeps each whole one, and drops what is broken', () => {
+		const exports = loadSettings({
+			exports: {
+				'Thesis/Chapter.md': last,
+				'Thesis/Odd.md': { output: '/x.odt', format: 'odt', modified: 1 },
+				'Thesis/Half.md': { output: '/x.pdf', format: 'pdf' },
+				'Thesis/Null.md': null,
+			},
+		}).exports;
+		expect(exports).toEqual({ 'Thesis/Chapter.md': last });
+	});
+
+	it('follows a note that moved, and the notes of a folder that did', () => {
+		const exports = { 'Thesis/Chapter.md': last, 'Thesis/Draft/Two.md': last, 'Thesis 2/Other.md': last };
+		expect(Object.keys(movedExports(exports, 'Thesis/Chapter.md', 'Thesis/One.md'))).toEqual(['Thesis/One.md', 'Thesis/Draft/Two.md', 'Thesis 2/Other.md']);
+		expect(Object.keys(movedExports(exports, 'Thesis', 'Book'))).toEqual(['Book/Chapter.md', 'Book/Draft/Two.md', 'Thesis 2/Other.md']);
+	});
+
+	it('forgets a deleted note, and the notes of a deleted folder', () => {
+		const exports = { 'Thesis/Chapter.md': last, 'Thesis/Draft/Two.md': last, 'Thesis 2/Other.md': last };
+		expect(Object.keys(deletedExports(exports, 'Thesis/Chapter.md'))).toEqual(['Thesis/Draft/Two.md', 'Thesis 2/Other.md']);
+		expect(Object.keys(deletedExports(exports, 'Thesis'))).toEqual(['Thesis 2/Other.md']);
 	});
 });

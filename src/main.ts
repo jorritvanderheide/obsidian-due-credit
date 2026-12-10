@@ -2,7 +2,7 @@ import { Notice, Plugin, TFile } from 'obsidian';
 import { ExportError, FORMATS, type Format } from 'obsidian-citation-core';
 import { addPage, insertCitation, toggleAuthorAt } from './commands/cite';
 import { exportNote } from './commands/export';
-import { loadSettings, type Settings } from './core/settings';
+import { deletedExports, loadSettings, movedExports, type Settings } from './core/settings';
 import { CitationSuggest } from './ui/citation-suggest';
 import { SettingsTab } from './ui/settings-tab';
 
@@ -27,6 +27,36 @@ export default class DueCredit extends Plugin {
 				},
 			});
 		}
+
+		// Into the file the note went to last, as the same format, without the dialog.
+		this.addCommand({
+			id: 'export-again',
+			name: 'Export again',
+			checkCallback: (checking) => {
+				const file = this.app.workspace.getActiveFile();
+				const last = file ? this.settings.exports[file.path] : undefined;
+				if (!file || !last) return false;
+				if (!checking) this.attempt(exportNote(this, file, last.format, last));
+				return true;
+			},
+		});
+		// A note keeps its last export when it moves, and loses it when it's deleted.
+		this.registerEvent(
+			this.app.vault.on('rename', (file, oldPath) => {
+				const moved = movedExports(this.settings.exports, oldPath, file.path);
+				if (JSON.stringify(moved) === JSON.stringify(this.settings.exports)) return;
+				this.settings.exports = moved;
+				void this.saveSettings();
+			}),
+		);
+		this.registerEvent(
+			this.app.vault.on('delete', (file) => {
+				const kept = deletedExports(this.settings.exports, file.path);
+				if (Object.keys(kept).length === Object.keys(this.settings.exports).length) return;
+				this.settings.exports = kept;
+				void this.saveSettings();
+			}),
+		);
 
 		// Only where there's a note to write in.
 		this.addCommand({ id: 'insert-citation', name: 'Insert citation', editorCallback: () => this.attempt(insertCitation(this)) });

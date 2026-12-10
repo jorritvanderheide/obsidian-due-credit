@@ -39,7 +39,8 @@ Due Credit does only a few things:
   writes that to your cache folder, and deletes it again if it ever stops
   matching its hash.
 - It stores its settings in its own `data.json`, including the folder your
-  last export went to.
+  last export went to, and for each note you exported, its path, the file it
+  went to, the format and when that file was written, for Export again.
 
 [Section 11 of the README](README.md#11-network-and-file-disclosure) has the
 details. Anything that does one of these is a security problem:

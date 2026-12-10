@@ -2,12 +2,25 @@
 // which bibliography and which style. How a note becomes a document is the
 // product and stays in code.
 
+import type { Format } from 'obsidian-citation-core';
+
+/** Every format, to read a saved one by: a `Record` so the compiler says when the core's list changes. */
+const KNOWN_FORMATS: Record<Format, true> = { docx: true, pdf: true, md: true, tex: true };
+
 /**
  * Stamped on every save, and bumped when a saved key is renamed or its meaning
  * changes. Here from the start because it is the one thing that cannot be added
  * afterwards: by then the data is already on disk unlabelled.
  */
 export const SETTINGS_VERSION = 1;
+
+/** Where a note was exported to last, as what, and when the file was last written then. */
+export interface LastExport {
+	output: string;
+	format: Format;
+	/** The file's modified time right after the export, to tell when someone changed it since. */
+	modified: number;
+}
 
 export interface Settings {
 	version: number;
@@ -57,6 +70,11 @@ export interface Settings {
 	 * them. Empty adds none.
 	 */
 	extraArgs: string;
+	/**
+	 * The last export of each note, by the note's path, for Export again.
+	 * Remembered rather than set: the tab does not show it.
+	 */
+	exports: Record<string, LastExport>;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -70,6 +88,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	csl: '',
 	referenceDoc: '',
 	extraArgs: '',
+	exports: {},
 };
 
 function text(value: unknown): string | undefined {
@@ -101,7 +120,37 @@ export function loadSettings(data: unknown): Settings {
 		csl: optional('csl'),
 		referenceDoc: optional('referenceDoc'),
 		extraArgs: optional('extraArgs'),
+		exports: lastExports(saved.exports),
 	};
+}
+
+/** The last exports as saved, each one whole: a file's path, a format there is, and a time. */
+function lastExports(value: unknown): Record<string, LastExport> {
+	if (value === null || typeof value !== 'object') return {};
+	const exports: Record<string, LastExport> = {};
+	for (const [note, last] of Object.entries(value as Record<string, unknown>)) {
+		if (last === null || typeof last !== 'object') continue;
+		const { output, format, modified } = last as Record<string, unknown>;
+		if (typeof output === 'string' && output !== '' && typeof format === 'string' && format in KNOWN_FORMATS && typeof modified === 'number') {
+			exports[note] = { output, format: format as Format, modified };
+		}
+	}
+	return exports;
+}
+
+/** The last exports after a note moved from `from` to `to`, or a folder did: a note keeps its file. */
+export function movedExports(exports: Record<string, LastExport>, from: string, to: string): Record<string, LastExport> {
+	const moved: Record<string, LastExport> = {};
+	for (const [note, last] of Object.entries(exports)) {
+		const path = note === from ? to : note.startsWith(`${from}/`) ? to + note.slice(from.length) : note;
+		moved[path] = last;
+	}
+	return moved;
+}
+
+/** The last exports after a note, or a folder of notes, was deleted. */
+export function deletedExports(exports: Record<string, LastExport>, path: string): Record<string, LastExport> {
+	return Object.fromEntries(Object.entries(exports).filter(([note]) => note !== path && !note.startsWith(`${path}/`)));
 }
 
 /**

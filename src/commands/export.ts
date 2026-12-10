@@ -1,5 +1,5 @@
 // Export a note: read it, make it pandoc's markdown, and run pandoc.
-import { existsSync, readFileSync, realpathSync } from 'fs';
+import { existsSync, readFileSync, realpathSync, statSync } from 'fs';
 import { readFile } from 'fs/promises';
 import { homedir } from 'os';
 import path, { basename, dirname, isAbsolute, join } from 'path';
@@ -45,14 +45,18 @@ import {
 	type Pandoc,
 	type Vault,
 } from 'obsidian-citation-core';
-import { startFolder } from '../core/settings';
+import { startFolder, type LastExport } from '../core/settings';
 import { confirm } from '../ui/confirm';
 import type { Context } from '../context';
 
 /** Where pandoc's path is set, for the core's message when pandoc isn't there. */
 const SETTINGS = 'Settings → Due Credit';
 
-export async function exportNote(context: Context, file: TFile, format: Format): Promise<void> {
+/**
+ * Export the note. With `again`, its last export, into the same file without
+ * the save dialog, after asking only when someone changed that file since.
+ */
+export async function exportNote(context: Context, file: TFile, format: Format, again?: LastExport): Promise<void> {
 	const { app, settings } = context;
 	const adapter = app.vault.adapter;
 	if (!(adapter instanceof FileSystemAdapter)) throw new ExportError('Exporting needs the desktop app.');
@@ -162,13 +166,20 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 	if (keys !== null && lost > 0 && !(await confirmMissing(context, missing, lost, bibliographies.map((path) => basename(path)), keys))) return;
 
 	const { name, extension } = FORMATS[format];
-	const answer = await remote.dialog.showSaveDialog({
-		defaultPath: join(expandHome(startFolder(settings, existsSync), home), `${file.basename}.${extension}`),
-		filters: [{ name, extensions: [extension] }],
-		properties: ['showOverwriteConfirmation'],
-	});
-	if (answer.canceled || !answer.filePath) return;
-	const output = withExtension(answer.filePath, extension);
+	let output: string;
+	let picked: string;
+	if (again) {
+		output = picked = again.output;
+	} else {
+		const answer = await remote.dialog.showSaveDialog({
+			defaultPath: join(expandHome(startFolder(settings, existsSync), home), `${file.basename}.${extension}`),
+			filters: [{ name, extensions: [extension] }],
+			properties: ['showOverwriteConfirmation'],
+		});
+		if (answer.canceled || !answer.filePath) return;
+		picked = answer.filePath;
+		output = withExtension(picked, extension);
+	}
 	// Nothing is written in the vault: a Markdown export saved next to its
 	// source would be the note, and the dialog only asks whether to replace a
 	// file. Before asking about replacing one, which would be a question with
@@ -177,7 +188,10 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 		throw new ExportError(`${output} is inside your vault. Due Credit doesn't save exports there, so an export can never replace a note. Please save it somewhere outside the vault.`);
 	}
 	// The dialog asked about replacing the name as typed, not this one.
-	if (output !== answer.filePath && existsSync(output) && !(await confirmReplace(context, output))) return;
+	if (output !== picked && existsSync(output) && !(await confirmReplace(context, output))) return;
+	// Exporting again replaces the file without a dialog, so not when someone
+	// changed it since, like comments a supervisor added in Word.
+	if (again && changedSince(output, again.modified) && !(await confirmChanged(context, output))) return;
 
 	let appConfig: unknown = null;
 	try {
@@ -216,8 +230,27 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 	}
 
 	settings.lastFolder = dirname(output);
+	settings.exports[file.path] = { output, format, modified: statSync(output).mtimeMs };
 	await context.saveSettings();
 	exported(output, warnings);
+}
+
+/** Whether the file is there and was written after `modified`, by someone other than the export. */
+function changedSince(output: string, modified: number): boolean {
+	try {
+		return statSync(output).mtimeMs !== modified;
+	} catch {
+		return false;
+	}
+}
+
+function confirmChanged(context: Context, output: string): Promise<boolean> {
+	return confirm(
+		context.app,
+		`Replace ${basename(output)}?`,
+		(el) => el.createEl('p', { text: `${basename(output)} in ${dirname(output)} changed since your last export, and exporting again would replace it. If someone added comments or changes there, keep a copy first.` }),
+		'Replace',
+	);
 }
 
 /**

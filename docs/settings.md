@@ -10,6 +10,7 @@ The settings shape, defaults and loading are in `src/core/settings.ts`.
 | `pandocPath` | `pandoc` | The default |
 | `outputFolder` | `~/Documents` | The default |
 | `lastFolder` | `''` | No export yet. Remembered, not shown in the tab. |
+| `exports` | `{}` | No note exported yet. For each note's path, its last export's `output`, `format` and the file's `modified` time, for Export again. Remembered, not shown in the tab. A note's entry follows a rename and goes with a delete. |
 | `bibliography` | `Literature/library.bib` | Export without citations. One path on each line. |
 | `literatureFolder` | `Literature` | The default |
 | `keyProperty` | `citekey` | The default |
