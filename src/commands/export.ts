@@ -1,6 +1,6 @@
 // Export a note: read it, make it pandoc's markdown, check its citations, and
 // run pandoc. Every decision is the core's; this wires it to Obsidian.
-import { existsSync, readFileSync, realpathSync } from 'fs';
+import { existsSync, realpathSync } from 'fs';
 import { readFile } from 'fs/promises';
 import { homedir } from 'os';
 import path, { basename, dirname, join } from 'path';
@@ -17,6 +17,7 @@ import {
 	lostCitations,
 	nearKey,
 	noteStyle,
+	obsidianVault,
 	pandocArgs,
 	pandocFor,
 	prepare,
@@ -26,7 +27,6 @@ import {
 	withFiles,
 	type Format,
 	type Lost,
-	type Vault,
 } from 'obsidian-citation-core';
 import { inputFiles } from '../core/arguments';
 import { exportInputs } from '../core/inputs';
@@ -82,24 +82,7 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 		throw new ExportError(`Your Pandoc arguments include ${read.join(', ')}, which pandoc would export instead of the note. Make it an option's value, or leave it out.`);
 	}
 
-	const lookup: Vault = {
-		resolve: (linkpath) => {
-			const dest = app.metadataCache.getFirstLinkpathDest(linkpath, file.path);
-			if (!dest) return null;
-			return { path: dest.path, file: adapter.getFullPath(dest.path), frontmatter: app.metadataCache.getFileCache(dest)?.frontmatter };
-		},
-		// An embedded note, from disk, and never the note itself: Obsidian
-		// shows nothing for a note that embeds itself.
-		read: (notePath) => {
-			if (notePath === file.path) return null;
-			try {
-				return readFileSync(adapter.getFullPath(notePath), 'utf8');
-			} catch {
-				return null;
-			}
-		},
-		parseYaml: properties,
-	};
+	const lookup = obsidianVault({ metadataCache: app.metadataCache, adapter }, file.path, properties);
 	const prepared = prepare(text, lookup, {
 		name: file.basename,
 		keyProperty: settings.keyProperty,
