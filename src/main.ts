@@ -11,7 +11,9 @@ export default class DueCredit extends Plugin {
 
 	async onload() {
 		this.settings = loadSettings(await this.loadData());
-		this.addSettingTab(new SettingsTab(this.app, this));
+		const settingsTab = new SettingsTab(this.app, this);
+		this.addSettingTab(settingsTab);
+		this.app.workspace.onLayoutReady(() => void settingsTab.refresh());
 
 		for (const format of Object.keys(FORMATS) as Format[]) {
 			this.addCommand({

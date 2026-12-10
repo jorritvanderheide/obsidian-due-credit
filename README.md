@@ -365,6 +365,12 @@ under it, in the settings: a bibliography, Word template or style that isn't
 there, an argument Due Credit can't pass on, a papers folder with no notes in
 it, or a citation key property no note has.
 
+Paper Trail, In the Open and Take the Floor ask for some of the same settings.
+When one of them is installed and uses another bibliography, citation style,
+papers folder, citation key property or pandoc, the setting says so, like "In
+the Open uses ieee." A **Copy from In the Open** button at the end of the
+settings then takes over its values in one click.
+
 <br/>
 
 ## 10 Works well with
@@ -397,7 +403,8 @@ note as a post on your own website, if your site takes
 website. It reads a note the same way Due Credit does, with the same code, and
 turns your links into citations with a reference list.
 
-Give both plugins the same **Bibliography** and **Citation style**. A chapter
+Give both plugins the same **Bibliography** and **Citation style**, or click
+**Copy from In the Open** in the settings. A chapter
 you export and a blog post you publish from it then cite the same way, and
 your comments stay behind in both.
 
@@ -407,8 +414,9 @@ your comments stay behind in both.
 your speaker notes on your own screen. It reads a note the same way Due Credit does, with the same code,
 so **Insert citation** writes the links it shows as citations.
 
-Give both plugins the same **Bibliography** and **Citation style**. Your chapter and your talk then cite
-the same way.
+Give both plugins the same **Bibliography** and **Citation style**, or click
+**Copy from Take the Floor** in the settings. Your chapter and your talk then
+cite the same way.
 
 <br/>
 
@@ -439,6 +447,11 @@ comparing its SHA-256 hash, a fingerprint of the file's contents.
 - **The settings tab:** The path and properties of every note, while it's
   open, to say when your **Papers folder** has no notes or no note has your
   **Citation key property**.
+- **Your other citation plugins' settings:** the `data.json` of Paper Trail,
+  In the Open and Take the Floor, when they're installed. Due Credit reads
+  them when Obsidian starts, after you change one of its settings, and when
+  you click **Copy from …**, to say where they differ from yours and to copy
+  them.
 - **Your PATH:** each folder on it, for a pandoc installed there.
 - **The built-in pandoc:** `pandoc-3.13.wasm` in your cache folder, when
   there's no pandoc installed. Once a session, Due Credit checks its hash to

@@ -34,6 +34,11 @@ breaking is in [Compatibility](docs/compatibility.md).
 - **Choose a citation style** under **Citation style** lists the styles
   Zotero has installed by the names Zotero shows, like "American
   Psychological Association 7th edition", and fills in the setting for you.
+- The settings say when Paper Trail, In the Open or Take the Floor uses
+  another bibliography, citation style, papers folder, citation key property
+  or pandoc, and a **Copy from …** button takes over its values. To do this,
+  Due Credit reads their settings when Obsidian starts and after you change
+  one of its own.
 - A pandoc-crossref label, like `@fig:sales`, reaches
   `--filter pandoc-crossref` under **Pandoc arguments**, which numbers it.
   Before, it came out as the words `@fig:sales`.

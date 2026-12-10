@@ -28,8 +28,10 @@ Due Credit does only a few things:
   it links to, your bibliographies, your citation style and Word template,
   whether strict line breaks are on in your vault's settings, and the folders
   on your PATH, to find pandoc. Insert citation and typing `@` read the citation key property of your notes,
-  and the settings tab reads the path and properties of every note, and the
-  names of the styles in Zotero's styles folder when you choose one there.
+  and the settings tab reads the path and properties of every note, the
+  settings of Paper Trail, In the Open and Take the Floor when they're
+  installed (when Obsidian starts and after a change in its own settings), and the names of the styles in Zotero's styles folder when you
+  choose one there.
 - It writes the file you pick in the save dialog, never inside your vault,
   and a citation at the cursor when you insert or change one. For each
   export, it writes the files pandoc needs to a temporary folder and removes
