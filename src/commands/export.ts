@@ -7,6 +7,7 @@ import { remote, shell } from 'electron';
 import { FileSystemAdapter, MarkdownView, Notice, parseYaml, requestUrl, type App, type TFile } from 'obsidian';
 import {
 	bibliographiesIn,
+	bibliographyKind,
 	bibliographyPaths,
 	BUILT_IN,
 	builtInFolder,
@@ -14,6 +15,7 @@ import {
 	missingBibliography,
 	missingNoteFile,
 	missingStyle,
+	nearKey,
 	expandHome,
 	ExportError,
 	findOnPath,
@@ -157,7 +159,7 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 		noteStyle: csl !== null && noteStyle(await readFile(csl, 'utf8')),
 	});
 	const lost = missing.papers.length + missing.unresolved.length;
-	if (keys !== null && lost > 0 && !(await confirmMissing(context, missing, lost, bibliographies.map((path) => basename(path)).join(' or ')))) return;
+	if (keys !== null && lost > 0 && !(await confirmMissing(context, missing, lost, bibliographies.map((path) => basename(path)), keys))) return;
 
 	const { name, extension } = FORMATS[format];
 	const answer = await remote.dialog.showSaveDialog({
@@ -267,16 +269,34 @@ function confirmReplace(context: Context, output: string): Promise<boolean> {
 	);
 }
 
-function confirmMissing(context: Context, missing: Missing, count: number, bib: string): Promise<boolean> {
+function confirmMissing(context: Context, missing: Missing, count: number, files: string[], known: Set<string>): Promise<boolean> {
+	const bib = files.join(' or ');
+	const unread = files.filter((file) => bibliographyKind(file) === null);
 	const one = (keys: string[]) => keys.length === 1;
+	// Each key, and the key it most likely was, since Better BibTeX changing
+	// one is the usual reason.
 	const list = (el: HTMLElement, keys: string[]) => {
 		const ul = el.createEl('ul');
-		for (const key of keys) ul.createEl('li').createEl('code', { text: key });
+		for (const key of keys) {
+			const li = ul.createEl('li');
+			li.createEl('code', { text: key });
+			const near = nearKey(key, known);
+			if (near !== null) {
+				li.appendText(' (did you mean ');
+				li.createEl('code', { text: near });
+				li.appendText('?)');
+			}
+		}
 	};
 	return confirm(
 		context.app,
 		count === 1 ? "A link isn't in the bibliography" : `${count} links aren't in the bibliography`,
 		(el) => {
+			if (unread.length > 0) {
+				el.createEl('p', {
+					text: `Due Credit can't read keys from ${unread.join(' or ')}, because it isn't a .bib or CSL JSON file, so a paper only in there isn't found. Export it from Zotero as Better BibTeX or CSL JSON.`,
+				});
+			}
 			if (missing.papers.length > 0) {
 				el.createEl('p', {
 					text: one(missing.papers)
@@ -296,7 +316,7 @@ function confirmMissing(context: Context, missing: Missing, count: number, bib: 
 				});
 				list(el, missing.unresolved);
 				el.createEl('p', {
-					text: "A link to a note you haven't written yet ends up here, and that's fine. So does a paper you cited by its key before Better BibTeX's auto-export added it.",
+					text: "A paper you cited by its key before Better BibTeX's auto-export added it ends up here. So does a link to a note you haven't written yet, when its name is one word.",
 				});
 			}
 		},

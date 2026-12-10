@@ -327,10 +327,13 @@ plain text instead of a citation:
   the paper. A paper note without a citation key property is looked up by its
   name, so it only cites when it's named for its key.
 - **A link to no note at all, whose name isn't a key either.** For example, a
-  paper you cited before its auto-export ran, or a note you haven't written yet.
+  paper you cited before its auto-export ran. A note you haven't written yet
+  is only listed when its name is one word, like `[[Heidegger]]`, since no key
+  has a space in it.
 
-You can export anyway, or go and fix them first. A link to a note of your own
-is never listed.
+When a key is close to one in your bibliography, like `marsh2024` next to
+`marsh2024a`, the list says "did you mean marsh2024a?". You can export
+anyway, or go and fix them first. A link to a note of your own is never listed.
 
 For more, like footnote styles, LaTeX, and using the filter with pandoc on its
 own, see [Citations](docs/citations.md) in the docs and the [FAQ](FAQ.md).

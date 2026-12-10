@@ -43,6 +43,11 @@ breaking is in [Compatibility](docs/compatibility.md).
   property, like `csl: ieee`, and a `reference-doc` property with a
   template's path. They count for that note's export only. If your notes
   already have a `csl` property from Zettlr, they now export in that style.
+- Fewer false alarms before an export. A link to a note you haven't written
+  yet, like `[[Situated knowledge]]`, is no longer listed as a lost citation,
+  since no key has a space. A missing key comes with the one it most likely
+  became, as "did you mean marsh2024a?", and the list says so when a
+  bibliography is a kind of file Due Credit can't read keys from.
 - When a PDF export fails because a LaTeX package or a font isn't
   installed, or the PDF engine isn't, the message says that first, and what
   to install. Pandoc's own words follow.

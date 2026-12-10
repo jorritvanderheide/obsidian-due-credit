@@ -134,7 +134,8 @@ author and date would go missing without a word.
 
 The key isn't in your bibliography. Usually Better BibTeX changed the key, or its
 auto-export hasn't run since you added the paper. Due Credit lists these links
-before it exports, so you can fix them first. A link to one of your own notes
+before it exports, with the key it most likely became when there's one close
+by, so you can fix them first. A link to one of your own notes
 always exports as its words. That's on purpose, because your reader can't open
 your vault.
 

@@ -140,7 +140,13 @@ words instead of a citation (`missing` in the core's `core/prepare.ts`):
   dialog says so.
 - **A link to no note at all, whose name isn't a key either.** Insert citation
   links a paper that has no note by its key, so a paper cited before its
-  auto-export ran lands here, and so does a note not written yet.
+  auto-export ran lands here. A note not written yet does too, but only when
+  its name has no space, since no key has one: `[[Situated knowledge]]` isn't
+  listed.
+
+Each listed key comes with the bibliography's nearest, two edits at most, as
+"did you mean marsh2024a?" (`nearKey`). Of two as near, one that starts with
+the missing key wins, since Better BibTeX adds a letter to a key it changes.
 
 A link to a note of your own is never listed. The check reads the note before
 any link is pointed at its key. It knows the keys of the **Bibliography**
