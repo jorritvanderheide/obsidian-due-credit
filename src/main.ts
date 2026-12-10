@@ -57,11 +57,21 @@ export default class DueCredit extends Plugin {
 		await this.saveData(this.settings);
 	}
 
-	/** Every failure becomes a notice. A rejection left unhandled is swallowed, and a command that failed looks like one that never started. */
+	/**
+	 * Every failure becomes a notice. A rejection left unhandled is swallowed,
+	 * and a command that failed looks like one that never started. A failure
+	 * Due Credit wrote a sentence for says it; any other is a bug, said as
+	 * one, with what it was at the end.
+	 */
 	private attempt(done: Promise<void>) {
 		done.catch((error: unknown) => {
-			if (!(error instanceof ExportError)) console.error(error);
-			new Notice(error instanceof Error ? error.message : String(error), 0);
+			const message = error instanceof Error ? error.message : String(error);
+			if (error instanceof ExportError || message.includes('This is a bug.')) {
+				new Notice(message, 0);
+				return;
+			}
+			console.error(error);
+			new Notice(`Due Credit ran into something it didn't expect. This is a bug. Please open an issue, and say what you were doing. (${message})`, 0);
 		});
 	}
 }
