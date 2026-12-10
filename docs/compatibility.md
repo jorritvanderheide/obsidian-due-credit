@@ -125,8 +125,9 @@ The citation forms are an agreement with Paper Trail, described in
 - **Desktop only** (`isDesktopOnly`), because an export runs pandoc.
 - **Pandoc:** the README says which version Due Credit is tested with, the one
   CI pins (the core's `TESTED_PANDOC`), and the oldest that works, 3.6.4 (the
-  core's `OLDEST_PANDOC`). An older one from 3.0 on still runs, with a notice
-  once a session. Needing a newer pandoc for something that already worked is
+  core's `OLDEST_PANDOC`). An older one from 3.1.1 on still runs, with a notice
+  on every export. 2.0.0 refused 3.0 and 3.1, which lack what its filter needs
+  for the check. Needing a newer pandoc for something that already worked is
   breaking, and so is refusing a pandoc that runs today. Due Credit runs the
   pandoc on the PATH, or the one the setting names, and no other.
 

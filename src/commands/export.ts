@@ -13,6 +13,7 @@ import {
 	findOnPath,
 	FORMATS,
 	insideVault,
+	isFile,
 	lineBreaks,
 	lostCitations,
 	nearKey,
@@ -68,13 +69,13 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 		vault,
 		home,
 		exists: existsSync,
-		onPath: (name) => findOnPath(name, process.env, path, existsSync, process.platform),
+		onPath: (name) => findOnPath(name, process.env, path, isFile, process.platform),
 	});
 	if ('problem' in inputs) throw new ExportError(inputs.problem);
 	const { bibliography, csl, referenceDoc, extra, pdfEngine, cites } = inputs;
 
 	const pandoc = await pandocFor(settings.pandocPath, vault, SETTINGS);
-	// Once a session, for a pandoc that turns some citations into text.
+	// Every export, for a pandoc that turns some citations into text.
 	if (pandoc.notice) new Notice(pandoc.notice, 0);
 	// No file of yours that pandoc would read in place of the note.
 	const read = extra.length > 0 ? inputFiles(await pandoc.dumpArgs(extra)) : [];

@@ -2,7 +2,7 @@ import { existsSync } from 'fs';
 import { homedir } from 'os';
 import path, { join } from 'path';
 import { FileSystemAdapter, Notice, PluginSettingTab, type App, type SettingDefinitionItem } from 'obsidian';
-import { findOnPath, installedStyles, keyPropertyStatus, pandocFor, settingPath, stylePath } from 'obsidian-citation-core';
+import { findOnPath, installedStyles, isFile, keyPropertyStatus, pandocFor, settingPath, stylePath } from 'obsidian-citation-core';
 import { refused, splitArgs } from '../core/arguments';
 import { bibliographyProblem, choosePdfEngine } from '../core/inputs';
 import { loadSettings, type Settings } from '../core/settings';
@@ -44,11 +44,11 @@ export class SettingsTab extends PluginSettingTab {
 		let found: string;
 		try {
 			const pandoc = await pandocFor(this.plugin.settings.pandocPath, adapter.getBasePath(), 'Settings → Due Credit');
-			found = ` Found pandoc${pandoc.version ? ` ${pandoc.version}` : ''} at ${pandoc.executable}.`;
+			found = ` Found pandoc${pandoc.version ? ` ${pandoc.version}` : ''} at ${pandoc.executable}.${pandoc.notice ? ` ⚠ ${pandoc.notice}` : ''}`;
 		} catch (error) {
 			found = ` ⚠ ${error instanceof Error ? error.message : String(error)}`;
 		}
-		const engine = choosePdfEngine(splitArgs(this.plugin.settings.extraArgs, homedir()), (name) => findOnPath(name, process.env, path, existsSync, process.platform));
+		const engine = choosePdfEngine(splitArgs(this.plugin.settings.extraArgs, homedir()), (name) => findOnPath(name, process.env, path, isFile, process.platform));
 		if (engine.kind === 'found') found += ` A PDF goes through ${engine.engine}.`;
 		if (engine.kind === 'none') found += ' ⚠ A PDF needs xelatex, which comes with a TeX distribution, or typst, and neither was found. Word and Markdown work without them.';
 		if (found === this.programs) return;

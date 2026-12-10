@@ -99,6 +99,10 @@ first.
   is: one that isn't a `.bib` stops the export with a message, and with one
   given, the check before an export lists lost citations even when
   **Bibliography** is empty.
+- Pandoc 3.0 and 3.1 are refused with a message: the check before an export
+  needs what pandoc 3.1.1 added. An older pandoc from 3.1.1 on is warned about
+  on every export and under **Pandoc** in the settings, where it was once a
+  session.
 
 ## 1.9.1
 
