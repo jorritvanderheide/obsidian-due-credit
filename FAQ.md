@@ -116,6 +116,14 @@ like a CSL JSON export. Due Credit's filter reads keys from a `.bib` only. In
 Zotero, choose File → Export Library…, pick the format Better BibTeX, tick
 Keep updated, and point **Bibliography** at the `.bib` file it saves.
 
+### "Your Pandoc arguments give … as a bibliography, and Due Credit reads keys only from a .bib file, …"
+
+A `--bibliography` under **Pandoc arguments** points at a file of another kind,
+like a CSL JSON export. Due Credit's check and its filter read citation keys
+only from a `.bib`, so every link to a paper in that file would come out as
+plain text. Export that library from Zotero as Better BibTeX too, and give
+pandoc the `.bib`.
+
 ### "There's no citation style at …"
 
 A style name like `apa` is looked up in Zotero's styles folder,

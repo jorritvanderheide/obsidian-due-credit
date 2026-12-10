@@ -3,7 +3,7 @@
 // engine. Every rule for choosing them is here, so the export only acts on
 // the answer, and each rule has a test.
 import { isBibFile, missingBibliography, missingStyle, pdfEngineIn, settingPath, stylePath, type Format } from 'obsidian-citation-core';
-import { refused, splitArgs } from './arguments';
+import { bibliographiesIn, refused, splitArgs } from './arguments';
 import type { Settings } from './settings';
 
 /**
@@ -67,6 +67,8 @@ export interface ExportInputs {
 	referenceDoc: string | null;
 	/** Your Pandoc arguments, none of them refused. */
 	extra: string[];
+	/** Whether any bibliography is given, the setting's or one under Pandoc arguments: then every lost citation is worth a word. */
+	cites: boolean;
 	/** The PDF engine when your arguments name none; unset for Word and Markdown, and for an engine of yours. */
 	pdfEngine?: 'xelatex' | 'typst';
 }
@@ -122,10 +124,18 @@ export function exportInputs(
 	if (refusal) {
 		return { problem: `Your Pandoc arguments include ${refusal.arg}, which Due Credit can't pass on to pandoc, because ${refusal.why}. Take it out of Pandoc arguments in Settings → Due Credit.` };
 	}
-	if (format !== 'pdf') return { bibliography, csl, referenceDoc, extra };
+	// One under your arguments counts as the setting's does: the filter reads
+	// keys only from a .bib, so another kind would lose every link to it.
+	const yours = bibliographiesIn(extra, bibliography !== null).map((value) => settingPath(value, vault, home));
+	const other = yours.find((path) => !isBibFile(path));
+	if (other !== undefined) {
+		return { problem: `Your Pandoc arguments give ${other} as a bibliography, and Due Credit reads keys only from a .bib file, so no link to a paper in it would become a citation. Use Better BibTeX's .bib export there instead.` };
+	}
+	const cites = bibliography !== null || yours.length > 0;
+	if (format !== 'pdf') return { bibliography, csl, referenceDoc, extra, cites };
 	const engine = choosePdfEngine(extra, onPath);
 	if (engine.kind === 'none') {
 		return { problem: "A PDF needs xelatex, which comes with a TeX distribution, or typst, and Due Credit can't find either. Install one, and restart Obsidian so it sees it. Word and Markdown work without them." };
 	}
-	return { bibliography, csl, referenceDoc, extra, ...(engine.kind === 'found' ? { pdfEngine: engine.engine } : {}) };
+	return { bibliography, csl, referenceDoc, extra, cites, ...(engine.kind === 'found' ? { pdfEngine: engine.engine } : {}) };
 }

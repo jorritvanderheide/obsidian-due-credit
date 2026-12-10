@@ -95,6 +95,10 @@ first.
   "Found pandoc 3.13 at /usr/bin/pandoc. A PDF goes through xelatex.", or
   what's wrong. On a Mac, pandoc, xelatex and typst are found where their
   installers put them, which an app started from the Dock doesn't see.
+- A `--bibliography` under **Pandoc arguments** is checked as the setting's
+  is: one that isn't a `.bib` stops the export with a message, and with one
+  given, the check before an export lists lost citations even when
+  **Bibliography** is empty.
 
 ## 1.9.1
 

@@ -71,7 +71,7 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 		onPath: (name) => findOnPath(name, process.env, path, existsSync, process.platform),
 	});
 	if ('problem' in inputs) throw new ExportError(inputs.problem);
-	const { bibliography, csl, referenceDoc, extra, pdfEngine } = inputs;
+	const { bibliography, csl, referenceDoc, extra, pdfEngine, cites } = inputs;
 
 	const pandoc = await pandocFor(settings.pandocPath, vault, SETTINGS);
 	// Once a session, for a pandoc that turns some citations into text.
@@ -125,11 +125,10 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 		// reports them. Asked whenever there's a bibliography, so an empty one
 		// can't lose them all without a word; without any, every link is meant
 		// as its words.
-		const report = await runCheck(pandoc, checkArgs({ ...files, ...reading, output: files.checked }), prepared.markdown, files.lost);
-		const lost = lostCitations(report, prepared.linked);
+		const report = await runCheck(pandoc, checkArgs({ ...files, ...reading, output: files.checked }), prepared.markdown, files.checked);
+		const lost = lostCitations(report, prepared.linkOf);
 		const count = lost.papers.length + lost.unresolved.length;
-		const cites = bibliography !== null || report.keys.length > 0;
-		if (cites && count > 0 && !(await confirmLost(context, lost, count, report.keys))) return null;
+		if ((cites || report.keys.length > 0) && count > 0 && !(await confirmLost(context, lost, count, report.keys))) return null;
 
 		const output = await askOutput(context, file, format, vault);
 		if (output === null) return null;
