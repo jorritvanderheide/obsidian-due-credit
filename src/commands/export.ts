@@ -122,11 +122,14 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 	// One folder of pandoc's files for the check and the export.
 	const done = await withFiles(prepared, async (files) => {
 		// The citations about to come out as plain text, as the filter itself
-		// reports them. With no keys at all there is nothing to cite from.
+		// reports them. Asked whenever there's a bibliography, so an empty one
+		// can't lose them all without a word; without any, every link is meant
+		// as its words.
 		const report = await runCheck(pandoc, checkArgs({ ...files, ...reading, output: files.checked }), prepared.markdown, files.lost);
 		const lost = lostCitations(report, prepared.linked);
 		const count = lost.papers.length + lost.unresolved.length;
-		if (report.keys.length > 0 && count > 0 && !(await confirmLost(context, lost, count, report.keys))) return null;
+		const cites = bibliography !== null || report.keys.length > 0;
+		if (cites && count > 0 && !(await confirmLost(context, lost, count, report.keys))) return null;
 
 		const output = await askOutput(context, file, format, vault);
 		if (output === null) return null;
