@@ -7,15 +7,22 @@ installed.
 
 ## Layers
 
-Every decision about a note, its citations and pandoc's command line is in
+The rules every plugin shares are in
 [obsidian-citation-core](https://codeberg.org/BW20/obsidian-citation-core), a
-library Due Credit shares with its sibling plugins and bundles into `main.js`.
-What is left here is Due Credit's own: its settings, and wiring the core to
-Obsidian.
+library Due Credit shares with its sibling plugins and bundles into `main.js`:
+how a note is read, what cites and the check, running pandoc, and writing a
+citation. What only Due Credit decides is in its own `src/core/`, pure and
+tested: its settings, what an export uses, and your Pandoc arguments. The rest
+wires the two to Obsidian. Its formats and their arguments, `pandocArgs` with
+the PDF's look, are still in the shared core, since the core's tests of how a
+note reads run through them; they move here once those tests have a run of
+their own.
 
 | Path | What it holds |
 | --- | --- |
 | `src/core/settings.ts` | The settings shape, defaults and loading, and where the save dialog opens. Pure, with a test named after it. |
+| `src/core/inputs.ts` | What an export uses (`exportInputs`): the bibliography, the note's or the settings' style and Word template, your Pandoc arguments and the PDF engine, or what's wrong. `bibliographyProblem` is the one check of the bibliography the export, Insert citation and the settings tab share. Pure, with a test named after it. |
+| `src/core/arguments.ts` | Your Pandoc arguments: read from the setting (`splitArgs`), kept from changing what Due Credit decides (`refused`), and a word pandoc would read in place of the note (`inputFiles`). Pure, with a test named after it; one test runs pandoc for its list of options. |
 | `src/commands/export.ts` | The export: checks the settings and the note's own style and template, finds pandoc and the PDF engine, prepares the note, has pandoc check its citations, asks where to save, runs pandoc, reports back. |
 | `src/commands/cite.ts` | Insert citation, Add page to citation and Toggle author in citation: the bibliography's works, read again only when the file changed, and the paper's note to link to. Also the works and the link for the `@` suggestions. |
 | `src/ui/` | The confirmation dialog, the settings tab, the citation picker (`citation-picker.ts`), the suggestions after `@` (`citation-suggest.ts`), the style picker (`style-picker.ts`) and the page question (`prompt.ts`). |
@@ -34,7 +41,7 @@ These paths are in the core's repository, not this one.
 | `src/core/citations.ts` | Reading the filter's report and sorting the citations about to be lost, the key a missing one most likely was, and whether any note has the key property. |
 | `src/core/bibliography.ts` | A `.bib`'s works as the picker shows them: key, names, year and title. |
 | `src/core/writing.ts` | Writing a citation, and a page into one, with the locator words held to the filter's, and finding an `@` being typed. |
-| `src/core/document.ts` | The document's metadata, a note's own style and template, pandoc's arguments for each format and for the check, the PDF engine, which arguments of yours are refused, and the plain words for a failed PDF. |
+| `src/core/document.ts` | The document's metadata, pandoc's arguments for each format and for the check, the PDF's look, and what pandoc's error output means. |
 | `src/core/paths.ts` | Settings paths, `~`, where a citation style is, whether a file is a `.bib`, what to say when a file isn't there, and whether a path is inside the vault. |
 | `src/core/installed.ts` | Which pandoc runs (`pandocExecutable`), which versions work, and finding a program on the PATH. |
 | `src/pandoc.ts` | Running pandoc, the check before a run (`runCheck`), and writing its files to a temporary folder. |

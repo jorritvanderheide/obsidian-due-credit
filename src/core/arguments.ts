@@ -1,0 +1,91 @@
+// Pandoc arguments of your own: read from the setting, and kept from
+// changing what Due Credit decides. Only Due Credit takes them, so this is
+// Due Credit's, not the shared core's.
+
+/**
+ * The Pandoc arguments setting, as arguments: split at spaces, with quotes,
+ * single or double, holding a value with spaces together, and `~` at the start
+ * of a path as the home folder. A backslash is only a backslash, so a Windows
+ * path is written as it is.
+ */
+export function splitArgs(value: string, home: string): string[] {
+	const args: string[] = [];
+	let arg: string | null = null;
+	let quote: string | null = null;
+	for (const char of value) {
+		if (quote !== null) {
+			if (char === quote) quote = null;
+			else arg += char;
+		} else if (char === '"' || char === "'") {
+			quote = char;
+			arg ??= '';
+		} else if (/\s/.test(char)) {
+			if (arg !== null) args.push(arg);
+			arg = null;
+		} else {
+			arg = (arg ?? '') + char;
+		}
+	}
+	if (arg !== null) args.push(arg);
+	return args.map((each) => each.replace(/^~(?=\/|$)/, home).replace(/^(--[\w-]+=)~(?=\/)/, `$1${home}`));
+}
+
+// What Due Credit decides itself, or what would break a promise it makes, and
+// why, by the options that do it: long ones by name, short ones with or
+// without their value attached.
+const REFUSED: [string[], string][] = [
+	[['-o', '--output'], 'the save dialog picks where the file goes, and keeps it out of your vault'],
+	[['-f', '-r', '--from', '--read'], 'Due Credit reads the note the way Obsidian writes it'],
+	[['-t', '-w', '--to', '--write'], 'the export command you run picks the format'],
+	[['-d', '--defaults'], 'a defaults file could change everything Due Credit sets up, including where the file goes'],
+	[['--extract-media', '--log'], 'it writes a file of its own, and that file could end up in your vault'],
+	[['-h', '--help', '-v', '--version', '-D', '--print-default-template', '--print-default-data-file', '--print-highlight-style', '--list-input-formats', '--list-output-formats', '--list-extensions', '--list-highlight-languages', '--list-highlight-styles', '--dump-args', '--bash-completion'], "it only prints something, and doesn't export anything"],
+];
+
+/** Pandoc's short options that take a value: in a bundle, the rest of it is the value. */
+const VALUED = new Set(['f', 'r', 't', 'w', 'o', 'M', 'd', 'V', 'H', 'B', 'A', 'F', 'L', 'T', 'c', 'D']);
+
+/**
+ * Whether an argument gives pandoc an option, as pandoc reads it. A long one
+ * by its name or any part of it from the start, since pandoc takes one that
+ * names only that option, and turns down one that names several. A short one
+ * anywhere in a bundle, `-sd x.yaml` being `-s -d x.yaml`, up to the first
+ * that takes a value, whose value is the rest: `-Mdate=2024` is no `-d`.
+ */
+function gives(arg: string, option: string): boolean {
+	if (arg.startsWith('--')) {
+		const name = arg.slice(2).split('=')[0] ?? '';
+		return option.startsWith('--') && name !== '' && option.startsWith(`--${name}`);
+	}
+	if (!arg.startsWith('-') || option.startsWith('--')) return false;
+	for (const letter of arg.slice(1)) {
+		if (`-${letter}` === option) return true;
+		if (VALUED.has(letter)) return false;
+	}
+	return false;
+}
+
+/** The first argument Due Credit will not pass on, and why, or null. */
+export function refused(args: string[]): { arg: string; why: string } | null {
+	for (const arg of args) {
+		for (const [options, why] of REFUSED) {
+			if (options.some((option) => gives(arg, option))) return { arg, why };
+		}
+	}
+	return null;
+}
+
+/**
+ * The files pandoc would read instead of the note, from `pandoc --dump-args`
+ * with the extra arguments: the output on its first line, then the inputs, `-`
+ * for standard input. A word pandoc does not take as an option's value is a
+ * file to read, and the export would be of that file.
+ */
+export function inputFiles(dump: string): string[] {
+	return dump
+		.split(/\r?\n/)
+		.slice(1)
+		.map((line) => line.trim())
+		.filter((line) => line !== '' && line !== '-');
+}
+

@@ -2,10 +2,12 @@
 // @: a work from the bibliography, written where the cursor is, in the forms
 // the core writes. The works come from the same `.bib` an export cites from,
 // so whatever can be picked can be cited. Nothing here talks to Zotero.
+import { existsSync } from 'fs';
 import { readFile, stat } from 'fs/promises';
 import { homedir } from 'os';
 import { FileSystemAdapter, MarkdownView, Notice, type App } from 'obsidian';
 import { bibEntries, citationLink, linkAt, linkName, propertyKey, settingPath, toggleAuthor, withPage, type Entry } from 'obsidian-citation-core';
+import { bibliographyProblem } from '../core/inputs';
 import { pickWork } from '../ui/citation-picker';
 import { prompt } from '../ui/prompt';
 import type { Context } from '../context';
@@ -20,12 +22,9 @@ async function readWorks(context: Context): Promise<Entry[] | string> {
 	if (!(adapter instanceof FileSystemAdapter)) return '';
 	if (settings.bibliography === '') return 'Insert citation picks a paper from your bibliography, but no bibliography is set. Set its path in the Due Credit settings.';
 	const path = settingPath(settings.bibliography, adapter.getBasePath(), homedir());
-	let modified: number;
-	try {
-		modified = (await stat(path)).mtimeMs;
-	} catch {
-		return `There's no bibliography at ${path}. Point the Bibliography setting at your Better BibTeX export.`;
-	}
+	const problem = bibliographyProblem(path, existsSync);
+	if (problem !== null) return problem;
+	const modified = (await stat(path)).mtimeMs;
 	if (read?.path !== path || read.modified !== modified) read = { path, modified, entries: bibEntries(await readFile(path, 'utf8')) };
 	if (read.entries.length === 0) return `There's nothing to cite in ${path} yet. Once Better BibTeX exports a paper to it, you can pick it here.`;
 	return read.entries;

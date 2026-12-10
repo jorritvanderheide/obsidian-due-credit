@@ -2,7 +2,9 @@ import { existsSync } from 'fs';
 import { homedir } from 'os';
 import { join } from 'path';
 import { FileSystemAdapter, Notice, PluginSettingTab, type App, type SettingDefinitionItem } from 'obsidian';
-import { installedStyles, isBibFile, keyPropertyStatus, refused, settingPath, splitArgs, stylePath } from 'obsidian-citation-core';
+import { installedStyles, keyPropertyStatus, settingPath, stylePath } from 'obsidian-citation-core';
+import { refused, splitArgs } from '../core/arguments';
+import { bibliographyProblem } from '../core/inputs';
 import { loadSettings, type Settings } from '../core/settings';
 import { pickStyle } from './style-picker';
 import type DueCredit from '../main';
@@ -35,9 +37,11 @@ export class SettingsTab extends PluginSettingTab {
 	}
 
 	private bibliographyStatus(): string {
+		const adapter = this.app.vault.adapter;
 		const value = this.plugin.settings.bibliography;
-		if (value !== '' && !isBibFile(value)) return ' ⚠ Due Credit reads a .bib file, so exports stop until this points at one.';
-		return this.fileStatus(value, 'exports stop');
+		if (value === '' || !(adapter instanceof FileSystemAdapter)) return '';
+		const problem = bibliographyProblem(settingPath(value, adapter.getBasePath(), homedir()), existsSync);
+		return problem === null ? '' : ` ⚠ ${problem}`;
 	}
 
 	private argsStatus(): string {

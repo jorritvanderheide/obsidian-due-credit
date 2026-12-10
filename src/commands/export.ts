@@ -8,38 +8,28 @@ import { remote, shell } from 'electron';
 import { FileSystemAdapter, MarkdownView, Notice, parseYaml, type TFile } from 'obsidian';
 import {
 	checkArgs,
-	choosePdfEngine,
 	expandHome,
 	ExportError,
 	findOnPath,
 	FORMATS,
-	inputFiles,
 	insideVault,
-	isBibFile,
 	lineBreaks,
 	lostCitations,
-	missingBibliography,
-	missingNoteFile,
-	missingStyle,
 	nearKey,
-	noteOverrides,
 	noteStyle,
-	noteStylePath,
 	pandocArgs,
 	pandocFor,
 	prepare,
-	refused,
 	runCheck,
-	settingPath,
-	splitArgs,
 	splitFrontmatter,
-	stylePath,
 	withExtension,
 	withFiles,
 	type Format,
 	type Lost,
 	type Vault,
 } from 'obsidian-citation-core';
+import { inputFiles } from '../core/arguments';
+import { exportInputs } from '../core/inputs';
 import { startFolder } from '../core/settings';
 import { confirm } from '../ui/confirm';
 import type { Context } from '../context';
@@ -69,61 +59,29 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 		}
 	};
 
+	// Read once: the note's own style and template come from the same text
+	// that's exported.
+	const text = await current();
+	const { yaml } = splitFrontmatter(text);
 	// Every file the export needs is there, before anything slow happens.
-	const bibliography = settings.bibliography ? settingPath(settings.bibliography, vault, home) : null;
-	if (bibliography !== null && !existsSync(bibliography)) throw new ExportError(missingBibliography(bibliography, 'export'));
-	if (bibliography !== null && !isBibFile(bibliography)) {
-		throw new ExportError(`Due Credit reads a .bib file, and ${basename(bibliography)} isn't one, so no link would become a citation. Point the Bibliography setting at Better BibTeX's .bib export.`);
-	}
-	// A style or Word template the note asks for wins over the settings', for
-	// this export only.
-	const { yaml } = splitFrontmatter(await current());
-	const own = noteOverrides(yaml === null ? null : properties(yaml));
-	let referenceDoc: string | null = null;
-	if (format === 'docx' && own.referenceDoc !== null) {
-		referenceDoc = settingPath(own.referenceDoc, vault, home);
-		if (!existsSync(referenceDoc)) throw new ExportError(missingNoteFile('reference-doc', referenceDoc, 'Word template'));
-	} else if (format === 'docx' && settings.referenceDoc) {
-		referenceDoc = settingPath(settings.referenceDoc, vault, home);
-		if (!existsSync(referenceDoc)) {
-			throw new ExportError(`There's no Word template at ${referenceDoc}. Point the Word template setting at a .docx file, or clear it to use pandoc's own styles.`);
-		}
-	}
-	let csl: string | null = null;
-	if (own.csl !== null) {
-		csl = noteStylePath(own.csl, vault, home);
-		if (!existsSync(csl)) throw new ExportError(missingNoteFile('csl', csl, 'Citation style'));
-	} else if (settings.csl) {
-		csl = stylePath(settings.csl, home);
-		if (!existsSync(csl)) throw new ExportError(missingStyle(csl));
-	}
-
-	// Arguments of your own, except what Due Credit decides.
-	const extra = splitArgs(settings.extraArgs, home);
-	const refusal = refused(extra);
-	if (refusal) {
-		throw new ExportError(`Your Pandoc arguments include ${refusal.arg}, which Due Credit can't pass on to pandoc, because ${refusal.why}. Take it out of Pandoc arguments in ${SETTINGS}.`);
-	}
-	// xelatex, or typst on a computer without TeX, unless your arguments name an engine.
-	let pdfEngine: 'xelatex' | 'typst' | undefined;
-	if (format === 'pdf') {
-		const choice = choosePdfEngine(extra, (name) => findOnPath(name, process.env, path, existsSync));
-		if (choice.kind === 'none') {
-			throw new ExportError("A PDF needs xelatex, which comes with a TeX distribution, or typst, and Due Credit can't find either. Install one, and restart Obsidian so it sees it. Word and Markdown work without them.");
-		}
-		if (choice.kind === 'found') pdfEngine = choice.engine;
-	}
+	const inputs = exportInputs(format, settings, yaml === null ? null : properties(yaml), {
+		vault,
+		home,
+		exists: existsSync,
+		onPath: (name) => findOnPath(name, process.env, path, existsSync, process.platform),
+	});
+	if ('problem' in inputs) throw new ExportError(inputs.problem);
+	const { bibliography, csl, referenceDoc, extra, pdfEngine } = inputs;
 
 	const pandoc = await pandocFor(settings.pandocPath, vault, SETTINGS);
 	// Once a session, for a pandoc that turns some citations into text.
 	if (pandoc.notice) new Notice(pandoc.notice, 0);
 	// No file of yours that pandoc would read in place of the note.
-	const inputs = extra.length > 0 ? inputFiles(await pandoc.dumpArgs(extra)) : [];
-	if (inputs.length > 0) {
-		throw new ExportError(`Your Pandoc arguments include ${inputs.join(', ')}, which pandoc would export instead of the note. Make it an option's value, or leave it out.`);
+	const read = extra.length > 0 ? inputFiles(await pandoc.dumpArgs(extra)) : [];
+	if (read.length > 0) {
+		throw new ExportError(`Your Pandoc arguments include ${read.join(', ')}, which pandoc would export instead of the note. Make it an option's value, or leave it out.`);
 	}
 
-	const text = await current();
 	const lookup: Vault = {
 		resolve: (linkpath) => {
 			const dest = app.metadataCache.getFirstLinkpathDest(linkpath, file.path);

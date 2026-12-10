@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+import { bibliographyProblem, choosePdfEngine, exportInputs, missingNoteFile, noteOverrides, noteStylePath, type Where } from '../src/core/inputs';
+
+describe('choosePdfEngine', () => {
+	const on = (...names: string[]) => (name: string) => (names.includes(name) ? `/bin/${name}` : null);
+
+	it('takes xelatex, then typst, then says there is none', () => {
+		expect(choosePdfEngine([], on('xelatex', 'typst'))).toEqual({ kind: 'found', engine: 'xelatex' });
+		expect(choosePdfEngine([], on('typst'))).toEqual({ kind: 'found', engine: 'typst' });
+		expect(choosePdfEngine([], on())).toEqual({ kind: 'none' });
+	});
+
+	it('leaves it to an engine of yours, found or not', () => {
+		expect(choosePdfEngine(['--pdf-engine=lualatex'], on())).toEqual({ kind: 'yours' });
+	});
+});
+
+describe('noteOverrides', () => {
+	it('reads a note’s own style and Word template', () => {
+		expect(noteOverrides({ csl: ' ieee ', 'reference-doc': 'Templates/journal.docx', title: 'T' })).toEqual({ csl: 'ieee', referenceDoc: 'Templates/journal.docx' });
+	});
+
+	it('reads null for what a note leaves out, leaves empty, or gives as anything but text', () => {
+		expect(noteOverrides({ csl: '', 'reference-doc': ['a.docx'] })).toEqual({ csl: null, referenceDoc: null });
+		expect(noteOverrides(null)).toEqual({ csl: null, referenceDoc: null });
+	});
+});
+
+describe('noteStylePath', () => {
+	it('looks a bare name up among Zotero’s styles, and a path up from the vault', () => {
+		expect(noteStylePath('apa', '/v', '/home/ann')).toBe('/home/ann/Zotero/styles/apa.csl');
+		expect(noteStylePath('Styles/journal.csl', '/v', '/home/ann')).toBe('/v/Styles/journal.csl');
+		expect(noteStylePath('~/styles/j.csl', '/v', '/home/ann')).toBe('/home/ann/styles/j.csl');
+	});
+});
+
+describe('missingNoteFile', () => {
+	it('names the property, the file and the setting that takes over without it', () => {
+		expect(missingNoteFile('csl', '/v/x.csl')).toBe("This note's csl property asks for a citation style at /v/x.csl, and there's no file there. Fix the property, or take it out to use Settings → Due Credit → Citation style.");
+	});
+});
+
+
+describe('bibliographyProblem', () => {
+	it('says when the file is of another kind, or not there, and nothing when it is a .bib that is', () => {
+		expect(bibliographyProblem('/z/lib.json', () => true)).toContain("lib.json isn't one");
+		expect(bibliographyProblem('C:\\Zotero\\lib.json', () => true)).toContain("lib.json isn't one");
+		expect(bibliographyProblem('/z/lib.bib', () => false)).toContain("There's no bibliography at /z/lib.bib");
+		expect(bibliographyProblem('/z/lib.bib', () => true)).toBeNull();
+	});
+});
+
+describe('exportInputs', () => {
+	const files = new Set(['/v/lib.bib', '/v/uni.docx', '/v/journal.docx', '/home/a/Zotero/styles/apa.csl', '/home/a/Zotero/styles/ieee.csl']);
+	const where = (programs: string[] = ['xelatex', 'typst']): Where => ({ vault: '/v', home: '/home/a', exists: (path) => files.has(path), onPath: (name) => (programs.includes(name) ? `/bin/${name}` : null) });
+	const settings = { bibliography: 'lib.bib', csl: 'apa', referenceDoc: 'uni.docx', extraArgs: '' };
+
+	it('takes the settings’ files, and the Word template only for Word', () => {
+		expect(exportInputs('docx', settings, null, where())).toEqual({ bibliography: '/v/lib.bib', csl: '/home/a/Zotero/styles/apa.csl', referenceDoc: '/v/uni.docx', extra: [] });
+		expect(exportInputs('md', settings, null, where())).toMatchObject({ referenceDoc: null });
+	});
+
+	it('takes a note’s own style and template over the settings’', () => {
+		expect(exportInputs('docx', settings, { csl: 'ieee', 'reference-doc': 'journal.docx' }, where())).toMatchObject({ csl: '/home/a/Zotero/styles/ieee.csl', referenceDoc: '/v/journal.docx' });
+	});
+
+	it('says what is missing, the note’s first', () => {
+		expect(exportInputs('docx', settings, { csl: 'mla' }, where())).toEqual({ problem: expect.stringContaining("This note's csl property") as unknown });
+		expect(exportInputs('docx', { ...settings, referenceDoc: 'gone.docx' }, null, where())).toEqual({ problem: expect.stringContaining("There's no Word template at /v/gone.docx") as unknown });
+		expect(exportInputs('docx', { ...settings, bibliography: 'lib.json' }, null, where())).toEqual({ problem: expect.stringContaining("isn't one") as unknown });
+	});
+
+	it('exports without citations with no bibliography set', () => {
+		expect(exportInputs('md', { ...settings, bibliography: '' }, null, where())).toMatchObject({ bibliography: null });
+	});
+
+	it('refuses an argument that changes what Due Credit decides', () => {
+		expect(exportInputs('docx', { ...settings, extraArgs: '--toc -o x.docx' }, null, where())).toEqual({ problem: expect.stringContaining('Your Pandoc arguments include -o') as unknown });
+	});
+
+	it('picks xelatex, then typst, for a PDF, and none for an engine of yours', () => {
+		expect(exportInputs('pdf', settings, null, where())).toMatchObject({ pdfEngine: 'xelatex' });
+		expect(exportInputs('pdf', settings, null, where(['typst']))).toMatchObject({ pdfEngine: 'typst' });
+		expect(exportInputs('pdf', settings, null, where([]))).toEqual({ problem: expect.stringContaining('A PDF needs xelatex') as unknown });
+		expect(exportInputs('pdf', { ...settings, extraArgs: '--pdf-engine=lualatex' }, null, where([]))).not.toHaveProperty('pdfEngine');
+	});
+});

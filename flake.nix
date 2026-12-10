@@ -28,6 +28,9 @@
           # Update with: nix run nixpkgs#prefetch-npm-deps -- package-lock.json
           npmDepsHash = "sha256-n8MdkhjVZz7QfEQlAL3TUVHV0OrymLtP66aYMk6GM/8=";
           nodejs = pkgs.nodejs_24;
+          # Pandoc for the tests of Due Credit's own core that run it: the
+          # refused options against pandoc's own list, and --dump-args.
+          nativeCheckInputs = [ pkgs.pandoc ];
           # The lint and the tests run with the build, so nix flake check is the
           # whole check.
           doCheck = true;
@@ -46,13 +49,16 @@
         };
 
         # CI runs nix flake check, which builds this, so npmDepsHash can't fall
-        # behind package-lock.json unnoticed. The core's own checks, its tests
-        # with pandoc among them, run in the core, before the version this
-        # plugin pins is tagged.
+        # behind package-lock.json unnoticed. The shared core's own checks run in
+        # the core, before the version this plugin pins is tagged; the tests of
+        # Due Credit's own core run here.
         checks.default = self.packages.${system}.default;
 
         devShells.default = pkgs.mkShell {
-          buildInputs = [ pkgs.nodejs_24 ];
+          buildInputs = [
+            pkgs.nodejs_24
+            pkgs.pandoc
+          ];
         };
       }
     );
