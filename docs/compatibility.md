@@ -38,7 +38,7 @@ No key was renamed, so `version` is still 1.
   everyone, treat it as a change of meaning.
 - **A value of the wrong type** reads as its default.
 - **Refusing a pandoc argument** that wasn't refused before (`refused` in
-  the core's `core/document.ts`) is breaking: exports stop for anyone who has it in
+  `src/core/arguments.ts`) is breaking: exports stop for anyone who has it in
   **Pandoc arguments**. So is moving those arguments to another place among
   Due Credit's own. Refusing another spelling of an option that's already
   refused, such as `-sd` for `-d` or `--extr=` for `--extract-media`, isn't:
@@ -54,7 +54,7 @@ drops the rest the next time it saves.
 
 - **Nothing is written in the vault** but a citation, at the cursor, when you
   run **Insert citation**, **Add page to citation** or **Toggle author in
-  citation**. An export reads the note and writes only the file you pick,
+  citation**, or pick a paper after typing `@`. An export reads the note and writes only the file you pick,
   which can't be in the vault. A change to that goes in the README's
   disclosure and `SECURITY.md` in the same release.
 - **What's read from a note:** the title (its leading H1, then the `title`

@@ -283,10 +283,16 @@ See [A style and template for one note](README.md#63-a-style-and-template-for-on
 
 ### "This note's csl property asks for a citation style at …, and there's no file there. …"
 
-The note's own `csl` or `reference-doc` property names a file that isn't
-there. Use the name of a style Zotero has installed, such as `apa`, or a path
-from your vault. Take the property out, and the note exports with the
-setting's style or template.
+The note's own `csl` property names a style that isn't there. Use the name of
+a style Zotero has installed, such as `apa`, or a path from your vault or
+starting with `/` or `~`. Take the property out, and the note exports with
+the setting's style.
+
+### "This note's reference-doc property asks for a Word template at …, and there's no file there. …"
+
+The note's own `reference-doc` property names a Word file that isn't there.
+Give the path to the `.docx`, from your vault or starting with `/` or `~`.
+Take the property out, and the note exports with the setting's template.
 
 ### "… is a web address, and Due Credit doesn't download anything. …"
 

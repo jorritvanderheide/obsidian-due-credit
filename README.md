@@ -51,7 +51,8 @@ that only makes sense in Obsidian, like your comments and tags, stays behind.
    Export Library…, pick the format Better BibTeX, and tick Keep updated. Save
    it in your vault as `Literature/library.bib`, which is where Due Credit
    looks unless you tell it otherwise. Better BibTeX now updates the file
-   every time you add a paper. Without a `.bib`, links export as plain text.
+   every time you add a paper. With **Bibliography** left empty, links export
+   as plain text.
 4. **Install Due Credit.** In Obsidian, go to Settings → Community plugins →
    Browse, search for "Due Credit", and install and enable it. You can also
    find it on
@@ -233,7 +234,7 @@ sense inside Obsidian:
 | `![A chart](figure.png)` | The image, wherever it is in your vault, as Obsidian finds it. |
 | An image with `*Sales by month.*` on the line right under it | A figure, with "Sales by month." as its caption. An image on its own gets no caption: its alt text is for readers who can't see it. A Markdown export keeps the image and the line in italics as you wrote them. |
 | `![[Method]]`, `![[Method#Sampling]]`, `![[Method#^abc123]]` | The text Obsidian shows there: the whole note, the heading with its section, or the paragraph or list item with that block ID. A whole note leaves out its H1 on the first line, which is its title, so a chapter fits under your own heading for it. The embedded note's properties and comments stay behind, like the note's own. |
-| An embedded PDF or canvas | Left out. It only works inside your vault. |
+| An embedded PDF or canvas, or an Excalidraw drawing | Left out. It only works inside your vault. So is `![](Notes.md)` or `![](paper.pdf)`, which Obsidian writes for an embed with wikilinks off. |
 | `dataview`, `dataviewjs`, `tasks`, `query` and `base` blocks | Left out. Outside Obsidian, they'd only show their query. |
 | `> [!note] Title` | A quote with the title in bold. A callout without a title is a plain quote. |
 | One newline | A line break, as Obsidian shows it, unless you turned on strict line breaks. |

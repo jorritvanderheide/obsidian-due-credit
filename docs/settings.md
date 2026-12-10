@@ -67,7 +67,7 @@ filter of yours runs before citations are rendered. A relative path is read
 from the vault. The check before an export gets your arguments too, so a
 `--bibliography` of yours counts there (`checkArgs`).
 
-Some are refused (`refused` in the core's `core/document.ts`), because they'd change what
+Some are refused (`refused` in `src/core/arguments.ts`), because they'd change what
 Due Credit decides or break a promise it makes:
 
 | Refused | Why |
