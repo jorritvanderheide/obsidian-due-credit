@@ -86,13 +86,27 @@ export class SettingsTab extends PluginSettingTab {
 		return existsSync(path) ? '' : ` ⚠ There's no citation style at ${path}.`;
 	}
 
+	/** The key property's status, as last worked out, for the property it was worked out for. */
+	private keyRead: { property: string; status: string } | null = null;
+
 	// Said without a warning sign: naming paper notes for their keys works
-	// without the property, and someone who does is not doing it wrong.
+	// without the property, and someone who does is not doing it wrong. Worked
+	// out again for another property, or when Obsidian has read the vault
+	// (`refresh`), not on every change in the tab: it reads every note.
 	private keyStatus(): string {
 		const property = this.plugin.settings.keyProperty;
 		if (property === '') return '';
-		const status = keyPropertyStatus(this.app.vault.getMarkdownFiles().map((file) => this.app.metadataCache.getFileCache(file)?.frontmatter), property);
-		return status === null ? '' : ` ${status}`;
+		if (this.keyRead?.property !== property) {
+			const status = keyPropertyStatus(this.app.vault.getMarkdownFiles().map((file) => this.app.metadataCache.getFileCache(file)?.frontmatter), property);
+			this.keyRead = { property, status: status === null ? '' : ` ${status}` };
+		}
+		return this.keyRead.status;
+	}
+
+	/** Show the tab as the vault is now: once Obsidian has read it, and before, its notes weren't there. */
+	refresh(): void {
+		this.keyRead = null;
+		this.update();
 	}
 
 	/** Offer Zotero's installed styles by title, and put the one picked in the setting. */

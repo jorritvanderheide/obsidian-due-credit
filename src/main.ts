@@ -17,7 +17,7 @@ export default class DueCredit extends Plugin {
 		// opening it doesn't build it again: its notes on the key property would
 		// stay what they were before any note was there.
 		this.app.workspace.onLayoutReady(() => {
-			settingsTab.update();
+			settingsTab.refresh();
 			void settingsTab.findPrograms();
 		});
 

@@ -6,7 +6,7 @@ import { existsSync } from 'fs';
 import { readFile, stat } from 'fs/promises';
 import { homedir } from 'os';
 import { FileSystemAdapter, Notice, type App, type Editor } from 'obsidian';
-import { bibEntries, citationLink, linkAt, linkName, propertyKey, settingPath, toggleAuthor, withPage, type Entry } from 'obsidian-citation-core';
+import { bibEntries, citationLink, linkAt, linkName, propertyKey, settingPath, toggleAuthor, withPage, type Entry, type LinkSpan } from 'obsidian-citation-core';
 import { bibliographyProblem } from '../core/inputs';
 import { pickWork } from '../ui/citation-picker';
 import { prompt } from '../ui/prompt';
@@ -15,11 +15,12 @@ import type { Context } from '../context';
 /** The bibliography as last read, kept while the file is unchanged: a large one takes a moment to read. */
 let read: { path: string; modified: number; entries: Entry[] } | null = null;
 
-/** The works in the bibliography, or why there are none to offer, which is empty when there's nothing to say. */
+/** The works in the bibliography, or why there are none to offer. */
 async function readWorks(context: Context): Promise<Entry[] | string> {
 	const { app, settings } = context;
 	const adapter = app.vault.adapter;
-	if (!(adapter instanceof FileSystemAdapter)) return '';
+	// Due Credit is desktop only (isDesktopOnly), where the adapter is this one.
+	if (!(adapter instanceof FileSystemAdapter)) return 'Insert citation needs the desktop app.';
 	if (settings.bibliography === '') return 'Insert citation picks a paper from your bibliography, but no bibliography is set. Set its path in the Due Credit settings.';
 	const path = settingPath(settings.bibliography, adapter.getBasePath(), homedir());
 	const problem = bibliographyProblem(path, existsSync);
@@ -34,7 +35,7 @@ async function readWorks(context: Context): Promise<Entry[] | string> {
 async function works(context: Context): Promise<Entry[] | null> {
 	const found = await readWorks(context);
 	if (typeof found !== 'string') return found;
-	if (found !== '') new Notice(found);
+	new Notice(found);
 	return null;
 }
 
@@ -101,25 +102,33 @@ export async function insertCitation(context: Context, editor: Editor, source: s
  * Obsidian's own `[[` leaves the cursor: adding a page there otherwise means
  * typing the key again.
  */
-export async function addPage(context: Context, editor: Editor): Promise<void> {
-	const { app } = context;
+/** The citation at the cursor, or just before it, and its line, or null, having said so, when there's none. */
+function citationAtCursor(editor: Editor): { line: number; link: LinkSpan } | null {
 	const cursor = editor.getCursor();
 	const link = linkAt(editor.getLine(cursor.line), cursor.ch);
 	if (!link) {
 		new Notice('Put the cursor on a citation, or just after one, like [[key]].');
-		return;
+		return null;
 	}
-	const before = editor.getLine(cursor.line).slice(link.from, link.to);
+	return { line: cursor.line, link };
+}
+
+export async function addPage(context: Context, editor: Editor): Promise<void> {
+	const { app } = context;
+	const found = citationAtCursor(editor);
+	if (found === null) return;
+	const { line, link } = found;
+	const before = editor.getLine(line).slice(link.from, link.to);
 	const page = await askPage(app, linkName(link), 'Add page');
 	if (page === null) return;
 
 	// The note can change while the question is open, and replacing a range
 	// that now holds other words would overwrite them.
-	if (editor.getLine(cursor.line).slice(link.from, link.to) !== before) {
+	if (editor.getLine(line).slice(link.from, link.to) !== before) {
 		new Notice('The note changed while you were typing the page, so Due Credit left the citation as it was. Please try again.');
 		return;
 	}
-	editor.replaceRange(withPage(link, page), { line: cursor.line, ch: link.from }, { line: cursor.line, ch: link.to });
+	editor.replaceRange(withPage(link, page), { line, ch: link.from }, { line, ch: link.to });
 }
 
 /**
@@ -128,11 +137,7 @@ export async function addPage(context: Context, editor: Editor): Promise<void> {
  * "Marsh (Marsh 2024) argues".
  */
 export function toggleAuthorAt(editor: Editor): void {
-	const cursor = editor.getCursor();
-	const link = linkAt(editor.getLine(cursor.line), cursor.ch);
-	if (!link) {
-		new Notice('Put the cursor on a citation, or just after one, like [[key]].');
-		return;
-	}
-	editor.replaceRange(toggleAuthor(link), { line: cursor.line, ch: link.from }, { line: cursor.line, ch: link.to });
+	const found = citationAtCursor(editor);
+	if (found === null) return;
+	editor.replaceRange(toggleAuthor(found.link), { line: found.line, ch: found.link.from }, { line: found.line, ch: found.link.to });
 }

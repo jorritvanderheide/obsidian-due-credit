@@ -4,6 +4,17 @@
 import { FuzzySuggestModal, type App, type FuzzyMatch } from 'obsidian';
 import { byline, type Entry } from 'obsidian-citation-core';
 
+/** What a work is found by: who, when, its title and its key. The picker and the @ suggestions search the same. */
+export function workText(entry: Entry): string {
+	return `${byline(entry)} ${entry.title} ${entry.key}`;
+}
+
+/** A work as both lists draw it: the title, and under it who, when, and the key, which is what the link will say. */
+export function drawWork(entry: Entry, el: HTMLElement): void {
+	el.createDiv({ text: entry.title || entry.key });
+	el.createEl('small', { text: [byline(entry), entry.key].filter(Boolean).join(' · ') });
+}
+
 /** What was picked, and whether Tab asked to add a page to it. */
 export interface Picked {
 	entry: Entry;
@@ -41,7 +52,7 @@ class CitationPicker extends FuzzySuggestModal<Entry> {
 	}
 
 	getItemText(entry: Entry): string {
-		return `${byline(entry)} ${entry.title} ${entry.key}`;
+		return workText(entry);
 	}
 
 	getSuggestions(query: string): FuzzyMatch<Entry>[] {
@@ -50,11 +61,8 @@ class CitationPicker extends FuzzySuggestModal<Entry> {
 		return found;
 	}
 
-	/** The title, and under it who, when, and the key, which is what the link will say. */
 	renderSuggestion(match: FuzzyMatch<Entry>, el: HTMLElement): void {
-		const entry = match.item;
-		el.createDiv({ text: entry.title || entry.key });
-		el.createEl('small', { text: [byline(entry), entry.key].filter(Boolean).join(' · ') });
+		drawWork(match.item, el);
 	}
 
 	// Records only: SuggestModal doesn't promise this runs before close().

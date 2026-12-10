@@ -1,12 +1,15 @@
-// Type @ to cite. What follows it searches the bibliography, as Insert
-// citation's picker does, and picking a work puts the same link in its place.
+// Type @ to cite. What follows it searches the bibliography by the same text
+// as Insert citation's picker, though word for word where the picker matches
+// loosely, since Enter here replaces what you typed, and picking a work puts
+// the same link in its place.
 // Escape, a space, or a search that finds nothing leaves the @ as typed. After
 // -@ the citation leaves the author out, the way pandoc's [-@key] does, and a
 // # after the search starts a page: @marsh#12.
 import { EditorSuggest, prepareSimpleSearch, type Editor, type EditorPosition, type EditorSuggestContext, type EditorSuggestTriggerInfo, type Instruction } from 'obsidian';
-import { byline, citeQuery, type Entry } from 'obsidian-citation-core';
+import { citeQuery, type Entry } from 'obsidian-citation-core';
 import { citationFor, worksToSuggest } from '../commands/cite';
 import { orderWorks } from '../core/works';
+import { drawWork, workText } from './citation-picker';
 import type { Context } from '../context';
 
 /** The hints under the list, for what the search typed so far will write. */
@@ -47,16 +50,14 @@ export class CitationSuggest extends EditorSuggest<Entry> {
 		const search = prepareSimpleSearch(context.query);
 		const found: { entry: Entry; score: number }[] = [];
 		for (const entry of await worksToSuggest(this.host)) {
-			const match = search(`${byline(entry)} ${entry.title} ${entry.key}`);
+			const match = search(workText(entry));
 			if (match) found.push({ entry, score: match.score });
 		}
 		return orderWorks(context.query, found);
 	}
 
-	/** The title, and under it who, when, and the key, as in the picker. */
 	renderSuggestion(entry: Entry, el: HTMLElement): void {
-		el.createDiv({ text: entry.title || entry.key });
-		el.createEl('small', { text: [byline(entry), entry.key].filter(Boolean).join(' · ') });
+		drawWork(entry, el);
 	}
 
 	selectSuggestion(entry: Entry): void {
