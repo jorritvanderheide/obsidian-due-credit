@@ -27,7 +27,7 @@ Due Credit does only a few things:
 - It reads that note, the notes it embeds, the citation keys of the notes
   it links to, your bibliographies, your citation style and Word template,
   whether strict line breaks are on in your vault's settings, and the folders
-  on your PATH, to find pandoc. Insert citation reads the citation key property of your notes,
+  on your PATH, to find pandoc. Insert citation and typing `@` read the citation key property of your notes,
   and the settings tab reads the path and properties of every note.
 - It writes the file you pick in the save dialog, never inside your vault,
   and a citation at the cursor when you insert or change one. For each

@@ -14,6 +14,16 @@ breaking is in [Compatibility](docs/compatibility.md).
   like your own, and its properties and comments stay behind. Before, an
   embedded note was left out of the export, so check a note that embeds
   something you didn't mean to send.
+- Type `@` to cite. In a sentence, `@marsh` opens a list of the papers in
+  your bibliography that match by author, title or key, and Enter writes the
+  same link as **Insert citation**. Escape, a space, or a search with no
+  match keeps what you typed. An `@` inside a word, like an email address,
+  after `[` as in pandoc's `[@key]`, after `(`, in a link or in code
+  opens nothing. Type `-@` instead for a citation without the author, as
+  in "Marsh -@marsh", which writes `[[marsh2024|-marsh2024]]`. For a page,
+  type it after a `#`: `@marsh#12` writes `[[marsh2024|marsh2024, p. 12]]`.
+  A page with a space in it, like "ch. 3", needs **Add page to citation**
+  after the link is in.
 
 ## 1.9.1
 

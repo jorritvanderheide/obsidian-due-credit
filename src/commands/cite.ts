@@ -1,7 +1,7 @@
-// Insert citation and Add page to citation: a work from the bibliography,
-// written where the cursor is, in the forms the core writes. The works come
-// from the same `.bib` an export cites from, so whatever can be picked can be
-// cited. Nothing here talks to Zotero.
+// Insert citation, Add page to citation and typing @: a work from the
+// bibliography, written where the cursor is, in the forms the core writes. The
+// works come from the same `.bib` an export cites from, so whatever can be
+// picked can be cited. Nothing here talks to Zotero.
 import { readFile, stat } from 'fs/promises';
 import { homedir } from 'os';
 import { FileSystemAdapter, MarkdownView, Notice, type App } from 'obsidian';
@@ -13,29 +13,44 @@ import type { Context } from '../context';
 /** The bibliography as last read, kept while the file is unchanged: a large one takes a moment to read. */
 let read: { path: string; modified: number; entries: Entry[] } | null = null;
 
-/** The works in the bibliography, or null, having said why, when there are none to offer. */
-async function works(context: Context): Promise<Entry[] | null> {
+/** The works in the bibliography, or why there are none to offer, which is empty when there's nothing to say. */
+async function readWorks(context: Context): Promise<Entry[] | string> {
 	const { app, settings } = context;
 	const adapter = app.vault.adapter;
-	if (!(adapter instanceof FileSystemAdapter)) return null;
-	if (settings.bibliography === '') {
-		new Notice('Insert citation picks a paper from your bibliography, but no bibliography is set. Set its path in the Due Credit settings.');
-		return null;
-	}
+	if (!(adapter instanceof FileSystemAdapter)) return '';
+	if (settings.bibliography === '') return 'Insert citation picks a paper from your bibliography, but no bibliography is set. Set its path in the Due Credit settings.';
 	const path = settingPath(settings.bibliography, adapter.getBasePath(), homedir());
 	let modified: number;
 	try {
 		modified = (await stat(path)).mtimeMs;
 	} catch {
-		new Notice(`There's no bibliography at ${path}. Point the Bibliography setting at your Better BibTeX export.`);
-		return null;
+		return `There's no bibliography at ${path}. Point the Bibliography setting at your Better BibTeX export.`;
 	}
 	if (read?.path !== path || read.modified !== modified) read = { path, modified, entries: bibEntries(await readFile(path, 'utf8')) };
-	if (read.entries.length === 0) {
-		new Notice(`There's nothing to cite in ${path} yet. Once Better BibTeX exports a paper to it, you can pick it here.`);
-		return null;
-	}
+	if (read.entries.length === 0) return `There's nothing to cite in ${path} yet. Once Better BibTeX exports a paper to it, you can pick it here.`;
 	return read.entries;
+}
+
+/** The works in the bibliography, or null, having said why, when there are none to offer. */
+async function works(context: Context): Promise<Entry[] | null> {
+	const found = await readWorks(context);
+	if (typeof found !== 'string') return found;
+	if (found !== '') new Notice(found);
+	return null;
+}
+
+/**
+ * The works to offer after an `@`, or none, without a word about why: an `@`
+ * turns up in plenty of other writing, and a notice on each one would be
+ * noise. Insert citation is where a missing bibliography is explained.
+ */
+export async function worksToSuggest(context: Context): Promise<Entry[]> {
+	try {
+		const found = await readWorks(context);
+		return typeof found === 'string' ? [] : found;
+	} catch {
+		return [];
+	}
 }
 
 /**
@@ -46,6 +61,11 @@ async function works(context: Context): Promise<Entry[] | null> {
 function targetOf(app: App, key: string, property: string): string {
 	const note = app.vault.getMarkdownFiles().find((file) => propertyKey(app.metadataCache.getFileCache(file)?.frontmatter, property) === key);
 	return note?.basename ?? key;
+}
+
+/** The citation of a work, the link Insert citation writes for it, with the author or without, and the page typed, if any. */
+export function citationFor(context: Context, key: string, author: boolean, page: string): string {
+	return citationLink(targetOf(context.app, key, context.settings.keyProperty), page, author);
 }
 
 function askPage(app: App, name: string, cta: string): Promise<string | null> {

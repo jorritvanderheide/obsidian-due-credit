@@ -63,8 +63,9 @@ Due Credit needs Obsidian 1.13 or later, on desktop.
    too, starting with `/` or `~`.
 2. **Cite something.** In a note, run **Insert citation** and pick a paper
    from your bibliography, or press Tab to add a page. It writes a link to
-   the paper by its citation key: `As [[marsh2024]] shows, …`. Typing the link
-   yourself works just as well.
+   the paper by its citation key: `As [[marsh2024]] shows, …`. You can also
+   type `@` and part of an author, title or key, like `@marsh`, and pick the
+   paper from the list that opens. Typing the link yourself works just as well.
 3. **Export it.** Run **Export to Word**, or right-click the note and choose it
    from the menu. Pick where to save it, and open the file. The link is now
    "(Marsh 2024)", and there's a reference list at the end.
@@ -169,6 +170,11 @@ If you want to work on the plugin, or use its pandoc filter on its own:
 - **Insert citation** - Pick a paper from your bibliography and get
   `[[citekey]]`, linked to the paper's note when it has one. Press Tab in the
   picker to add a page.
+- **Type @ to cite** - Type `@marsh` in a sentence and pick the paper from
+  the list that opens. Enter writes the same link as **Insert citation**, and
+  Escape keeps what you typed. Type `-@marsh` for a citation without the
+  author, and `@marsh#12` for page 12. An `@` inside a word, like an email
+  address, or in code opens nothing.
 - **Page numbers without retyping** - **Add page to citation** adds a page to
   a link you already wrote.
 - **The author named in your sentence** - **Toggle author in citation** leaves
@@ -270,6 +276,9 @@ leave the author out of the citation:
 | --- | --- |
 | `Marsh [[marsh2024\|-marsh2024, p. 12]] argues` | Marsh (2024, 12) argues |
 | `As @marsh2024 argues` | As Marsh (2024) argues |
+
+To write the first form while you type, start with `-@` instead of `@`:
+`Marsh -@marsh` and Enter gives `Marsh [[marsh2024|-marsh2024]]`.
 
 Under a style that cites in footnotes, this works a little differently. See
 [Footnote styles](docs/citations.md#footnote-styles).
@@ -413,10 +422,11 @@ comparing its SHA-256 hash, a fingerprint of the file's contents.
 ### 11.1 What it reads
 
 - **Notes:** The note you export, the notes it embeds, and the citation keys
-  of the notes it links to. For **Insert citation**, the citation key property of your notes, to
-  link to a paper's note.
+  of the notes it links to. For **Insert citation** and `@`, the citation key property of your notes,
+  to link to a paper's note.
 - **Bibliography:** The `.bib` file you set in **Bibliography**, when you
-  export and when you insert a citation, and any `--bibliography` in **Pandoc
+  export, when you insert a citation, and while you search for one after
+  `@`, and any `--bibliography` in **Pandoc
   arguments** when you export.
 - **Citation style:** From Zotero's styles folder (`~/Zotero/styles`), or the
   `.csl` file you set.
@@ -437,7 +447,8 @@ comparing its SHA-256 hash, a fingerprint of the file's contents.
 Due Credit only writes in a note when you ask it to add or change a citation
 at the cursor. It never writes anywhere else in your vault.
 
-- **A citation:** at the cursor, when you run **Insert citation**, or a
+- **A citation:** at the cursor, when you run **Insert citation** or pick a
+  paper after typing `@`, or a
   change to the citation there, when you run **Add page to citation** or
   **Toggle author in citation**.
 - **The export:** Only the file you pick in the save dialog, never inside your
