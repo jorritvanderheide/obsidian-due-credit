@@ -161,20 +161,45 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 		extra,
 	};
 
-	// The citations about to come out as plain text, as the filter itself
-	// reports them. With no keys at all there is nothing to cite from.
-	const report = await withFiles(prepared, (files) => runCheck(pandoc, checkArgs({ ...files, ...reading, output: files.checked }), prepared.markdown, files.lost));
-	const lost = lostCitations(report, prepared.linked);
-	const count = lost.papers.length + lost.unresolved.length;
-	if (report.keys.length > 0 && count > 0 && !(await confirmLost(context, lost, count, report.keys))) return;
+	// One folder of pandoc's files for the check and the export.
+	const done = await withFiles(prepared, async (files) => {
+		// The citations about to come out as plain text, as the filter itself
+		// reports them. With no keys at all there is nothing to cite from.
+		const report = await runCheck(pandoc, checkArgs({ ...files, ...reading, output: files.checked }), prepared.markdown, files.lost);
+		const lost = lostCitations(report, prepared.linked);
+		const count = lost.papers.length + lost.unresolved.length;
+		if (report.keys.length > 0 && count > 0 && !(await confirmLost(context, lost, count, report.keys))) return null;
 
+		const output = await askOutput(context, file, format, vault);
+		if (output === null) return null;
+		// A PDF takes seconds, and without this the command looks like it did nothing.
+		const progress = new Notice(`Exporting ${basename(output)}…`, 0);
+		try {
+			const warnings = await pandoc.run(pandocArgs(format, { ...files, ...reading, csl, referenceDoc, pdfEngine, output }), prepared.markdown);
+			return { output, warnings };
+		} finally {
+			progress.hide();
+		}
+	});
+	if (done === null) return;
+
+	settings.lastFolder = dirname(done.output);
+	await context.saveSettings();
+	exported(done.output, done.warnings);
+}
+
+/**
+ * Where the export goes, from the save dialog, or null when it was cancelled
+ * or a file there shouldn't be replaced. Never inside the vault.
+ */
+async function askOutput(context: Context, file: TFile, format: Format, vault: string): Promise<string | null> {
 	const { name, extension } = FORMATS[format];
 	const answer = await remote.dialog.showSaveDialog({
-		defaultPath: join(expandHome(startFolder(settings, existsSync), home), `${file.basename}.${extension}`),
+		defaultPath: join(expandHome(startFolder(context.settings, existsSync), homedir()), `${file.basename}.${extension}`),
 		filters: [{ name, extensions: [extension] }],
 		properties: ['showOverwriteConfirmation'],
 	});
-	if (answer.canceled || !answer.filePath) return;
+	if (answer.canceled || !answer.filePath) return null;
 	const output = withExtension(answer.filePath, extension);
 	// Nothing is written in the vault: a Markdown export saved next to its
 	// source would be the note. Before asking about replacing a file, which
@@ -183,20 +208,8 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 		throw new ExportError(`${output} is inside your vault. Due Credit doesn't save exports there, so an export can never replace a note. Please save it somewhere outside the vault.`);
 	}
 	// The dialog asked about replacing the name as typed, not this one.
-	if (output !== answer.filePath && existsSync(output) && !(await confirmReplace(context, output))) return;
-
-	// A PDF takes seconds, and without this the command looks like it did nothing.
-	const progress = new Notice(`Exporting ${basename(output)}…`, 0);
-	let warnings: string;
-	try {
-		warnings = await withFiles(prepared, (files) => pandoc.run(pandocArgs(format, { ...files, ...reading, csl, referenceDoc, pdfEngine, output }), prepared.markdown));
-	} finally {
-		progress.hide();
-	}
-
-	settings.lastFolder = dirname(output);
-	await context.saveSettings();
-	exported(output, warnings);
+	if (output !== answer.filePath && existsSync(output) && !(await confirmReplace(context, output))) return null;
+	return output;
 }
 
 function confirmReplace(context: Context, output: string): Promise<boolean> {
