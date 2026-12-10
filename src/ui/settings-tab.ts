@@ -172,6 +172,11 @@ export class SettingsTab extends PluginSettingTab {
 						desc: 'Pick one of the styles Zotero has installed, by its name, to fill in Citation style.',
 						action: () => void this.chooseStyle(),
 					},
+					{
+						name: 'Cite with @',
+						desc: 'Type @ in a note, and a list of your papers opens to cite one from. Turn it off if you write @ for other things, like handles. Insert citation works either way.',
+						control: { type: 'toggle', key: 'citeOnAt' },
+					},
 				],
 			},
 		];

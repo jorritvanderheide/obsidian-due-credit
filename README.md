@@ -399,6 +399,7 @@ its tab, so you can export a note without opening it.
 | **Citation key property** | `citekey` | The property that holds a paper note's citation key. A link to a note with one cites that key, whatever the note is called. When Better BibTeX changes a key, your links keep working once the property has the new one, and until then the check before an export lists the link. A paper note without the property isn't checked. Paper Trail writes `citekey`. |
 | **Citation style** | Chicago author-date | The name of a style Zotero has installed, such as `apa` or `ieee`, or the path to a `.csl` file. Leave it empty for Chicago author-date. A note with a `csl` property uses that style instead. |
 | **Choose a citation style** | | Pick one of the styles Zotero has installed, by its name, to fill in **Citation style**. |
+| **Cite with @** | On | Type `@` in a note, and a list of your papers opens to cite one from. Turn it off if you write `@` for other things, like handles. **Insert citation** works either way. |
 
 A setting that has to agree with your vault or your computer says so right
 under it, in the settings: a bibliography, Word template or style that isn't

@@ -52,7 +52,8 @@ first.
 
 - Type `@` to cite. In a sentence, `@` opens a list of the papers in your
   bibliography, and `@marsh` narrows it to those that match by author,
-  title or key. Enter writes the same link as **Insert citation**. Escape, a space, or a search with no
+  title or key. Enter writes the same link as **Insert citation**. If you
+  write `@` for other things, turn **Cite with @** off. Escape, a space, or a search with no
   match keeps what you typed. An `@` inside a word, like an email address,
   after `[` as in pandoc's `[@key]`, after `(`, in a link or in code
   opens nothing. Type `-@` instead for a citation without the author, as

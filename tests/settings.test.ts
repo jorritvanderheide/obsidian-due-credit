@@ -12,6 +12,8 @@ describe('loadSettings', () => {
 
 	it('falls back when an address is blanked, rather than pointing at nothing', () => {
 		expect(loadSettings({ pandocPath: ' ', keyProperty: '' })).toMatchObject({ pandocPath: 'pandoc', keyProperty: 'citekey' });
+		expect(loadSettings({ citeOnAt: false }).citeOnAt).toBe(false);
+		expect(loadSettings({ citeOnAt: 'no' }).citeOnAt).toBe(true);
 	});
 
 	it('keeps an empty bibliography, style and last folder, where empty is an answer', () => {
@@ -75,6 +77,7 @@ describe('settings saved by a released version', () => {
 			csl: 'apa',
 			referenceDoc: 'Templates/university.docx',
 			extraArgs: '--toc --number-sections',
+			citeOnAt: true,
 		});
 	});
 

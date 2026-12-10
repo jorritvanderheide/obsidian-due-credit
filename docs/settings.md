@@ -14,6 +14,7 @@ The settings shape, defaults and loading are in `src/core/settings.ts`.
 | `csl` | `''` | Pandoc's default, Chicago author-date |
 | `referenceDoc` | `''` | Pandoc's own Word styles |
 | `extraArgs` | `''` | No arguments of your own |
+| `citeOnAt` | `true` | A boolean: whether typing `@` opens the list of works to cite. Anything else saved reads as the default. |
 
 `loadSettings` builds a fresh object from the keys it knows, so a key nothing
 reads anymore is dropped. Values are trimmed, because a stray space in a path is
@@ -108,3 +109,8 @@ Settings written by a released version exist in other people's vaults.
 Addresses, not opinions: where pandoc is, which Word template, bibliography,
 key property and style. How a note becomes a document
 is the product, and stays in code.
+
+Two settings aren't addresses. **Pandoc arguments** are your own, below. **Cite
+with @** turns the `@` list off, for someone who writes `@` for other things:
+it changes nothing about an export, only whether typing a character opens a
+list.

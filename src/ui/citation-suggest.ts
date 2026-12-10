@@ -38,6 +38,7 @@ export class CitationSuggest extends EditorSuggest<Entry> {
 	}
 
 	onTrigger(cursor: EditorPosition, editor: Editor): EditorSuggestTriggerInfo | null {
+		if (!this.host.settings.citeOnAt) return null;
 		const found = citeQuery(editor.getLine(cursor.line).slice(0, cursor.ch), () => editor.getRange({ line: 0, ch: 0 }, cursor));
 		if (found === null) return null;
 		if (found.author !== this.author || (found.page === '') !== (this.page === '')) this.setInstructions(instructions(found.author, found.page !== ''));

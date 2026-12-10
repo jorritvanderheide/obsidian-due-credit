@@ -50,6 +50,11 @@ export interface Settings {
 	 * them. Empty adds none.
 	 */
 	extraArgs: string;
+	/**
+	 * Whether typing `@` opens the list of works to cite. Off for someone who
+	 * writes `@` for other things, like handles or pandoc's own `@key`.
+	 */
+	citeOnAt: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -61,6 +66,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	csl: '',
 	referenceDoc: '',
 	extraArgs: '',
+	citeOnAt: true,
 };
 
 function text(value: unknown): string | undefined {
@@ -91,6 +97,7 @@ export function loadSettings(data: unknown): Settings {
 		csl: optional('csl'),
 		referenceDoc: optional('referenceDoc'),
 		extraArgs: optional('extraArgs'),
+		citeOnAt: typeof saved.citeOnAt === 'boolean' ? saved.citeOnAt : DEFAULT_SETTINGS.citeOnAt,
 	};
 }
 
