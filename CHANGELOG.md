@@ -39,6 +39,10 @@ breaking is in [Compatibility](docs/compatibility.md).
   or pandoc, and a **Copy from …** button takes over its values. To do this,
   Due Credit reads their settings when Obsidian starts and after you change
   one of its own.
+- A note can have a citation style and Word template of its own: a `csl`
+  property, like `csl: ieee`, and a `reference-doc` property with a
+  template's path. They count for that note's export only. If your notes
+  already have a `csl` property from Zettlr, they now export in that style.
 - When a PDF export fails because a LaTeX package or a font isn't
   installed, or the PDF engine isn't, the message says that first, and what
   to install. Pandoc's own words follow.

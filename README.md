@@ -203,6 +203,8 @@ If you want to work on the plugin, or use its pandoc filter on its own:
 
 - **Word template** - Use your university's or journal's styles for fonts,
   headings and margins.
+- **A style and template per note** - A `csl` or `reference-doc` property
+  gives one note a style or Word template of its own.
 - **Your own pandoc arguments** - Add a table of contents, numbered sections,
   margins, a font, or, with pandoc installed, a filter like pandoc-crossref.
 
@@ -245,6 +247,22 @@ Citations and the reference list arrive as ordinary text, in your citation
 style. They aren't Zotero fields that update in Word, so a change goes in the
 note, and you export again. See the
 [FAQ](FAQ.md#can-i-update-the-citations-in-word-as-with-zoteros-word-plugin).
+
+### 6.3 A style and template for one note
+
+Your chapters go to your supervisor in APA, and a paper goes to a journal that
+wants IEEE and its own Word template. Give that note two properties:
+
+```yaml
+csl: ieee
+reference-doc: Templates/journal.docx
+```
+
+`csl` takes what **Citation style** takes: the name of a style Zotero has
+installed, or the path to a `.csl` file, from your vault or starting with `/`
+or `~`. `reference-doc` takes a Word template, the way **Word template** does.
+They count for that note's export only, and the settings stay as they are for
+every other note. Neither property goes into the exported file.
 
 <br/>
 
@@ -353,7 +371,7 @@ its tab, so you can export a note without opening it.
 | **Pandoc** | `pandoc` | If you installed pandoc, this can usually stay `pandoc`. If Due Credit doesn't find it, give its full path. Without pandoc installed, Due Credit offers to download a copy that runs inside Obsidian, for Word, Markdown and LaTeX. A PDF needs pandoc installed, and xelatex, which comes with any TeX distribution. |
 | **Pandoc arguments** | None | Added to every export, like `--toc`, `--number-sections`, `-V geometry:margin=2.5cm` or, with pandoc installed, `--filter pandoc-crossref`. A filter of yours runs after Due Credit's own and before the citations are formatted. Put quotes around a value with spaces. `~` is your home folder, and a relative path starts from your vault. A `--bibliography` here is checked before an export, as the **Bibliography** setting is. Due Credit can't pass on an argument that changes where the file goes, how the note is read or the format, and if you add one, it says so here. |
 | **Output folder** | `~/Documents` | Where the save dialog opens the first time you export. After that, it opens where your last export went, until you change this. |
-| **Word template** | Pandoc's own | A `.docx` with the fonts, headings and margins your university or journal wants, for Word exports to use. Leave it empty for pandoc's default styles. |
+| **Word template** | Pandoc's own | A `.docx` with the fonts, headings and margins your university or journal wants, for Word exports to use. Leave it empty for pandoc's default styles. A note with a `reference-doc` property uses that template instead. |
 
 **Citations**
 
@@ -362,7 +380,7 @@ its tab, so you can export a note without opening it.
 | **Bibliography** | `Literature/library.bib` | The `.bib` file that Better BibTeX's auto-export keeps up to date, or a CSL JSON file. For more than one, like your own library and a group library, put each on a line of its own. A link to one of their keys exports as a citation, and any other link as its text. A file can be in your vault, or outside it with a path starting with `/` or `~`. Leave it empty to export without citations, unless a `--bibliography` under **Pandoc arguments** gives one. |
 | **Papers folder** | `Literature` | The folder with your paper notes. Before an export, Due Credit lists every link to a paper note whose key isn't in your bibliography. |
 | **Citation key property** | `citekey` | The property that holds a paper note's citation key. A link to a note with one cites that key, whatever the note is called. |
-| **Citation style** | Chicago author-date | A style Zotero has installed, such as `apa`, or the path to a `.csl` file. |
+| **Citation style** | Chicago author-date | A style Zotero has installed, such as `apa`, or the path to a `.csl` file. A note with a `csl` property uses that style instead. |
 | **Choose a citation style** | | Pick one of the styles Zotero has installed, by its name, to fill in **Citation style**. |
 
 A setting that has to agree with your vault or your computer says so right

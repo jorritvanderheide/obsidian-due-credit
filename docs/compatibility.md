@@ -48,7 +48,9 @@ drops the rest the next time it saves.
   which can't be in the vault. A change to that goes in the README's
   disclosure and `SECURITY.md` in the same release.
 - **What's read from a note:** the title (its leading H1, then the `title`
-  property), the properties in `DOCUMENT_KEYS` (the core's `core/document.ts`), the
+  property), the properties in `DOCUMENT_KEYS` (the core's `core/document.ts`),
+  `csl` and `reference-doc`, which choose the style and Word template for
+  that export (`noteOverrides`), the
   text of the notes it embeds, every citation form in
   [Citations](citations.md#what-becomes-a-citation), and the
   **Citation key property** of the notes it links to. No longer reading one of

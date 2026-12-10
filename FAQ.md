@@ -227,7 +227,16 @@ Set `reference-section-title` in the note's properties, for example
 Set **Word template** to a `.docx` with the styles you want. To start from
 pandoc's default styles, run
 `pandoc -o reference.docx --print-default-data-file reference.docx`, open it in
-Word, change the styles, and save it.
+Word, change the styles, and save it. For one note only, like a paper for a
+journal, give it a `reference-doc` property with the template's path instead.
+See [A style and template for one note](README.md#63-a-style-and-template-for-one-note).
+
+### "This note's csl property asks for a citation style at …, and there's no file there."
+
+The note's own `csl` or `reference-doc` property names a file that isn't
+there. Use the name of a style Zotero has installed, such as `apa`, or a path
+from your vault. Take the property out, and the note exports with the
+setting's style or template.
 
 ### How do I change the PDF's font, paper size or margins?
 

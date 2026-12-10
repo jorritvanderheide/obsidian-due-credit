@@ -12,6 +12,7 @@ import {
 	builtInFolder,
 	choosePandoc,
 	missingBibliography,
+	missingNoteFile,
 	missingStyle,
 	expandHome,
 	ExportError,
@@ -20,7 +21,9 @@ import {
 	inputFiles,
 	insideVault,
 	lineBreaks,
+	noteOverrides,
 	noteStyle,
+	noteStylePath,
 	pandocArgs,
 	pandocFor,
 	prepare,
@@ -30,6 +33,7 @@ import {
 	seenArgs,
 	settingPath,
 	splitArgs,
+	splitFrontmatter,
 	styled,
 	stylePath,
 	withExtension,
@@ -56,12 +60,43 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 	const settingBibliographies = bibliographyPaths(settings.bibliography, vault, home);
 	const absent = settingBibliographies.find((path) => !existsSync(path));
 	if (absent !== undefined) throw new ExportError(missingBibliography(absent, 'export'));
-	const referenceDoc = settings.referenceDoc && format === 'docx' ? settingPath(settings.referenceDoc, vault, home) : null;
-	if (referenceDoc && !existsSync(referenceDoc)) {
-		throw new ExportError(`There's no Word template at ${referenceDoc}. Point the Word template setting at a .docx file, or clear it to use pandoc's own styles.`);
+	// The editor rather than the file when the note is open, since the file
+	// can be a couple of seconds behind what you just typed.
+	const current = async () => {
+		const view = app.workspace.getActiveViewOfType(MarkdownView);
+		return view?.file === file ? view.editor.getValue() : await app.vault.read(file);
+	};
+	// Not exported without them: the author and date would go missing without a word.
+	const properties = (yaml: string): unknown => {
+		try {
+			return parseYaml(yaml) as unknown;
+		} catch {
+			throw new ExportError(`The properties of ${file.basename} have a mistake in them, so Due Credit can't export it. Open the note in source mode, where Obsidian shows what's wrong.`);
+		}
+	};
+	// A style or Word template the note asks for wins over the settings', for
+	// this export only.
+	const { yaml } = splitFrontmatter(await current());
+	const own = noteOverrides(yaml === null ? null : properties(yaml));
+
+	let referenceDoc: string | null = null;
+	if (format === 'docx' && own.referenceDoc !== null) {
+		referenceDoc = settingPath(own.referenceDoc, vault, home);
+		if (!existsSync(referenceDoc)) throw new ExportError(missingNoteFile('reference-doc', referenceDoc, 'Word template'));
+	} else if (format === 'docx' && settings.referenceDoc) {
+		referenceDoc = settingPath(settings.referenceDoc, vault, home);
+		if (!existsSync(referenceDoc)) {
+			throw new ExportError(`There's no Word template at ${referenceDoc}. Point the Word template setting at a .docx file, or clear it to use pandoc's own styles.`);
+		}
 	}
-	const csl = settings.csl && styled(format) ? stylePath(settings.csl, home) : null;
-	if (csl && !existsSync(csl)) throw new ExportError(missingStyle(csl));
+	let csl: string | null = null;
+	if (styled(format) && own.csl !== null) {
+		csl = noteStylePath(own.csl, vault, home);
+		if (!existsSync(csl)) throw new ExportError(missingNoteFile('csl', csl, 'Citation style'));
+	} else if (styled(format) && settings.csl) {
+		csl = stylePath(settings.csl, home);
+		if (!existsSync(csl)) throw new ExportError(missingStyle(csl));
+	}
 
 	// Arguments of your own, except what Due Credit decides, and no file of
 	// yours that pandoc would read in place of the note.
@@ -88,10 +123,7 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 		throw new ExportError(`Your Pandoc arguments include ${inputs.join(', ')}, which pandoc would export instead of the note. Make it an option's value, or leave it out.`);
 	}
 
-	// The editor rather than the file when the note is open, since the file
-	// can be a couple of seconds behind what you just typed.
-	const view = app.workspace.getActiveViewOfType(MarkdownView);
-	const text = view?.file === file ? view.editor.getValue() : await app.vault.read(file);
+	const text = await current();
 	const lookup: Vault = {
 		resolve: (linkpath) => {
 			const dest = app.metadataCache.getFirstLinkpathDest(linkpath, file.path);
@@ -108,14 +140,7 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 				return null;
 			}
 		},
-		// Not exported without them: the author and date would go missing without a word.
-		parseYaml: (yaml) => {
-			try {
-				return parseYaml(yaml) as unknown;
-			} catch {
-				throw new ExportError(`The properties of ${file.basename} have a mistake in them, so Due Credit can't export it. Open the note in source mode, where Obsidian shows what's wrong.`);
-			}
-		},
+		parseYaml: properties,
 	};
 	// Every bibliography pandoc reads, the setting's and any in your arguments, so
 	// the check knows every key the export can cite. With the setting's given as

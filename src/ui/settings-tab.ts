@@ -209,7 +209,7 @@ export class SettingsTab extends PluginSettingTab {
 					{
 						name: 'Word template',
 						desc:
-							'A Word file with the fonts, headings and margins your university or journal wants, for Word exports to use. It can be in your vault, or outside it with a path starting with / or ~. Leave it empty for pandoc’s default styles. To make one from those, run pandoc -o reference.docx --print-default-data-file reference.docx and change the styles in Word.' +
+							'A Word file with the fonts, headings and margins your university or journal wants, for Word exports to use. It can be in your vault, or outside it with a path starting with / or ~. Leave it empty for pandoc’s default styles. To make one from those, run pandoc -o reference.docx --print-default-data-file reference.docx and change the styles in Word. A note with a reference-doc property uses that template instead.' +
 							this.fileStatus(this.plugin.settings.referenceDoc, 'Word exports stop'),
 						control: { type: 'text', key: 'referenceDoc', placeholder: 'Pandoc’s own' },
 					},
@@ -240,7 +240,7 @@ export class SettingsTab extends PluginSettingTab {
 					{
 						name: 'Citation style',
 						desc:
-							'The name of a style Zotero has installed, such as apa or ieee, or the path to a .csl file. Leave it empty for Chicago author-date. LaTeX exports leave the styling to the journal’s class.' +
+							'The name of a style Zotero has installed, such as apa or ieee, or the path to a .csl file. Leave it empty for Chicago author-date. A note with a csl property uses that style instead. LaTeX exports leave the styling to the journal’s class.' +
 							this.cslStatus() +
 							this.siblingStatus('csl'),
 						control: { type: 'text', key: 'csl', placeholder: 'Chicago author-date' },
