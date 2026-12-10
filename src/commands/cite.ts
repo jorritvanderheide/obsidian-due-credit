@@ -5,7 +5,7 @@
 import { existsSync } from 'fs';
 import { readFile, stat } from 'fs/promises';
 import { homedir } from 'os';
-import { FileSystemAdapter, MarkdownView, Notice, type App } from 'obsidian';
+import { FileSystemAdapter, Notice, type App, type Editor } from 'obsidian';
 import { bibEntries, citationLink, linkAt, linkName, propertyKey, settingPath, toggleAuthor, withPage, type Entry } from 'obsidian-citation-core';
 import { bibliographyProblem } from '../core/inputs';
 import { pickWork } from '../ui/citation-picker';
@@ -71,12 +71,8 @@ function askPage(app: App, name: string, cta: string): Promise<string | null> {
 	return prompt(app, `Page in ${name}`, '4, or ch. 3', cta);
 }
 
-export async function insertCitation(context: Context): Promise<void> {
+export async function insertCitation(context: Context, editor: Editor): Promise<void> {
 	const { app } = context;
-	if (!app.workspace.getActiveViewOfType(MarkdownView)) {
-		new Notice('Open a note and put the cursor where the citation should go.');
-		return;
-	}
 	const entries = await works(context);
 	if (entries === null) return;
 	const picked = await pickWork(app, entries);
@@ -92,14 +88,9 @@ export async function insertCitation(context: Context): Promise<void> {
 		page = typed;
 	}
 
-	// The editor after the picker closed, not before: the cursor may have moved.
-	const cited = citationLink(target, page);
-	const editor = app.workspace.getActiveViewOfType(MarkdownView)?.editor;
-	if (!editor) {
-		new Notice(`There's no open note to put it in. The citation was: ${cited}`);
-		return;
-	}
-	editor.replaceSelection(cited);
+	// Where the cursor is once the picker has closed, in the editor the command
+	// came from, a note or a canvas card.
+	editor.replaceSelection(citationLink(target, page));
 }
 
 /**
@@ -107,13 +98,8 @@ export async function insertCitation(context: Context): Promise<void> {
  * Obsidian's own `[[` leaves the cursor: adding a page there otherwise means
  * typing the key again.
  */
-export async function addPage(context: Context): Promise<void> {
+export async function addPage(context: Context, editor: Editor): Promise<void> {
 	const { app } = context;
-	const editor = app.workspace.getActiveViewOfType(MarkdownView)?.editor;
-	if (!editor) {
-		new Notice('Open a note and put the cursor on a citation.');
-		return;
-	}
 	const cursor = editor.getCursor();
 	const link = linkAt(editor.getLine(cursor.line), cursor.ch);
 	if (!link) {
@@ -138,12 +124,7 @@ export async function addPage(context: Context): Promise<void> {
  * names them already, or name them again: "Marsh (2024) argues" rather than
  * "Marsh (Marsh 2024) argues".
  */
-export function toggleAuthorAt(context: Context): void {
-	const editor = context.app.workspace.getActiveViewOfType(MarkdownView)?.editor;
-	if (!editor) {
-		new Notice('Open a note and put the cursor on a citation.');
-		return;
-	}
+export function toggleAuthorAt(editor: Editor): void {
 	const cursor = editor.getCursor();
 	const link = linkAt(editor.getLine(cursor.line), cursor.ch);
 	if (!link) {

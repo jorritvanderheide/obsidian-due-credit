@@ -32,9 +32,9 @@ export default class DueCredit extends Plugin {
 		}
 
 		// Only where there's a note to write in.
-		this.addCommand({ id: 'insert-citation', name: 'Insert citation', editorCallback: () => this.attempt(insertCitation(this)) });
-		this.addCommand({ id: 'add-page', name: 'Add page to citation', editorCallback: () => this.attempt(addPage(this)) });
-		this.addCommand({ id: 'toggle-author', name: 'Toggle author in citation', editorCallback: () => toggleAuthorAt(this) });
+		this.addCommand({ id: 'insert-citation', name: 'Insert citation', editorCallback: (editor) => this.attempt(insertCitation(this, editor)) });
+		this.addCommand({ id: 'add-page', name: 'Add page to citation', editorCallback: (editor) => this.attempt(addPage(this, editor)) });
+		this.addCommand({ id: 'toggle-author', name: 'Toggle author in citation', editorCallback: (editor) => toggleAuthorAt(editor) });
 		this.registerEditorSuggest(new CitationSuggest(this));
 
 		this.registerEvent(
