@@ -8,9 +8,10 @@ core Due Credit shares with its sibling plugins.
 
 ## What becomes a citation
 
-A wikilink becomes a citation when the bibliography has an entry by that key,
-in a `.bib` or `.bibtex` file: a key only in a CSL JSON or YAML one is never
-found. Anything else exports as its words: a link to a note of your own reads
+A wikilink becomes a citation when a bibliography has an entry by that key,
+in a `.bib` or `.bibtex` file or in a CSL JSON `.json` one: a key only in a
+YAML one is never found. Each line of the **Bibliography** setting names one
+file, and every file counts. Anything else exports as its words: a link to a note of your own reads
 as the text Obsidian shows, never as a dead link.
 
 Every form below is read. Due Credit writes three of them, `[[key]]`, a
@@ -56,10 +57,10 @@ Pandoc reads `@marsh2024` in a sentence as an in-text citation, "Marsh (2024)",
 and `@marsh2024 [p. 12]` as one with a page. When the bibliography has no entry
 by that key, as with a handle like `@jack` in your prose or in a passage you
 quoted, it stays as written. In brackets, `[@typo]` was meant as a citation, and
-pandoc prints "(typo?)" for it. That needs every bibliography to be a `.bib` or
-`.bibtex` file. With a CSL JSON or YAML one, from the setting or under **Pandoc
-arguments**, Due Credit can't tell which keys there are, and leaves it to
-pandoc.
+pandoc prints "(typo?)" for it. That needs every bibliography to be a `.bib`,
+`.bibtex` or CSL JSON file. With a YAML one, from the setting or under
+**Pandoc arguments**, Due Credit can't tell which keys there are, and leaves it
+to pandoc.
 
 ### The label
 
@@ -144,8 +145,9 @@ words instead of a citation (`missing` in the core's `core/prepare.ts`):
 A link to a note of your own is never listed. The check reads the note before
 any link is pointed at its key. It knows the keys of the **Bibliography**
 setting and of every `--bibliography` under **Pandoc arguments**
-(`bibliographiesIn`), from `.bib` text only, as the filter does, so it lists a
-key that's only in a CSL JSON or YAML bibliography: that one won't cite.
+(`bibliographiesIn`), from `.bib` and CSL JSON files only, as the filter does
+(`referenceKeys`), so it lists a key that's only in a YAML bibliography: that
+one won't cite.
 
 ## One rule, written twice
 
@@ -159,7 +161,7 @@ filter has already made.
 
 ## Writing them
 
-**Insert citation** picks a work from the bibliography, the same `.bib` the
+**Insert citation** picks a work from the bibliographies, the same files the
 export cites from, so whatever it offers can be cited. It writes `[[key]]`,
 or the paper's note by its name when a note has the key in its citation key
 property, so the link resolves in the vault and lands in the paper's

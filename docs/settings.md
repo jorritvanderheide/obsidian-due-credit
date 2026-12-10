@@ -10,7 +10,7 @@ The settings shape, defaults and loading are in `src/core/settings.ts`.
 | `pandocPath` | `pandoc` | The default |
 | `outputFolder` | `~/Documents` | The default |
 | `lastFolder` | `''` | No export yet. Remembered, not shown in the tab. |
-| `bibliography` | `Literature/library.bib` | Export without citations |
+| `bibliography` | `Literature/library.bib` | Export without citations. One path on each line. |
 | `literatureFolder` | `Literature` | The default |
 | `keyProperty` | `citekey` | The default |
 | `csl` | `''` | Pandoc's default, Chicago author-date |

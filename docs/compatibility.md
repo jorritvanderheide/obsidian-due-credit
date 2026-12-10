@@ -68,8 +68,10 @@ These keep being read the way they are now:
 
 - **The bibliography**, a `.bib` file from Better BibTeX: a key is read from a
   line that starts an entry, `@article{key,` (`bibKeys` in the core's `core/citations.ts`
-  and `read_bib` in the filter). **Insert citation** lists the same entries
-  (`bibEntries` in the core's `core/bibliography.ts`).
+  and `read_bib` in the filter). From a CSL JSON file, each item's `id`
+  (`cslKeys`). The **Bibliography** setting names one file on each line, and
+  a setting with one path reads as it always has. **Insert citation** lists the same entries
+  (`worksIn` in the core's `core/bibliography.ts`).
 - **What the citation commands write:** `[[key]]`, or the paper's note by its
   name, a page in the label, `[[key|key, p. 4]]`, and a `-` against the key,
   `[[key|-key, p. 4]]`, as

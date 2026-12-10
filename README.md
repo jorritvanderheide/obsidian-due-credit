@@ -44,8 +44,9 @@ that only makes sense in Obsidian, like your comments and tags, stays behind.
    Markdown or LaTeX.
 3. **For citations, export a `.bib` file from Zotero** with
    [Better BibTeX](https://retorque.re/zotero-better-bibtex/)'s auto-export
-   turned on, so it stays up to date as you add papers. Without one, links
-   export as plain text.
+   turned on, so it stays up to date as you add papers. A CSL JSON file
+   works too, and so do several, like your own library and a group library.
+   Without one, links export as plain text.
 4. **Install Due Credit.** In Obsidian, go to Settings → Community plugins →
    Browse, search for "Due Credit", and install and enable it. You can also
    find it on
@@ -353,7 +354,7 @@ its tab, so you can export a note without opening it.
 
 | Setting | Default | |
 | --- | --- | --- |
-| **Bibliography** | `Literature/library.bib` | The `.bib` file that Better BibTeX's auto-export keeps up to date. A link to one of its keys exports as a citation, and any other link as its text. The file can be in your vault, or outside it with a path starting with `/` or `~`. Leave it empty to export without citations, unless a `--bibliography` under **Pandoc arguments** gives one. |
+| **Bibliography** | `Literature/library.bib` | The `.bib` file that Better BibTeX's auto-export keeps up to date, or a CSL JSON file. For more than one, like your own library and a group library, put each on a line of its own. A link to one of their keys exports as a citation, and any other link as its text. A file can be in your vault, or outside it with a path starting with `/` or `~`. Leave it empty to export without citations, unless a `--bibliography` under **Pandoc arguments** gives one. |
 | **Papers folder** | `Literature` | The folder with your paper notes. Before an export, Due Credit lists every link to a paper note whose key isn't in your bibliography. |
 | **Citation key property** | `citekey` | The property that holds a paper note's citation key. A link to a note with one cites that key, whatever the note is called. |
 | **Citation style** | Chicago author-date | A style Zotero has installed, such as `apa`, or the path to a `.csl` file. |
@@ -424,7 +425,7 @@ comparing its SHA-256 hash, a fingerprint of the file's contents.
 - **Notes:** The note you export, the notes it embeds, and the citation keys
   of the notes it links to. For **Insert citation** and `@`, the citation key property of your notes,
   to link to a paper's note.
-- **Bibliography:** The `.bib` file you set in **Bibliography**, when you
+- **Bibliography:** The `.bib` or CSL JSON files you set in **Bibliography**, when you
   export, when you insert a citation, and while you search for one after
   `@`, and any `--bibliography` in **Pandoc
   arguments** when you export.

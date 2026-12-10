@@ -5,13 +5,13 @@
 import { readFile, stat } from 'fs/promises';
 import { homedir } from 'os';
 import { FileSystemAdapter, MarkdownView, Notice, type App } from 'obsidian';
-import { bibEntries, citationLink, linkAt, linkName, propertyKey, settingPath, toggleAuthor, withPage, type Entry } from 'obsidian-citation-core';
+import { bibliographyPaths, citationLink, linkAt, linkName, propertyKey, toggleAuthor, withPage, worksIn, type Entry } from 'obsidian-citation-core';
 import { pickWork } from '../ui/citation-picker';
 import { prompt } from '../ui/prompt';
 import type { Context } from '../context';
 
-/** The bibliography as last read, kept while the file is unchanged: a large one takes a moment to read. */
-let read: { path: string; modified: number; entries: Entry[] } | null = null;
+/** The bibliographies as last read, kept while no file changed: a large one takes a moment to read. */
+let read: { stamp: string; entries: Entry[] } | null = null;
 
 /** The works in the bibliography, or why there are none to offer, which is empty when there's nothing to say. */
 async function readWorks(context: Context): Promise<Entry[] | string> {
@@ -19,15 +19,18 @@ async function readWorks(context: Context): Promise<Entry[] | string> {
 	const adapter = app.vault.adapter;
 	if (!(adapter instanceof FileSystemAdapter)) return '';
 	if (settings.bibliography === '') return 'Insert citation picks a paper from your bibliography, but no bibliography is set. Set its path in the Due Credit settings.';
-	const path = settingPath(settings.bibliography, adapter.getBasePath(), homedir());
-	let modified: number;
-	try {
-		modified = (await stat(path)).mtimeMs;
-	} catch {
-		return `There's no bibliography at ${path}. Point the Bibliography setting at your Better BibTeX export.`;
+	const paths = bibliographyPaths(settings.bibliography, adapter.getBasePath(), homedir());
+	const stamps: string[] = [];
+	for (const path of paths) {
+		try {
+			stamps.push(`${path}\n${(await stat(path)).mtimeMs}`);
+		} catch {
+			return `There's no bibliography at ${path}. Point the Bibliography setting at your Better BibTeX export.`;
+		}
 	}
-	if (read?.path !== path || read.modified !== modified) read = { path, modified, entries: bibEntries(await readFile(path, 'utf8')) };
-	if (read.entries.length === 0) return `There's nothing to cite in ${path} yet. Once Better BibTeX exports a paper to it, you can pick it here.`;
+	const stamp = stamps.join('\n');
+	if (read?.stamp !== stamp) read = { stamp, entries: worksIn(await Promise.all(paths.map(async (path) => ({ path, text: await readFile(path, 'utf8') })))) };
+	if (read.entries.length === 0) return `There's nothing to cite in ${paths.join(' or ')} yet. Once Better BibTeX exports a paper to it, you can pick it here.`;
 	return read.entries;
 }
 

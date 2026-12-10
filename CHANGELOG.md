@@ -25,6 +25,16 @@ breaking is in [Compatibility](docs/compatibility.md).
   A page with a space in it, like "ch. 3", needs **Add page to citation**
   after the link is in.
 
+- Several bibliographies, and CSL JSON. Put each file on a line of its own
+  under **Bibliography**, like your own library and a lab's group library,
+  and a link to a key in any of them cites. A CSL JSON `.json`, as Zotero
+  exports it, works as well as a `.bib`. Before, a link to a paper in a CSL
+  JSON file exported as plain text. The settings tab now says when a file is
+  of a kind Due Credit can't read keys from.
+- A pandoc-crossref label, like `@fig:sales`, reaches
+  `--filter pandoc-crossref` under **Pandoc arguments**, which numbers it.
+  Before, it came out as the words `@fig:sales`.
+
 ## 1.9.1
 
 - A `%%comment%%` stays out of an export in more kinds of note. A line

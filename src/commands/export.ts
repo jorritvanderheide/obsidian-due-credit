@@ -6,8 +6,8 @@ import path, { basename, dirname, isAbsolute, join } from 'path';
 import { remote, shell } from 'electron';
 import { FileSystemAdapter, MarkdownView, Notice, parseYaml, requestUrl, type App, type TFile } from 'obsidian';
 import {
-	bibKeys,
 	bibliographiesIn,
+	bibliographyPaths,
 	BUILT_IN,
 	builtInFolder,
 	choosePandoc,
@@ -24,6 +24,7 @@ import {
 	pandocArgs,
 	pandocFor,
 	prepare,
+	referenceKeys,
 	refused,
 	seen,
 	seenArgs,
@@ -52,8 +53,9 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 	const vault = adapter.getBasePath();
 	const home = homedir();
 
-	const bibliography = settings.bibliography ? settingPath(settings.bibliography, vault, home) : null;
-	if (bibliography && !existsSync(bibliography)) throw new ExportError(missingBibliography(bibliography, 'export'));
+	const settingBibliographies = bibliographyPaths(settings.bibliography, vault, home);
+	const absent = settingBibliographies.find((path) => !existsSync(path));
+	if (absent !== undefined) throw new ExportError(missingBibliography(absent, 'export'));
 	const referenceDoc = settings.referenceDoc && format === 'docx' ? settingPath(settings.referenceDoc, vault, home) : null;
 	if (referenceDoc && !existsSync(referenceDoc)) {
 		throw new ExportError(`There's no Word template at ${referenceDoc}. Point the Word template setting at a .docx file, or clear it to use pandoc's own styles.`);
@@ -118,10 +120,10 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 	// Every bibliography pandoc reads, the setting's and any in your arguments, so
 	// the check knows every key the export can cite. With the setting's given as
 	// --bibliography, pandoc ignores one given as metadata.
-	const bibliographies = [...(bibliography ? [bibliography] : []), ...bibliographiesIn(extra, bibliography !== null).map((value) => settingPath(value, vault, home))].filter((path) => existsSync(path));
-	// The filter finds keys only in .bib text, in any of them, so the check reads
-	// them the same way: a key only in a CSL JSON file is one that won't cite.
-	const keys = bibliographies.length > 0 ? new Set((await Promise.all(bibliographies.map((path) => readFile(path, 'utf8')))).flatMap((bib) => [...bibKeys(bib)])) : null;
+	const bibliographies = [...settingBibliographies, ...bibliographiesIn(extra, settingBibliographies.length > 0).map((value) => settingPath(value, vault, home))].filter((path) => existsSync(path));
+	// The filter reads keys from .bib and CSL JSON files, so the check reads them
+	// the same way: a key only in a file of another kind is one that won't cite.
+	const keys = bibliographies.length > 0 ? new Set((await Promise.all(bibliographies.map(async (path) => [...referenceKeys(path, await readFile(path, 'utf8'))]))).flat()) : null;
 	const { markdown, metadata, missing } = prepare(text, lookup, {
 		name: file.basename,
 		papersFolder: settings.literatureFolder,
@@ -168,7 +170,7 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 					seen(
 						{
 							...files,
-							bibliography,
+							bibliographies: settingBibliographies,
 							csl,
 							resourcePath: [vault, dirname(adapter.getFullPath(file.path))].map((dir) => pandoc.see(dir)).join(pandoc.delimiter),
 							hardLineBreaks: lineBreaks(appConfig),

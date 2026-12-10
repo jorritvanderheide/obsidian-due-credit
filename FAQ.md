@@ -77,8 +77,9 @@ vault and embed that, or install pandoc, which downloads it.
 
 ### "There's no bibliography at …"
 
-**Bibliography** points at a file that isn't there. Point it at the `.bib` file
-Better BibTeX exports, or clear it to export without citations.
+A line under **Bibliography** points at a file that isn't there. Point it at the
+`.bib` or CSL JSON file Zotero exports, or take the line out. With nothing
+left, Due Credit exports without citations.
 
 ### "There's no citation style at …"
 

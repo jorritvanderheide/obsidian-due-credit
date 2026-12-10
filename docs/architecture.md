@@ -17,7 +17,7 @@ Obsidian.
 | --- | --- |
 | `src/core/settings.ts` | The settings shape, defaults and loading. Pure, with a test named after it. |
 | `src/commands/export.ts` | The export: checks the settings, picks the pandoc (asking before downloading the built-in one), reads the note, asks where to save, runs pandoc, reports back. |
-| `src/commands/cite.ts` | Insert citation, Add page to citation and Toggle author in citation: the bibliography's works, read again only when the file changed, and the paper's note to link to. Also the works and the link for the `@` suggestions. |
+| `src/commands/cite.ts` | Insert citation, Add page to citation and Toggle author in citation: the bibliographies' works, read again only when a file changed, and the paper's note to link to. Also the works and the link for the `@` suggestions. |
 | `src/ui/` | The confirmation dialog, the settings tab, the citation picker (`citation-picker.ts`), the suggestions after `@` (`citation-suggest.ts`) and the page question (`prompt.ts`). |
 | `src/context.ts` | What a command gets from the plugin: the app, the settings and a way to save them, and nothing else. |
 | `src/main.ts` | Registers the seven commands, the `@` suggestions and the file menu items. |
@@ -31,8 +31,8 @@ These paths are in the core's repository, not this one.
 | --- | --- |
 | `src/core/prepare.ts` | Every step from a note to pandoc's input, in order. See [Pipeline](https://codeberg.org/BW20/obsidian-citation-core/src/branch/main/docs/pipeline.md). |
 | `src/core/markdown.ts` | The individual rewrites: comments, tags, block IDs, footnotes, headings, images, links to paper notes. |
-| `src/core/citations.ts` | Reading a `.bib`'s keys, a link's key, which links are about to lose their citation, and whether the papers folder and the key property match any note. |
-| `src/core/bibliography.ts` | A `.bib`'s works as the picker shows them: key, names, year and title. |
+| `src/core/citations.ts` | Reading a `.bib`'s or CSL JSON file's keys, a link's key, which links are about to lose their citation, and whether the papers folder and the key property match any note. |
+| `src/core/bibliography.ts` | The works in every bibliography, `.bib` or CSL JSON, as the picker shows them: key, names, year and title. |
 | `src/core/writing.ts` | Writing a citation, and a page into one, with the locator words held to the filter's. |
 | `src/core/document.ts` | The document's metadata, pandoc's arguments for each format, and which arguments of yours are refused. |
 | `src/core/paths.ts` | Settings paths, `~`, where a citation style is, what to say when a file isn't there, and whether a path is inside the vault. |
