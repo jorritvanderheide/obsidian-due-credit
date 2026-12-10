@@ -11,22 +11,45 @@ Can't find your answer here? Please
 
 ## Getting it to run
 
-### "This needs pandoc, and it isn't installed. …"
+### "Couldn't find pandoc. If you installed it, set the full path to it in Settings → Due Credit. …"
 
-Due Credit runs the pandoc you installed, and it can't find one. Install it
-from [pandoc.org](https://pandoc.org/installing.html), and restart Obsidian. On
-a computer where you can't install programs, download pandoc's zip file,
-unpack it anywhere, and set **Pandoc** in Settings → Due Credit to the full
-path of the `pandoc` program inside it.
+Due Credit runs the pandoc you installed, and it didn't find one on your
+PATH, or on a Mac in the folders its installers use. Obsidian doesn't always
+see the same PATH as your terminal, so it can miss a pandoc that's there. To find yours, run `which pandoc` (macOS,
+Linux) or `where pandoc` (Windows) in a terminal, and set Settings → Due
+Credit → **Pandoc** to the path it shows.
 
-If pandoc is installed and you still see this, Obsidian may not see the same
-PATH as your terminal. Run `which pandoc` (macOS, Linux) or `where pandoc`
-(Windows) in a terminal, and set **Pandoc** to the path it shows.
+If that finds nothing, install pandoc from
+[pandoc.org](https://pandoc.org/installing.html), and restart Obsidian. On a
+computer where you can't install programs, download pandoc's zip file, unpack
+it anywhere, and set **Pandoc** to the full path of the `pandoc` program
+inside it.
 
 ### "Couldn't find pandoc at "…". Check the path in Settings → Due Credit, or set it back to "pandoc"."
 
 The path in **Pandoc** doesn't lead to a pandoc. Fix the path, or set it back
 to `pandoc`, and Due Credit uses the pandoc on your PATH.
+
+### "Couldn't run pandoc at "…". Check the path in Settings → Due Credit: it should be the pandoc program, not the folder it's in."
+
+Something is there at the path in **Pandoc**, but it isn't a program Due
+Credit can start. Usually it's a folder. After you unpack pandoc's zip file,
+for example, it's easy to set the path to the folder you unpacked, like
+`pandoc-3.13`, where it should be the program inside it. That's
+`bin/pandoc` in that folder on macOS and Linux, and `pandoc.exe` on Windows.
+The code in brackets at the end of the message, like `EACCES`, is what your
+computer said.
+
+### On a Mac, Due Credit can't find pandoc, xelatex or typst
+
+An app you start from the Dock doesn't see the folders your terminal adds to
+the PATH. Due Credit also looks in the folders their installers use:
+`/usr/local/bin`, `/opt/homebrew/bin` and `/Library/TeX/texbin`. If yours is
+somewhere else, run `which pandoc` or `which xelatex` in a terminal to find
+it, and give Due Credit its full path. For pandoc, that goes in Settings → Due
+Credit → **Pandoc**. For a PDF engine, add `--pdf-engine=/full/path/to/xelatex`
+under **Pandoc arguments**, with the path `which` showed. The settings tab
+says under **Pandoc** which pandoc and PDF engine it found.
 
 ### "Your pandoc is version …, and it needs to be 3.6.4 or later. Update pandoc, or set the full path to a newer one in Settings → Due Credit."
 
@@ -55,9 +78,9 @@ Credit uses xelatex. To use typst anyway, add `--pdf-engine=typst` under
 
 ### "A PDF needs xelatex, which comes with a TeX distribution, or typst, and Due Credit can't find either. …"
 
-Due Credit looked for both on your PATH, and found neither. Install one, as
-above. If you just installed it, restart Obsidian, which reads the PATH when
-it starts.
+Due Credit looked for both on your PATH, and on a Mac in the folders their
+installers use, and found neither. Install one, as above. If you just
+installed it, restart Obsidian, which reads the PATH when it starts.
 
 ### "Your TeX distribution doesn't have the LaTeX package …, which the PDF needs."
 
@@ -82,15 +105,16 @@ already, restart Obsidian so it sees the new PATH.
 
 ### "There's no bibliography at …"
 
-**Bibliography** points at a file that isn't there. Point it at the `.bib`
-file Better BibTeX exports, or clear it to export without citations.
+Settings → Due Credit → **Bibliography** points at a file that isn't there.
+Point it at the `.bib` file Better BibTeX exports, or clear it to export
+without citations.
 
 ### "Due Credit reads a .bib file, and … isn't one, so no link would become a citation. …"
 
-**Bibliography** points at a file of another kind, like a CSL JSON export.
-Due Credit's filter reads keys from a `.bib` only. In Zotero, export your
-library with Better BibTeX's format and its auto-export turned on, and point
-**Bibliography** at that `.bib` file.
+Settings → Due Credit → **Bibliography** points at a file of another kind,
+like a CSL JSON export. Due Credit's filter reads keys from a `.bib` only. In
+Zotero, choose File → Export Library…, pick the format Better BibTeX, tick
+Keep updated, and point **Bibliography** at the `.bib` file it saves.
 
 ### "There's no citation style at …"
 
@@ -99,20 +123,35 @@ A style name like `apa` is looked up in Zotero's styles folder,
 full path to a `.csl` file. If you moved Zotero's data folder, its styles are
 there instead, so use the full path.
 
-### "Your Pandoc arguments include …, which Due Credit can't pass on to pandoc"
+### "There's no Word template at …"
+
+Settings → Due Credit → **Word template** points at a file that isn't there.
+Point it at a `.docx` file, from your vault or with a path starting with `/`
+or `~`, or clear it to use pandoc's own styles. Only Word exports need it, so
+PDF and Markdown still work.
+
+### "Your Pandoc arguments include …, which Due Credit can't pass on to pandoc, because …"
 
 Due Credit takes care of where the file goes, how the note is read and the
 format. An argument that changes one of those, like `-o`, `-f`, `-t` or a
 defaults file, can't be passed on. The message says why, and
 [Settings](docs/settings.md#pandoc-arguments) in the docs has the full list.
 
-### "… which pandoc would export instead of the note"
+### "Your Pandoc arguments include …, which pandoc would export instead of the note. …"
 
 Pandoc reads a word that isn't an option's value as a file to export. Usually
 it's a value whose option is missing, or a value with spaces that needs quotes:
 `-V "mainfont=TeX Gyre Pagella"`.
 
-### "The properties of … have a mistake in them"
+### "Pandoc can't use your Pandoc arguments. It said: …"
+
+Before an export, Due Credit asks pandoc what it makes of your **Pandoc
+arguments**, and pandoc couldn't read them. What pandoc said comes after the
+colon. "Unknown option --tco", for example, is a typo in `--toc`. Fix the
+argument in Settings → Due Credit → **Pandoc arguments**, or take it out, and
+export again.
+
+### "The properties of … have a mistake in them, so Due Credit can't export it. …"
 
 Something in the note's properties can't be read, like a quote that isn't
 closed. Open the note in source mode, where Obsidian shows what's wrong, and
@@ -132,9 +171,20 @@ your vault.
 
 A paper note needs the **Citation key property**, `citekey` by default, or a
 name that is its key. Without either, Due Credit can't tell it from a note of
-your own, so a link to it exports as its words and isn't listed before the
-export. [Paper Trail](https://community.obsidian.md/plugins/paper-trail) writes
-the property for you.
+your own, so a link to it exports as its words. The property is also what
+keeps the warning before the export. A note named for its key but without the
+property cites as long as the key stays the same. When Better BibTeX changes
+that key, a link to it exports as its words, and it isn't listed.
+[Paper Trail](https://community.obsidian.md/plugins/paper-trail) writes the
+property for you.
+
+### "There's nothing to cite in … yet. …"
+
+**Insert citation** read your bibliography and found no papers in it. Usually
+Better BibTeX hasn't exported anything to it yet. In Zotero, choose File →
+Export Library…, pick the format Better BibTeX, tick Keep updated, and save
+it over the file the message names. Once the papers are in it, they show up
+in the picker.
 
 ### My citation came out as "((Marsh 2024))"
 
@@ -222,7 +272,7 @@ Word, change the styles, and save it. For one note only, like a paper for a
 journal, give it a `reference-doc` property with the template's path instead.
 See [A style and template for one note](README.md#63-a-style-and-template-for-one-note).
 
-### "This note's csl property asks for a citation style at …, and there's no file there."
+### "This note's csl property asks for a citation style at …, and there's no file there. …"
 
 The note's own `csl` or `reference-doc` property names a file that isn't
 there. Use the name of a style Zotero has installed, such as `apa`, or a path
@@ -249,6 +299,17 @@ to say so: write `` `\newpage`{=latex} `` instead of `\newpage`, and pandoc
 passes it on to LaTeX as before.
 
 ## Other
+
+### A message says "This is a bug. Please open an issue"
+
+Due Credit ran into something it should never meet. One case is a report
+from the check before the export that it can't read. Another is an error
+nobody wrote a message for, which starts "Due Credit ran into something it
+didn't expect." It isn't something a setting can fix. Please
+[open an issue](https://github.com/jorritvanderheide/obsidian-due-credit/issues/new/choose)
+with the whole message, what you were doing, and your Due Credit, Obsidian
+and pandoc versions. In the unexpected one, the text in brackets at the end
+helps most.
 
 ### Can I use the citation filter without Obsidian?
 

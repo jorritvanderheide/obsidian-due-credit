@@ -23,25 +23,32 @@ first.
   may still use it.
 - **The LaTeX export is gone,** with **Export to LaTeX** and its command. A
   hotkey you gave it does nothing now. `--natbib` and `--biblatex` left in
-  **Pandoc arguments** are ignored.
+  **Pandoc arguments** are ignored. For a `.tex` file, run Due Credit's
+  citation filter with pandoc yourself, with `--natbib -o chapter.tex`, as
+  [Using the filter on its own](docs/citations.md#using-the-filter-on-its-own)
+  shows.
 - **The Output folder setting is gone.** The save dialog opens where your last
   export went, or in your Documents folder.
 - **The Papers folder setting is gone.** A paper note now needs the
   **Citation key property**, `citekey` by default, or a name that is its key.
-  Without either, a link to it exports as its words, and it isn't listed
-  before the export. Paper Trail writes the property for you.
+  Without either, a link to it exports as its words. The property is also
+  what keeps the warning before an export: when Better BibTeX changes a key,
+  only a link to a note with the property is listed. A link to a note named
+  for its key but without the property then exports as its words, and
+  nothing warns you. Paper Trail writes the property for you.
+- **Embedded notes now go into the export.** Before, an embedded note was
+  left out. A chapter that embeds notes you wrote for yourself now sends
+  them along, so check what your notes embed before you export. To keep an
+  embed out, put it in a comment: `%%![[Notes to self]]%%`. `![[Method]]`
+  brings the whole note, `![[Method#Sampling]]` that heading and its
+  section, and `![[Method#^abc123]]` the paragraph or list item with that
+  block ID, as Obsidian shows them. A whole note comes without its H1 on the
+  first line, which is its title, so a chapter fits under your own heading
+  for it. Citations in the embedded text are checked and cited like your
+  own, and its properties and comments stay behind.
 
 **New:**
 
-- An embedded note goes into the export. `![[Method]]` brings the whole
-  note, `![[Method#Sampling]]` that heading and its section, and
-  `![[Method#^abc123]]` the paragraph or list item with that block ID, as
-  Obsidian shows them. A whole note comes without its H1 on the first line,
-  which is its title, so a chapter fits under your own heading for it.
-  Citations in the embedded text are checked and cited like your own, and its
-  properties and comments stay behind. Before, an embedded note was left out
-  of the export, so check a note that embeds something you didn't mean to
-  send.
 - Type `@` to cite. In a sentence, `@marsh` opens a list of the papers in
   your bibliography that match by author, title or key, and Enter writes the
   same link as **Insert citation**. Escape, a space, or a search with no

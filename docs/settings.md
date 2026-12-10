@@ -39,10 +39,21 @@ isn't there, or the bibliography isn't a `.bib`.
 
 ## Pandoc
 
-`pandoc`, the default, or empty, is the pandoc on the PATH. Any other value is
-used as it is (`pandocExecutable`, in the core's `core/installed.ts`). Without
-a pandoc, the default says how to install one, and a path says "Couldn't find
-pandoc at …". There's no built-in pandoc any more.
+`pandoc`, the default, or empty, is the pandoc on the PATH, and on macOS in
+the folders its installers use, which an app started from the Dock doesn't
+see (`findOnPath`, in the core's `core/installed.ts`). Any other value is used
+as it is (`pandocExecutable`). Without a pandoc, the default says to set its
+full path or install one, and a path says "Couldn't find pandoc at …". A
+pandoc that doesn't start, most often a folder named where the program should
+be, says "Couldn't run pandoc at …" (`unstarted`, in the core's `pandoc.ts`).
+There's no built-in pandoc any more.
+
+The settings tab says under **Pandoc** which pandoc it found, with its
+version, and which PDF engine a PDF goes through when your arguments name
+none, or what's wrong
+(`findPrograms` in `src/ui/settings-tab.ts`). It asks when Obsidian has
+started and after a change to **Pandoc** or **Pandoc arguments**, because it
+runs a program, and not on every rebuild of the tab.
 
 ## Pandoc arguments
 

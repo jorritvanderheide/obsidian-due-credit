@@ -12,10 +12,12 @@ and what to do.
 
 2.0.0 was such a release. It dropped the built-in pandoc, so an export needs
 the pandoc you installed, and the LaTeX export, with its command
-`export-tex`. It dropped the **Output folder** and **Papers folder** settings,
-and with the papers folder, a paper note without the **Citation key
-property** is read as a note of your own: a link to it, not named for its key,
-exports as its words and isn't listed before the export.
+`export-tex`. It dropped the **Output folder** and **Papers folder** settings.
+Without the papers folder, a paper note without the **Citation key
+property** is read as a note of your own. A link to it exports as its words
+unless the note is named for its key, and it's never listed before the
+export, even after Better BibTeX changes that key. The property is what keeps
+the warning.
 
 ## Settings
 

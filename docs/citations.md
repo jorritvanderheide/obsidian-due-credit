@@ -140,8 +140,9 @@ Each listed key comes with the bibliography's nearest, two edits at most, as
 the missing key wins, since Better BibTeX adds a letter to a key it changes.
 
 A link to a note of your own is never listed. That includes a paper note
-without the citation key property, unless it's named for its key: without
-the property, nothing tells it from a note of your own. 1.x had a **Papers
+without the citation key property, even one named for its key after Better
+BibTeX changed that key. Without the property, nothing tells it from a note
+of your own, so the property is what keeps the warning. 1.x had a **Papers
 folder** setting for that, and 2.0.0 doesn't. With no keys at all, as without
 a bibliography, there's nothing to cite from, and nothing is listed.
 
@@ -176,8 +177,8 @@ one form: **Insert annotation** quotes a passage with a citation to its page,
 by the paper note's name, `[[name|name, p. 12]]`, or `[[name]]` when the
 annotation has no page. With Better BibTeX the note is named for its key and
 has it in `citekey`. Without Better BibTeX it's named for its author, title and
-year and has no key, so its citations export as words, and the check before an
-export lists them. Its side is in Paper Trail's
+year and has no key, so its citations export as words. The check before an
+export doesn't list them, since nothing tells such a note from one of your own. Its side is in Paper Trail's
 [`docs/citations.md`](https://github.com/jorritvanderheide/obsidian-paper-trail/blob/main/docs/citations.md).
 A new form is read before Paper Trail writes it, so no note is ever written in
 a spelling an export or a post doesn't know: the core learns it and is tagged,
@@ -200,6 +201,10 @@ pandoc chapter.md \
   --citeproc \
   --output=chapter.docx
 ```
+
+For a `.tex` file, as the LaTeX export before 2.0.0 made, replace the last
+two lines with `--natbib -o chapter.tex`. The citations then come out as
+natbib's `\citep` commands, for your own LaTeX document to typeset.
 
 Everything the plugin does to a note before pandoc runs is the plugin's, so by
 hand pandoc keeps your comments, and a Word file carries every property of the

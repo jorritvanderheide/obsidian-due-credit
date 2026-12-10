@@ -46,9 +46,12 @@ that only makes sense in Obsidian, like your comments and tags, stays behind.
    Credit uses that instead. You can skip this if you only need Word or
    Markdown.
 3. **For citations, export a `.bib` file from Zotero** with
-   [Better BibTeX](https://retorque.re/zotero-better-bibtex/)'s auto-export
-   turned on, so it stays up to date as you add papers. Without one, links
-   export as plain text.
+   [Better BibTeX](https://retorque.re/zotero-better-bibtex/), a plugin for
+   Zotero that its page explains how to install. Then, in Zotero, choose File →
+   Export Library…, pick the format Better BibTeX, and tick Keep updated. Save
+   it in your vault as `Literature/library.bib`, which is where Due Credit
+   looks unless you tell it otherwise. Better BibTeX now updates the file
+   every time you add a paper. Without a `.bib`, links export as plain text.
 4. **Install Due Credit.** In Obsidian, go to Settings → Community plugins →
    Browse, search for "Due Credit", and install and enable it. You can also
    find it on
@@ -60,18 +63,22 @@ Due Credit needs Obsidian 1.13 or later, on desktop.
 
 ## 2 Getting started
 
-1. **Point Due Credit at your bibliography.** In Settings → Due Credit, set
-   **Bibliography** to your `.bib` file. The default is
-   `Literature/library.bib` in your vault, and a file outside the vault works
-   too, starting with `/` or `~`.
+1. **Point Due Credit at your bibliography.** If you saved Better BibTeX's
+   export as `Literature/library.bib` in your vault, as under
+   [Installation](#1-installation), this is done already, because that's the
+   default. Otherwise, set Settings → Due Credit → **Bibliography** to your
+   `.bib` file. A file outside the vault works too, with a path starting with
+   `/` or `~`.
 2. **Cite something.** In a note, run **Insert citation** and pick a paper
    from your bibliography, or press Tab to add a page. It writes a link to
-   the paper by its citation key: `As [[marsh2024]] shows, …`. You can also
-   type `@` and part of an author, title or key, like `@marsh`, and pick the
-   paper from the list that opens. Typing the link yourself works just as well.
+   the paper by its citation key:
+   `Archives shape what can be known [[marsh2024]].` You can also type `@`
+   and part of an author, title or key, like `@marsh`, and pick the paper
+   from the list that opens. Typing the link yourself works just as well.
 3. **Export it.** Run **Export to Word**, or right-click the note and choose it
-   from the menu. Pick where to save it, and open the file. The link is now
-   "(Marsh 2024)", and there's a reference list at the end.
+   from the menu. Pick where to save it, and open the file. The sentence now
+   reads "Archives shape what can be known (Marsh 2024).", and there's a
+   reference list at the end.
 
 If a link is about to come out as plain text instead of a citation, Due Credit
 tells you before it exports. See [Before the export](#74-before-the-export).
@@ -186,7 +193,8 @@ If you want to work on the plugin, or use its pandoc filter on its own:
 - **Any citation style** - Any style Zotero has installed, such as `apa`, or a
   `.csl` file, including footnote styles.
 - **Paper notes under any name** - A link to a note with a `citekey` property
-  cites that key, even after Better BibTeX changed it.
+  cites the key in it, whatever the note is called. The property is also
+  what lets Due Credit warn you when Better BibTeX changes that key.
 - **A warning before you export** - If a link would come out as plain text
   instead of a citation, Due Credit tells you first.
 
@@ -311,8 +319,14 @@ A paper note doesn't have to be named after its key. If the note
 `Marsh (2024) The Quiet Archive` has `citekey: marsh2024` in its properties, a
 link to it comes out as (Marsh 2024). And when Better BibTeX changes a key,
 links made before still cite the paper, as soon as the note's property has the
-new key. A note without the property is one of your own notes to Due Credit,
-unless it's named for its key, so a link to it exports as its words.
+new key. Until then, the check before an export lists those links, with the
+key they most likely became when there's one close by.
+
+The property is what makes that warning possible. To Due Credit, a note
+without it is one of your own notes. If the note is named for its key, a link
+to it still cites the paper. But when Better BibTeX changes that key, the link
+exports as its words, and nothing warns you. A link to any other note without
+the property exports as its words from the start.
 [Paper Trail](https://community.obsidian.md/plugins/paper-trail) writes the
 property for you.
 
@@ -374,15 +388,15 @@ its tab, so you can export a note without opening it.
 | --- | --- | --- |
 | **Pandoc** | `pandoc` | Due Credit runs the pandoc you installed, from [pandoc.org/installing](https://pandoc.org/installing.html). If you installed it, this can usually stay `pandoc`. If Due Credit doesn't find it, give its full path, which also works for pandoc's zip file on a computer where you can't install programs. A PDF also needs xelatex, which comes with any TeX distribution, or typst. |
 | **Pandoc arguments** | None | Added to every export, like `--toc`, `--number-sections`, `-V geometry:margin=2.5cm` or `--filter pandoc-crossref`. A filter of yours runs after Due Credit's own and before the citations are formatted. Put quotes around a value with spaces. `~` is your home folder, and a relative path starts from your vault. Due Credit can't pass on an argument that changes where the file goes, how the note is read or the format, and if you add one, it says so here. |
-| **Word template** | Pandoc's own | A `.docx` with the fonts, headings and margins your university or journal wants, for Word exports to use. It can be in your vault, or outside it with a path starting with `/` or `~`. Leave it empty for pandoc's default styles. A note with a `reference-doc` property uses that template instead. |
+| **Word template** | Pandoc's own | A Word file with the fonts, headings and margins your university or journal wants, for Word exports to use. It can be in your vault, or outside it with a path starting with `/` or `~`. Leave it empty for pandoc's default styles. To make one from those, run `pandoc -o reference.docx --print-default-data-file reference.docx` and change the styles in Word. A note with a `reference-doc` property uses that template instead. |
 
 **Citations**
 
 | Setting | Default | |
 | --- | --- | --- |
 | **Bibliography** | `Literature/library.bib` | The `.bib` file that Better BibTeX's auto-export keeps up to date. A link to one of its keys, like `[[marsh2024]]`, exports as a citation, and any other link as its text. The file can be in your vault, or outside it with a path starting with `/` or `~`. Leave it empty to export without citations. |
-| **Citation key property** | `citekey` | The property that holds a paper note's citation key. A link to a note with one cites that key, whatever the note is called. When Better BibTeX changes a key, your links keep working once the property has the new one. |
-| **Citation style** | Chicago author-date | The name of a style Zotero has installed, such as `apa` or `ieee`, or the path to a `.csl` file. A note with a `csl` property uses that style instead. |
+| **Citation key property** | `citekey` | The property that holds a paper note's citation key. A link to a note with one cites that key, whatever the note is called. When Better BibTeX changes a key, your links keep working once the property has the new one. Paper Trail writes `citekey`. |
+| **Citation style** | Chicago author-date | The name of a style Zotero has installed, such as `apa` or `ieee`, or the path to a `.csl` file. Leave it empty for Chicago author-date. A note with a `csl` property uses that style instead. |
 | **Choose a citation style** | | Pick one of the styles Zotero has installed, by its name, to fill in **Citation style**. |
 
 A setting that has to agree with your vault or your computer says so right
@@ -390,7 +404,7 @@ under it, in the settings: a bibliography, Word template or style that isn't
 there, a bibliography that isn't a `.bib` file, an argument Due Credit can't
 pass on, or a citation key property no note has. Under **Pandoc**, it says
 which pandoc and PDF engine it found, like "Found pandoc 3.13 at
-/usr/bin/pandoc. A PDF goes through xelatex.", or that it found none.
+/usr/bin/pandoc. A PDF goes through xelatex.", or what's wrong.
 
 A second bibliography, like a lab's group library, can go under **Pandoc
 arguments** as `--bibliography=~/Zotero/lab.bib`. Its keys cite, and the check
