@@ -1,15 +1,18 @@
 import { existsSync } from 'fs';
 import { homedir } from 'os';
-import { join } from 'path';
+import path, { join } from 'path';
 import { FileSystemAdapter, Notice, PluginSettingTab, type App, type SettingDefinitionItem } from 'obsidian';
-import { installedStyles, keyPropertyStatus, settingPath, stylePath } from 'obsidian-citation-core';
+import { findOnPath, installedStyles, keyPropertyStatus, pandocFor, settingPath, stylePath } from 'obsidian-citation-core';
 import { refused, splitArgs } from '../core/arguments';
-import { bibliographyProblem } from '../core/inputs';
+import { bibliographyProblem, choosePdfEngine } from '../core/inputs';
 import { loadSettings, type Settings } from '../core/settings';
 import { pickStyle } from './style-picker';
 import type DueCredit from '../main';
 
 export class SettingsTab extends PluginSettingTab {
+	/** What was found for the Pandoc setting: pandoc, its version, and the PDF engine, or what's wrong. */
+	private programs = '';
+
 	constructor(
 		app: App,
 		private readonly plugin: DueCredit,
@@ -25,6 +28,31 @@ export class SettingsTab extends PluginSettingTab {
 	async setControlValue(key: string, value: unknown): Promise<void> {
 		this.plugin.settings = loadSettings({ ...this.plugin.settings, [key]: value });
 		await this.plugin.saveSettings();
+		this.update();
+		if (key === 'pandocPath' || key === 'extraArgs') void this.findPrograms();
+	}
+
+	/**
+	 * Look for pandoc and a PDF engine, and say what was found under the Pandoc
+	 * setting, the one a stranger most often gets wrong. When Obsidian has
+	 * started, and after a change to Pandoc or Pandoc arguments: it runs a
+	 * program, so not on every rebuild of the tab.
+	 */
+	async findPrograms(): Promise<void> {
+		const adapter = this.app.vault.adapter;
+		if (!(adapter instanceof FileSystemAdapter)) return;
+		let found: string;
+		try {
+			const pandoc = await pandocFor(this.plugin.settings.pandocPath, adapter.getBasePath(), 'Settings → Due Credit');
+			found = ` Found pandoc${pandoc.version ? ` ${pandoc.version}` : ''} at ${pandoc.executable}.`;
+		} catch (error) {
+			found = ` ⚠ ${error instanceof Error ? error.message : String(error)}`;
+		}
+		const engine = choosePdfEngine(splitArgs(this.plugin.settings.extraArgs, homedir()), (name) => findOnPath(name, process.env, path, existsSync, process.platform));
+		if (engine.kind === 'found') found += ` A PDF goes through ${engine.engine}.`;
+		if (engine.kind === 'none') found += ' ⚠ A PDF needs xelatex, which comes with a TeX distribution, or typst, and neither was found. Word and Markdown work without them.';
+		if (found === this.programs) return;
+		this.programs = found;
 		this.update();
 	}
 
@@ -83,7 +111,7 @@ export class SettingsTab extends PluginSettingTab {
 				items: [
 					{
 						name: 'Pandoc',
-						desc: "Due Credit runs the pandoc you installed, from pandoc.org/installing. If you installed it, this can usually stay pandoc. If Due Credit doesn't find it, give its full path, which also works for pandoc's zip file on a computer where you can't install programs. A PDF also needs xelatex, which comes with any TeX distribution, or typst.",
+						desc: "Due Credit runs the pandoc you installed, from pandoc.org/installing. If you installed it, this can usually stay pandoc. If Due Credit doesn't find it, give its full path, which also works for pandoc's zip file on a computer where you can't install programs. A PDF also needs xelatex, which comes with any TeX distribution, or typst." + this.programs,
 						control: { type: 'text', key: 'pandocPath', placeholder: 'pandoc' },
 					},
 					{

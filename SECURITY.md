@@ -22,11 +22,14 @@ Due Credit does only a few things:
 
 - It runs the pandoc you installed on the note you export, twice: a quick run
   that checks the citations, then the export. It first asks pandoc for its
-  version.
+  version, and the settings tab asks too, to say which pandoc it found. With
+  Pandoc arguments set, it asks pandoc which files they would read
+  (`--dump-args`).
 - It reads that note, the notes it embeds, the citation keys of the notes it
   links to, your bibliography, your citation style and Word template,
   whether strict line breaks are on in your vault's settings, and the folders
-  on your PATH, to find xelatex or typst for a PDF. Insert citation and typing
+  on your PATH, and on a Mac the folders its installers use, to find pandoc,
+  and xelatex or typst for a PDF. Insert citation and typing
   `@` read the citation key property of your notes. The settings tab reads
   the properties of every note, and the names of the styles in Zotero's
   styles folder when you choose one there.

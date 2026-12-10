@@ -388,7 +388,9 @@ its tab, so you can export a note without opening it.
 A setting that has to agree with your vault or your computer says so right
 under it, in the settings: a bibliography, Word template or style that isn't
 there, a bibliography that isn't a `.bib` file, an argument Due Credit can't
-pass on, or a citation key property no note has.
+pass on, or a citation key property no note has. Under **Pandoc**, it says
+which pandoc and PDF engine it found, like "Found pandoc 3.13 at
+/usr/bin/pandoc. A PDF goes through xelatex.", or that it found none.
 
 A second bibliography, like a lab's group library, can go under **Pandoc
 arguments** as `--bibliography=~/Zotero/lab.bib`. Its keys cite, and the check
@@ -465,7 +467,9 @@ doesn't send anything anywhere.
 - **The settings tab:** The properties of every note, when Obsidian starts
   and while the tab is open, to say when no note has your **Citation key
   property**.
-- **Your PATH:** each folder on it, for xelatex or typst, to make a PDF with.
+- **Your PATH:** each folder on it, and on a Mac the folders its installers
+  use (`/usr/local/bin`, `/opt/homebrew/bin`, `/Library/TeX/texbin`), for
+  pandoc, and for xelatex or typst to make a PDF with.
 
 ### 11.2 What it writes
 
@@ -495,8 +499,11 @@ at the cursor. It never writes anywhere else in your vault.
   quick run that checks which links would come out as plain text, then the
   export itself. For a PDF, pandoc runs xelatex, or typst when there's no
   xelatex. To choose, Due Credit looks for both on your PATH. Before each
-  export, Due Credit asks pandoc its version (`pandoc --version`). Pandoc can
-  read and write anything you can.
+  export, Due Credit asks pandoc its version (`pandoc --version`), and the
+  settings tab does too, when Obsidian starts and after you change **Pandoc** or
+  **Pandoc arguments**, to say which pandoc it found. With **Pandoc arguments**
+  set, it also asks pandoc which files they would read (`pandoc --dump-args`).
+  Pandoc can read and write anything you can.
 
 Nothing else runs.
 

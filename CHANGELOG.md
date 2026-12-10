@@ -84,6 +84,10 @@ first.
 - The FAQ says what you get in Word: citations as ordinary text, which you
   change in the note and export again, since Zotero's Word fields would need
   Zotero running.
+- **Pandoc** says under it which pandoc and PDF engine Due Credit found, like
+  "Found pandoc 3.13 at /usr/bin/pandoc. A PDF goes through xelatex.", or
+  what's wrong. On a Mac, pandoc, xelatex and typst are found where their
+  installers put them, which an app started from the Dock doesn't see.
 
 ## 1.9.1
 
