@@ -8,7 +8,6 @@ import { remote, shell } from 'electron';
 import { FileSystemAdapter, MarkdownView, Notice, parseYaml, type TFile } from 'obsidian';
 import {
 	checkArgs,
-	expandHome,
 	ExportError,
 	findOnPath,
 	FORMATS,
@@ -156,7 +155,7 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 async function askOutput(context: Context, file: TFile, format: Format, vault: string): Promise<string | null> {
 	const { name, extension } = FORMATS[format];
 	const answer = await remote.dialog.showSaveDialog({
-		defaultPath: join(expandHome(startFolder(context.settings, existsSync), homedir()), `${file.basename}.${extension}`),
+		defaultPath: join(startFolder(context.settings, existsSync, remote.app.getPath('documents')), `${file.basename}.${extension}`),
 		filters: [{ name, extensions: [extension] }],
 		properties: ['showOverwriteConfirmation'],
 	});

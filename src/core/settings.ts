@@ -96,8 +96,9 @@ export function loadSettings(data: unknown): Settings {
 
 /**
  * Where the save dialog opens: where the last export went, while that folder
- * is still there, and otherwise your Documents folder.
+ * is still there, and otherwise `documents`, your Documents folder as the
+ * system knows it, which may be one moved into OneDrive.
  */
-export function startFolder(settings: Settings, exists: (folder: string) => boolean): string {
-	return settings.lastFolder !== '' && exists(settings.lastFolder) ? settings.lastFolder : '~/Documents';
+export function startFolder(settings: Settings, exists: (folder: string) => boolean, documents: string): string {
+	return settings.lastFolder !== '' && exists(settings.lastFolder) ? settings.lastFolder : documents;
 }

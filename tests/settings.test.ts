@@ -91,11 +91,11 @@ describe('startFolder', () => {
 	const settings = loadSettings({ lastFolder: '/home/a/Supervisor' });
 
 	it('opens where the last export went', () => {
-		expect(startFolder(settings, () => true)).toBe('/home/a/Supervisor');
+		expect(startFolder(settings, () => true, '/home/a/Documents')).toBe('/home/a/Supervisor');
 	});
 
-	it('falls back to Documents once that folder is gone, and before the first export', () => {
-		expect(startFolder(settings, () => false)).toBe('~/Documents');
-		expect(startFolder(loadSettings(null), () => true)).toBe('~/Documents');
+	it('falls back to the Documents folder once that folder is gone, and before the first export', () => {
+		expect(startFolder(settings, () => false, 'C:\\Users\\a\\OneDrive\\Documents')).toBe('C:\\Users\\a\\OneDrive\\Documents');
+		expect(startFolder(loadSettings(null), () => true, '/home/a/Documents')).toBe('/home/a/Documents');
 	});
 });

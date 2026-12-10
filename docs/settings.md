@@ -8,7 +8,7 @@ The settings shape, defaults and loading are in `src/core/settings.ts`.
 | --- | --- | --- |
 | `version` | `1` | |
 | `pandocPath` | `pandoc` | The default |
-| `lastFolder` | `''` | No export yet: the dialog opens in `~/Documents`. Remembered, not shown in the tab. |
+| `lastFolder` | `''` | No export yet: the dialog opens in your Documents folder, as the system knows it. Remembered, not shown in the tab. |
 | `bibliography` | `Literature/library.bib` | Export without citations. One `.bib` file. |
 | `keyProperty` | `citekey` | The default |
 | `csl` | `''` | Pandoc's default, Chicago author-date |
