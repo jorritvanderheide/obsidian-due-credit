@@ -126,7 +126,7 @@ export class SettingsTab extends PluginSettingTab {
 					{
 						name: 'Word template',
 						desc:
-							'A Word file with the fonts, headings and margins your university or journal wants, for Word exports to use. It can be in your vault, or outside it with a path starting with / or ~. Leave it empty for pandoc’s default styles. To make one from those, run pandoc -o reference.docx --print-default-data-file reference.docx and change the styles in Word. A note with a reference-doc property uses that template instead.' +
+							'A Word file with the fonts, headings and margins your university or journal wants, for Word exports to use. It can be in your vault, or outside it with a full path, like C:\\Users\\you\\Templates\\thesis.docx, or one starting with ~. Leave it empty for pandoc’s default styles. To make one from those, run pandoc -o reference.docx --print-default-data-file reference.docx and change the styles in Word. A note with a reference-doc property uses that template instead.' +
 							this.fileStatus(this.plugin.settings.referenceDoc, 'Word exports stop'),
 						control: { type: 'text', key: 'referenceDoc', placeholder: 'Pandoc’s own' },
 					},
@@ -139,7 +139,7 @@ export class SettingsTab extends PluginSettingTab {
 					{
 						name: 'Bibliography',
 						desc:
-							'The .bib file that Better BibTeX’s auto-export keeps up to date. A link to one of its keys, like [[marsh2024]], exports as a citation, and any other link as its text. The file can be in your vault, or outside it with a path starting with / or ~. Leave it empty to export without citations.' +
+							'The .bib file that Better BibTeX’s auto-export keeps up to date. A link to one of its keys, like [[marsh2024]], exports as a citation, and any other link as its text. The file can be in your vault, or outside it with a full path, like C:\\Users\\you\\Zotero\\library.bib, or one starting with ~. Leave it empty to export without citations.' +
 							this.bibliographyStatus(),
 						control: { type: 'text', key: 'bibliography', placeholder: 'Literature/library.bib' },
 					},

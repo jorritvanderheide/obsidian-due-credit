@@ -27,7 +27,7 @@ export function splitArgs(value: string, home: string): string[] {
 		}
 	}
 	if (arg !== null) args.push(arg);
-	return args.map((each) => each.replace(/^~(?=\/|$)/, home).replace(/^(--[\w-]+=)~(?=\/)/, `$1${home}`));
+	return args.map((each) => each.replace(/^~(?=[/\\]|$)/, home).replace(/^(--[\w-]+=)~(?=[/\\])/, `$1${home}`));
 }
 
 // What Due Credit decides itself, or what would break a promise it makes, and

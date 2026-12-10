@@ -110,6 +110,9 @@ first.
 - A path under **Citation style** is found from your vault, as a note's `csl`
   property is: `Styles/journal.csl` didn't work there before. A style given
   as a web address says plainly that Due Credit doesn't download anything.
+- On Windows, `~\` is your home folder too, in the settings and under
+  **Pandoc arguments**, and the settings show a Windows path as an example
+  next to `~`.
 
 ## 1.9.1
 

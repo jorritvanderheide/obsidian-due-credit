@@ -285,13 +285,14 @@ See [A style and template for one note](README.md#63-a-style-and-template-for-on
 
 The note's own `csl` property names a style that isn't there. Use the name of
 a style Zotero has installed, such as `apa`, or a path from your vault or
-starting with `/` or `~`. Take the property out, and the note exports with
+a full path, or one starting with `~`. Take the property out, and the note exports with
 the setting's style.
 
 ### "This note's reference-doc property asks for a Word template at …, and there's no file there. …"
 
 The note's own `reference-doc` property names a Word file that isn't there.
-Give the path to the `.docx`, from your vault or starting with `/` or `~`.
+Give the path to the `.docx`, from your vault, a full path, or one starting
+with `~`.
 Take the property out, and the note exports with the setting's template.
 
 ### "… is a web address, and Due Credit doesn't download anything. …"
@@ -300,7 +301,7 @@ Take the property out, and the note exports with the setting's template.
 address, like `https://www.zotero.org/styles/apa`. Pandoc would download it,
 and Due Credit doesn't go online. Install the style in Zotero and use its
 name, `apa`, or download the `.csl` file and give its path, from your vault
-or starting with `/` or `~`.
+a full path, or one starting with `~`.
 
 ### How do I change the PDF's font, paper size or margins?
 

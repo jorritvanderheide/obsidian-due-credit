@@ -12,6 +12,10 @@ function installed(program = 'pandoc'): boolean {
 }
 
 describe('splitArgs', () => {
+	it('reads ~\\ as the home folder too, as Windows writes it', () => {
+		expect(splitArgs('--csl=~\\styles\\apa.csl ~\\x', 'C:\\Users\\a')).toEqual(['--csl=C:\\Users\\a\\styles\\apa.csl', 'C:\\Users\\a\\x']);
+	});
+
 	it('splits at spaces, keeping a quoted value together', () => {
 		expect(splitArgs(' --toc  -V "geometry:margin=2.5cm" -M \'title=A B\' ', '/home/a')).toEqual(['--toc', '-V', 'geometry:margin=2.5cm', '-M', 'title=A B']);
 		expect(splitArgs('', '/home/a')).toEqual([]);
