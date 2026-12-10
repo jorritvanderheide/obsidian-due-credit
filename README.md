@@ -397,8 +397,7 @@ its tab, so you can export a note without opening it.
 | --- | --- | --- |
 | **Bibliography** | `Literature/library.bib` | The `.bib` file that Better BibTeX's auto-export keeps up to date. A link to one of its keys, like `[[marsh2024]]`, exports as a citation, and any other link as its text. The file can be in your vault, or outside it with a full path, like `C:\Users\you\Zotero\library.bib`, or one starting with `~`. Leave it empty to export without citations. |
 | **Citation key property** | `citekey` | The property that holds a paper note's citation key. A link to a note with one cites that key, whatever the note is called. When Better BibTeX changes a key, your links keep working once the property has the new one, and until then the check before an export lists the link. A paper note without the property isn't checked. Paper Trail writes `citekey`. |
-| **Citation style** | Chicago author-date | The name of a style Zotero has installed, such as `apa` or `ieee`, or the path to a `.csl` file. Leave it empty for Chicago author-date. A note with a `csl` property uses that style instead. |
-| **Choose a citation style** | | Pick one of the styles Zotero has installed, by its name, to fill in **Citation style**. |
+| **Citation style** | Chicago author-date (pandoc's own) | The styles Zotero has installed, by the names Zotero shows. To add one, install it in Zotero under Settings → Cite. A note with a `csl` property uses that style instead, and it can also name a `.csl` file. |
 | **Cite with @** | On | Type `@` in a note, and a list of your papers opens to cite one from. Turn it off if you write `@` for other things, like handles. **Insert citation** works either way. |
 
 A setting that has to agree with your vault or your computer says so right
@@ -474,9 +473,10 @@ doesn't send anything anywhere.
   export, when you insert a citation, and while you search for one after `@`.
   Due Credit and pandoc also read any `--bibliography` in **Pandoc
   arguments** when you export.
-- **Citation style:** From Zotero's styles folder (`~/Zotero/styles`), or the
-  `.csl` file you set, or the one a note's `csl` property names. When you click **Choose a citation style**, the name
-  of every style in that folder.
+- **Citation style:** The one you chose from Zotero's styles folder
+  (`~/Zotero/styles`), or the `.csl` file a note's `csl` property names.
+  When Obsidian starts and when you close the settings, the name of every
+  style in that folder, for the list under **Citation style**.
 - **Word template:** The `.docx` you set, if any, or the one a note's
   `reference-doc` property names.
 - **Obsidian's settings:** Whether strict line breaks are on, from the vault's

@@ -20,6 +20,7 @@ export default class DueCredit extends Plugin {
 		this.app.workspace.onLayoutReady(() => {
 			settingsTab.refresh();
 			void settingsTab.findPrograms();
+			void settingsTab.findStyles();
 		});
 
 		for (const format of Object.keys(FORMATS) as Format[]) {

@@ -140,10 +140,14 @@ that you can open the file in a text editor, then export again.
 
 ### "There's no citation style at …"
 
-A style name like `apa` is looked up in Zotero's styles folder,
-`~/Zotero/styles`. Install the style in Zotero (Settings → Cite), or give the
-full path to a `.csl` file. If you moved Zotero's data folder, its styles are
-there instead, so use the full path.
+The style chosen under **Citation style** is no longer in Zotero's styles
+folder, `~/Zotero/styles`: maybe you removed it in Zotero. Pick another one
+there, or install it again in Zotero (Settings → Cite).
+
+If you moved Zotero's data folder, Due Credit doesn't find its styles, and the
+list only has Chicago author-date. Give a note a `csl` property with the full
+path to a `.csl` file, like `csl: ~/Zotero-data/styles/apa.csl`, and that
+note exports in that style.
 
 ### "There's no Word template at …"
 

@@ -24,7 +24,7 @@ and your Pandoc arguments. The rest wires the two to Obsidian.
 | `src/core/arguments.ts` | Your Pandoc arguments: read from the setting (`splitArgs`), kept from changing what Due Credit decides (`refused`), without the LaTeX citation commands 1.x used (`withoutCitationCommands`), and a word pandoc would read in place of the note (`inputFiles`). Pure, with a test named after it; one test runs pandoc for its list of options. |
 | `src/commands/export.ts` | The export: checks the settings and the note's own style and template, finds pandoc and the PDF engine, prepares the note, has pandoc check its citations, asks where to save, runs pandoc, reports back. |
 | `src/commands/cite.ts` | Insert citation, Add page to citation and Toggle author in citation: the bibliography's works, read again only when the file changed, and the paper's note to link to. Also the works and the link for the `@` suggestions. |
-| `src/ui/` | The confirmation dialog, the settings tab, the citation picker (`citation-picker.ts`), the suggestions after `@` (`citation-suggest.ts`), the style picker (`style-picker.ts`) and the page question (`prompt.ts`). |
+| `src/ui/` | The confirmation dialog, the settings tab, the citation picker (`citation-picker.ts`), the suggestions after `@` (`citation-suggest.ts`) and the page question (`prompt.ts`). |
 | `src/context.ts` | What a command gets from the plugin: the app, the settings and a way to save them, and nothing else. |
 | `src/main.ts` | Registers the six commands, the `@` suggestions and the file menu items. |
 | `src/modules.d.ts` | What esbuild bundles from the core, and the part of Electron used here. |

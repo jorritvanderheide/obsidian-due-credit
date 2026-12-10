@@ -1,12 +1,11 @@
 import { existsSync } from 'fs';
 import { homedir } from 'os';
 import path, { join } from 'path';
-import { FileSystemAdapter, Notice, PluginSettingTab, type App, type SettingDefinitionItem } from 'obsidian';
-import { findOnPath, installedStyles, isFile, keyPropertyStatus, pandocFor, settingPath } from 'obsidian-citation-core';
+import { FileSystemAdapter, PluginSettingTab, type App, type SettingDefinitionItem } from 'obsidian';
+import { findOnPath, installedStyles, isFile, keyPropertyStatus, pandocFor, settingPath, type Style } from 'obsidian-citation-core';
 import { refused, splitArgs } from '../core/arguments';
 import { bibliographyProblem, choosePdfEngine, isWebAddress, noteStylePath, webStyle } from '../core/inputs';
-import { loadSettings, type Settings } from '../core/settings';
-import { pickStyle } from './style-picker';
+import { loadSettings, styleChoices, type Settings } from '../core/settings';
 import type DueCredit from '../main';
 
 export class SettingsTab extends PluginSettingTab {
@@ -109,14 +108,24 @@ export class SettingsTab extends PluginSettingTab {
 		this.update();
 	}
 
-	/** Offer Zotero's installed styles by title, and put the one picked in the setting. */
-	private async chooseStyle(): Promise<void> {
+	/** The styles Zotero has installed, for Citation style, as last read. */
+	private styles: Style[] = [];
+
+	/**
+	 * Read the styles Zotero has installed: when Obsidian has started, and
+	 * when the tab closes, so one installed in Zotero since is there the next
+	 * time it opens. Opening it builds nothing, so that can't be the moment.
+	 */
+	async findStyles(): Promise<void> {
 		const styles = await installedStyles(homedir());
-		if (styles.length === 0) {
-			new Notice(`There are no styles in ${join(homedir(), 'Zotero', 'styles')}. Install one in Zotero under Settings → Cite, or type the path to a .csl file under Citation style.`);
-			return;
-		}
-		pickStyle(this.app, styles, (style) => void this.setControlValue('csl', style.name));
+		if (JSON.stringify(styles) === JSON.stringify(this.styles)) return;
+		this.styles = styles;
+		this.update();
+	}
+
+	hide(): void {
+		super.hide();
+		void this.findStyles();
 	}
 
 	getSettingDefinitions(): SettingDefinitionItem[] {
@@ -164,13 +173,8 @@ export class SettingsTab extends PluginSettingTab {
 					},
 					{
 						name: 'Citation style',
-						desc: 'The name of a style Zotero has installed, such as apa or ieee, or the path to a .csl file. Leave it empty for Chicago author-date. A note with a csl property uses that style instead.' + this.cslStatus(),
-						control: { type: 'text', key: 'csl', placeholder: 'Chicago author-date' },
-					},
-					{
-						name: 'Choose a citation style',
-						desc: 'Pick one of the styles Zotero has installed, by its name, to fill in Citation style.',
-						action: () => void this.chooseStyle(),
+						desc: `The styles Zotero has installed, by the names Zotero shows. To add one, install it in Zotero under Settings → Cite. A note with a csl property uses that style instead, and it can also name a .csl file.${this.styles.length === 0 ? ` ⚠ There are no styles in ${join(homedir(), 'Zotero', 'styles')}. Install one in Zotero, or give a note a csl property.` : ''}` + this.cslStatus(),
+						control: { type: 'dropdown', key: 'csl', options: styleChoices(this.styles, this.plugin.settings.csl) },
 					},
 					{
 						name: 'Cite with @',

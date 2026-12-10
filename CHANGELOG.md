@@ -65,9 +65,11 @@ first.
   property, like `csl: ieee`, and a `reference-doc` property with a
   template's path. They count for that note's export only. If your notes
   already have a `csl` property from Zettlr, they now export in that style.
-- **Choose a citation style** under **Citation style** lists the styles
-  Zotero has installed by the names Zotero shows, like "American
-  Psychological Association 7th edition", and fills in the setting for you.
+- **Citation style** is a list of the styles Zotero has installed, by the
+  names Zotero shows, like "American Psychological Association 7th
+  edition". Before, you typed a style's file name or path. A style you set
+  that way stays in the list. To use a `.csl` file Zotero doesn't have,
+  give a note a `csl` property with its path.
 - The check before an export is pandoc's own. Pandoc runs once with Due
   Credit's filter and says which links would come out as plain text, so the
   list always agrees with the export. A `--bibliography` under **Pandoc
