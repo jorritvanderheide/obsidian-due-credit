@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, SETTINGS_VERSION, loadSettings, startFolder, styleChoices } from '../src/core/settings';
+import { DEFAULT_SETTINGS, SETTINGS_VERSION, loadSettings, startFolder } from '../src/core/settings';
 
 describe('loadSettings', () => {
 	it('fills in defaults', () => {
@@ -100,26 +100,5 @@ describe('startFolder', () => {
 	it('falls back to the Documents folder once that folder is gone, and before the first export', () => {
 		expect(startFolder(settings, () => false, 'C:\\Users\\a\\OneDrive\\Documents')).toBe('C:\\Users\\a\\OneDrive\\Documents');
 		expect(startFolder(loadSettings(null), () => true, '/home/a/Documents')).toBe('/home/a/Documents');
-	});
-});
-
-describe('styleChoices', () => {
-	const installed = [
-		{ name: 'ieee', title: 'IEEE' },
-		{ name: 'apa', title: 'American Psychological Association 7th edition' },
-	];
-
-	it('offers pandoc’s own style first, then Zotero’s by title', () => {
-		expect(Object.entries(styleChoices(installed, ''))).toEqual([
-			['', 'Chicago author-date (pandoc’s own)'],
-			['apa', 'American Psychological Association 7th edition'],
-			['ieee', 'IEEE'],
-		]);
-	});
-
-	it('keeps a style set before that Zotero doesn’t have, like a path, as a choice', () => {
-		expect(styleChoices(installed, 'Styles/journal.csl')['Styles/journal.csl']).toBe('Styles/journal.csl');
-		expect(Object.keys(styleChoices([], 'apa'))).toEqual(['', 'apa']);
-		expect(Object.keys(styleChoices(installed, 'apa'))).toEqual(['', 'apa', 'ieee']);
 	});
 });

@@ -3,10 +3,10 @@ import { readFile } from 'fs/promises';
 import { homedir } from 'os';
 import path, { join } from 'path';
 import { debounce, FileSystemAdapter, PluginSettingTab, type App, type SettingDefinitionItem } from 'obsidian';
-import { bibEntries, findOnPath, installedStyles, isFile, keyPropertyStatus, pandocFor, settingPath, type Style } from 'obsidian-citation-core';
+import { bibEntries, findOnPath, installedStyles, isFile, keyPropertyStatus, pandocFor, settingPath, styleChoices, type Style } from 'obsidian-citation-core';
 import { refused, splitArgs } from '../core/arguments';
 import { bibliographyProblem, choosePdfEngine, isWebAddress, noteStylePath, webStyle } from '../core/inputs';
-import { loadSettings, styleChoices, type Settings } from '../core/settings';
+import { loadSettings, type Settings } from '../core/settings';
 import type DueCredit from '../main';
 
 /**
