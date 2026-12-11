@@ -3,7 +3,7 @@
 What changed in each release of Due Credit, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
-## Unreleased
+## 2.2.0
 
 - **Citations you can read.** In Live Preview and Reading view, a link to a
   paper now shows as its citation, like (Jacobs, 2024), the way an export
