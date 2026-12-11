@@ -3,7 +3,7 @@
 What changed in each release of Due Credit, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
-## Unreleased
+## 2.1.0
 
 - **Citation style** ends with **Another .csl file…**, which opens a file
   dialog. Pick a style Zotero doesn't have, or one in the `styles` folder of a
