@@ -483,8 +483,8 @@ doesn't send anything anywhere.
 - **Citation style:** The one you chose from Zotero's styles folder
   (`~/Zotero/styles`), or the `.csl` file a note's `csl` property names, or a
   path saved under **Citation style** before 2.0.0.
-  For the settings, the name of every style in that folder, for the list
-  under **Citation style**.
+  For the settings, every style file in that folder, read for its name, for
+  the list under **Citation style**.
 - **Word template:** The `.docx` you set, if any, or the one a note's
   `reference-doc` property names.
 - **Obsidian's settings:** Whether strict line breaks are on, from the vault's
