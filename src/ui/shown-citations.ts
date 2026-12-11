@@ -5,12 +5,12 @@
 // cursor is on it, the way Obsidian shows a link's brackets.
 //
 // Wiring only. Which links there are is `noteLinks`, what each shows comes
-// from pandoc (`CitationRenderer`), and which rendered link in Reading view is
-// which is `matchDrawn`.
+// from pandoc (`CitationRenderer`), and what goes where is `livePlan`,
+// `sourcePlan`, `readingPlan` and `listPlan`, all in `core/citation-text.ts`.
 import { editorInfoField, editorLivePreviewField, Keymap, setTooltip, type HoverParent, type MarkdownPostProcessorContext } from 'obsidian';
 import { Prec, StateEffect, type Text } from '@codemirror/state';
 import { Decoration, ViewPlugin, WidgetType, type DecorationSet, type EditorView, type ViewUpdate } from '@codemirror/view';
-import { footnoteNumbers, lineStarts, listNumbers, matchDrawn, noteLinks, silentHint, underCursor, type Footnotes, type NoteLink, type OwnFootnote, type Shown } from '../core/citation-text';
+import { footnoteKey, footnotesFor, lineStarts, listPlan, livePlan, noteLinks, readingPlan, renumbered, silentHint, sourcePlan, throughEdit, type Footnotes, type Look, type NoteLink, type OwnFootnote, type Shown } from '../core/citation-text';
 import type { CitationRenderer } from '../commands/render-citations';
 import type { Context } from '../context';
 
@@ -31,25 +31,25 @@ const RESCAN = 300;
  */
 const SILENT = '(\u00A0)';
 
-/**
- * Put a citation's words in `el`, or the grey mark for one with none. A
- * citation under a footnote style is drawn as its number instead, by the
- * caller; one in a footnote of yours has no number, and shows its words here.
- */
-function drawShown(el: HTMLElement, shown: Shown, renderer: CitationRenderer): void {
-	el.empty();
-	el.setText(shown.text === '' ? SILENT : shown.text);
-	if (shown.text !== '') return;
+/** Obsidian's classes for a footnote reference in Live Preview, `[^1]`. */
+const FOOTREF = 'cm-footref cm-hmd-barelink';
+
+/** Put a citation's words in `el`, or the grey mark for one with none. A footnote's number each view draws its own way. */
+function drawWords(el: HTMLElement, look: Exclude<Look, { kind: 'footnote' }>, renderer: CitationRenderer): void {
+	if (look.kind === 'words') {
+		el.setText(look.text);
+		return;
+	}
+	el.setText(SILENT);
 	el.addClass('due-credit-silent');
-	setTooltip(el, silentHint(shown.key, renderer.work(shown.key)));
+	setTooltip(el, silentHint(look.key, renderer.work(look.key)));
 }
 
 class Citation extends WidgetType {
 	constructor(
 		private readonly host: Context,
 		private readonly renderer: CitationRenderer,
-		private readonly shown: Shown,
-		private readonly number: number | null,
+		private readonly look: Look,
 		private readonly target: string,
 		private readonly source: string,
 		private readonly hoverParent: HoverParent | null,
@@ -58,7 +58,7 @@ class Citation extends WidgetType {
 	}
 
 	eq(other: Citation): boolean {
-		return other.shown.text === this.shown.text && other.shown.key === this.shown.key && other.number === this.number && other.target === this.target && other.source === this.source;
+		return JSON.stringify(other.look) === JSON.stringify(this.look) && other.target === this.target && other.source === this.source;
 	}
 
 	// Obsidian's own classes for a link in Live Preview, so it looks like one.
@@ -66,12 +66,12 @@ class Citation extends WidgetType {
 	// export's number, and the footnote on hover.
 	toDOM(): HTMLElement {
 		let el: HTMLElement;
-		if (this.shown.footnote && this.number !== null) {
-			el = createSpan({ cls: `${FOOTREF} due-credit-citation`, text: `[${this.number}]` });
-			setTooltip(el, this.shown.text);
+		if (this.look.kind === 'footnote') {
+			el = createSpan({ cls: `${FOOTREF} due-credit-citation`, text: `[${this.look.number}]` });
+			setTooltip(el, this.look.footnote);
 		} else {
 			el = createSpan({ cls: 'cm-hmd-internal-link due-credit-citation' });
-			drawShown(el.createSpan({ cls: 'cm-underline' }), this.shown, this.renderer);
+			drawWords(el.createSpan({ cls: 'cm-underline' }), this.look, this.renderer);
 		}
 		const workspace = this.host.app.workspace;
 		el.addEventListener('click', (event) => {
@@ -89,9 +89,6 @@ class Citation extends WidgetType {
 		return true;
 	}
 }
-
-/** Obsidian's classes for a footnote reference in Live Preview, `[^1]`. */
-const FOOTREF = 'cm-footref cm-hmd-barelink';
 
 /**
  * A footnote of yours in Live Preview under a footnote style, `[^note]`,
@@ -125,12 +122,10 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
 			/** Each link as written, the same length as `links`. */
 			private written: string[];
 			private rescan: number | null = null;
-			/** The words each link showed at the last full read, by how it's written, for while typing. */
-			private lastShown = new Map<string, Shown | null>();
 			/** Each link's footnote number, the same length as `links`, and the text and footnotes they were counted for. */
 			private numbers: (number | null)[] = [];
 			private numbered: { doc: Text; footnotes: string } | null = null;
-			/** Where the note refers to footnotes of yours as `[^id]`, with their export numbers, under a footnote style. */
+			/** Where the note refers to footnotes of yours, with their export numbers, under a footnote style. */
 			private own: OwnFootnote[] = [];
 			private readonly stop: () => void;
 
@@ -145,14 +140,13 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
 
 			update(update: ViewUpdate): void {
 				if (update.docChanged) {
-					// A link the edit touched is gone until the next read; the others move with the text.
-					const kept = this.links.map((link, i) => ({ link, i })).filter(({ link }) => !update.changes.touchesRange(link.from, link.to));
-					this.links = kept.map(({ link }) => ({ ...link, from: update.changes.mapPos(link.from, 1), to: update.changes.mapPos(link.to, -1) }));
-					this.written = kept.map(({ i }) => this.written[i] ?? '');
-					this.numbers = kept.map(({ i }) => this.numbers[i] ?? null);
-					this.own = this.own
-						.filter((ref) => !update.changes.touchesRange(ref.from, ref.to))
-						.map((ref) => ({ ...ref, from: update.changes.mapPos(ref.from, 1), to: update.changes.mapPos(ref.to, -1) }));
+					const touches = (from: number, to: number) => update.changes.touchesRange(from, to) !== false;
+					const map = (position: number, side: -1 | 1) => update.changes.mapPos(position, side);
+					const links = throughEdit(this.links, touches, map);
+					this.links = links.marks;
+					this.written = links.kept.map((i) => this.written[i] ?? '');
+					this.numbers = links.kept.map((i) => this.numbers[i] ?? null);
+					this.own = throughEdit(this.own, touches, map).marks;
 					if (this.rescan !== null) window.clearTimeout(this.rescan);
 					this.rescan = window.setTimeout(() => {
 						this.rescan = null;
@@ -181,61 +175,37 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
 				const path = this.path();
 				// Not in the editor of a table's cell, which holds only part of the note.
 				if (!host.settings.showCitations || path === '' || this.view.dom.closest('.cm-table-widget') !== null) return Decoration.none;
-				// While a rescan is due, the list has gaps where links were edited: its words wait for it.
-				const shown = this.rescan === null ? renderer.shown(path, this.written) : null;
-				if (shown !== null) this.count(shown);
-				if (!state.field(editorLivePreviewField, false)) return this.source(shown);
+				// While a rescan is due, the links have gaps where they were edited:
+				// they show what they showed, and pandoc waits for the rescan.
+				const typing = this.rescan !== null;
+				const shown = typing ? renderer.peek(path, this.written) : renderer.shown(path, this.written);
+				if (!typing) this.count(shown);
+				if (!state.field(editorLivePreviewField, false)) {
+					return Decoration.set(
+						sourcePlan(shown, this.numbers).map((i) => Decoration.mark({ class: 'due-credit-source-footnote' }).range(this.links[i]!.from, this.links[i]!.to)),
+						true,
+					);
+				}
 				const info = state.field(editorInfoField, false) ?? null;
-				const drawn = [];
-				for (const [i, link] of this.links.entries()) {
-					if (underCursor(state.selection.ranges, link)) continue;
-					// A Markdown link can run over two lines, and an editor's plugin may
-					// not hide a line break: it stays as written.
-					if (state.sliceDoc(link.from, link.to).includes('\n')) continue;
-					const cited = shown === null ? this.lastShown.get(this.written[i] ?? '') : shown[i];
-					if (cited === null || cited === undefined) continue;
-					drawn.push(Decoration.replace({ widget: new Citation(host, renderer, cited, this.numbers[i] ?? null, link.target, path, info) }).range(link.from, link.to));
-				}
-				for (const ref of this.own) {
-					if (!underCursor(state.selection.ranges, ref)) drawn.push(Decoration.replace({ widget: new FootnoteNumber(ref.number) }).range(ref.from, ref.to));
-				}
-				if (shown !== null) this.lastShown = new Map(this.written.map((text, i) => [text, shown[i] ?? null]));
+				const plan = livePlan(this.links, shown, this.numbers, this.own, state.selection.ranges, (from, to) => state.sliceDoc(from, to));
+				const drawn = plan.citations.map(({ link, look }) => {
+					const { from, to, target } = this.links[link]!;
+					return Decoration.replace({ widget: new Citation(host, renderer, look, target, path, info) }).range(from, to);
+				});
+				for (const ref of plan.footnotes) drawn.push(Decoration.replace({ widget: new FootnoteNumber(ref.number) }).range(ref.from, ref.to));
 				return Decoration.set(drawn, true);
-			}
-
-			/**
-			 * Source mode shows every link as written. A citation that's a footnote
-			 * gets the look of Obsidian's `[^1]` there, raised and grey, so a
-			 * footnote reads as one whichever way it's written.
-			 */
-			private source(shown: readonly (Shown | null)[] | null): DecorationSet {
-				const marks = [];
-				for (const [i, link] of this.links.entries()) {
-					const cited = shown === null ? this.lastShown.get(this.written[i] ?? '') : shown[i];
-					if (cited?.footnote && this.numbers[i] != null) marks.push(Decoration.mark({ class: 'due-credit-source-footnote' }).range(link.from, link.to));
-				}
-				if (shown !== null) this.lastShown = new Map(this.written.map((text, i) => [text, shown[i] ?? null]));
-				return Decoration.set(marks, true);
 			}
 
 			/** The footnote numbers, counted again only when the text or which links are footnotes changed: a long note takes a while. */
 			private count(shown: readonly (Shown | null)[]): void {
 				const doc = this.view.state.doc;
-				const footnotes = shown.map((cited) => (cited?.footnote ? '1' : '0')).join('');
-				if (!footnotes.includes('1')) {
-					this.numbers = [];
-					this.own = [];
-					this.numbered = null;
-					return;
-				}
+				const footnotes = footnoteKey(shown);
 				if (this.numbered?.doc === doc && this.numbered.footnotes === footnotes) return;
-				const counted = footnoteNumbers(doc.toString(), this.links, shown.map((cited) => cited?.footnote ?? false));
-				this.numbers = counted.links;
-				// Not one written in place, `^[…]`: drawn as a number, its words would be hidden.
-				this.own = counted.own.filter((ref) => ref.id !== null);
+				const counted = footnotesFor(doc.toString(), this.links, shown);
+				this.numbers = counted?.links ?? [];
+				this.own = counted?.own ?? [];
 				this.numbered = { doc, footnotes };
 			}
-
 		},
 		{ decorations: (plugin) => plugin.decorations },
 	);
@@ -248,12 +218,12 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
  * draws a footnote of yours, `[3]` raised in a `sup.footnote-ref`, so the two
  * look alike. It stays the link to the paper, and hovering shows the footnote.
  */
-function asFootnote(anchor: HTMLAnchorElement, number: number, text: string): void {
+function asFootnote(anchor: HTMLAnchorElement, number: number, footnote: string): void {
 	const sup = createEl('sup', { cls: 'footnote-ref' });
 	anchor.replaceWith(sup);
 	sup.appendChild(anchor);
 	anchor.setText(`[${number}]`);
-	setTooltip(anchor, text);
+	setTooltip(anchor, footnote);
 }
 
 /**
@@ -287,16 +257,14 @@ export function showInReading(host: Context, renderer: CitationRenderer) {
 		return fresh;
 	};
 
-	/** The note's links, what each shows, and its footnote numbers, or null for numbers under a style without footnotes. */
+	/** The note as Reading view draws it, with what pandoc made of its links. */
 	const note = async (path: string, text: string) => {
 		// This note's own read, kept through the wait while another note draws.
 		const read = readOf(path, text);
 		const shown = await renderer.shownWhenReady(path, read.written);
-		const footnotes = shown.map((cited) => (cited?.footnote ? '1' : '0')).join('');
-		if (read.counted?.footnotes !== footnotes) {
-			read.counted = { footnotes, numbers: footnotes.includes('1') ? footnoteNumbers(text, read.links, shown.map((cited) => cited?.footnote ?? false)) : null };
-		}
-		return { links: read.links, shown, numbers: read.counted.numbers, starts: read.starts };
+		const footnotes = footnoteKey(shown);
+		if (read.counted?.footnotes !== footnotes) read.counted = { footnotes, numbers: footnotesFor(text, read.links, shown) };
+		return { starts: read.starts, length: text.length, links: read.links, shown, numbers: read.counted.numbers };
 	};
 
 	return async (el: HTMLElement, ctx: MarkdownPostProcessorContext): Promise<void> => {
@@ -308,14 +276,11 @@ export function showInReading(host: Context, renderer: CitationRenderer) {
 		const list = el.matches('.footnotes') ? el : el.querySelector<HTMLElement>('.footnotes');
 		const whole = section?.text ?? reads.get(ctx.sourcePath)?.text ?? null;
 		if (list !== null && whole !== null) {
-			const { numbers } = await note(ctx.sourcePath, whole);
 			const items = Array.from(list.querySelectorAll<HTMLLIElement>(':scope > ol > li'));
-			const listed = numbers === null ? [] : listNumbers(numbers.own);
-			if (listed.length > 0 && items.length === listed.length) {
-				items.forEach((item, i) => {
-					item.value = listed[i] ?? item.value;
-				});
-			}
+			const numbers = listPlan((await note(ctx.sourcePath, whole)).numbers, items.length);
+			items.forEach((item, i) => {
+				if (numbers !== null) item.value = numbers[i] ?? item.value;
+			});
 		}
 
 		// Not a link inside a note embedded here: it's that note's, and no link of this one.
@@ -324,33 +289,23 @@ export function showInReading(host: Context, renderer: CitationRenderer) {
 		// Without the section, as in an embedded note, which link is which would be a guess.
 		if ((anchors.length === 0 && refs.length === 0) || section === null) return;
 
-		const text = section.text;
-		const { links, shown, numbers, starts } = await note(ctx.sourcePath, text);
-		const start = starts[section.lineStart] ?? text.length;
-		const end = starts[section.lineEnd + 1] ?? text.length;
-		const within = (mark: { from: number; to: number }) => mark.from >= start && mark.to <= end;
-		const inSection = links.map((link, i) => ({ link, i })).filter(({ link }) => within(link));
-
-		const matched = matchDrawn(
-			anchors.map((anchor) => anchor.getAttribute('data-href') ?? ''),
-			inSection.map(({ link }) => link),
-		);
-		anchors.forEach((anchor, a) => {
-			const at = matched[a] ?? -1;
-			const i = at === -1 ? -1 : inSection[at]!.i;
-			const cited = i === -1 ? null : shown[i];
-			if (cited === null || cited === undefined) return;
-			const number = numbers?.links[i] ?? null;
-			if (cited.footnote && number !== null) asFootnote(anchor, number, cited.text);
-			else drawShown(anchor, cited, renderer);
+		const plan = readingPlan(await note(ctx.sourcePath, section.text), {
+			lineStart: section.lineStart,
+			lineEnd: section.lineEnd,
+			hrefs: anchors.map((anchor) => anchor.getAttribute('data-href') ?? ''),
+			refs: refs.length,
 		});
-
-		// Your footnotes, in the order Obsidian drew them, when it drew as many as the note has here.
-		const own = numbers === null ? [] : numbers.own.filter(within);
-		if (own.length === 0 || own.length !== refs.length) return;
+		anchors.forEach((anchor, a) => {
+			const look = plan.links[a] ?? null;
+			if (look === null) return;
+			if (look.kind === 'footnote') asFootnote(anchor, look.number, look.footnote);
+			else drawWords(anchor, look, renderer);
+		});
 		refs.forEach((ref, i) => {
+			const number = plan.refs?.[i];
+			if (number === undefined) return;
 			const link = ref.querySelector('a') ?? ref;
-			link.setText((link.textContent ?? '').replace(/\d+/, String(own[i]?.number ?? '')));
+			link.setText(renumbered(link.textContent ?? '', number));
 		});
 	};
 }

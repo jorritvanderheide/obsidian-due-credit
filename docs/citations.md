@@ -229,7 +229,7 @@ the link, and the export reads the link.
   one, where an export puts `[[a]]; [[b]]` in one pair of brackets. A
   citation in a note embedded here counts in an export's footnote numbers
   and not in the note's.
-- **When.** `core/render-state.ts` decides, for each note. A note renders when
+- **When.** `CitationRuns` in `core/render-state.ts` decides, for each note. A note renders when
   it's first drawn, and again half a second after its links stop changing.
   An answer that's out of date stays on screen until a newer one comes, so a
   citation never flashes back to its link (`shownFor`). Every note's answers
@@ -244,15 +244,16 @@ the link, and the export reads the link.
   renamed note keeps what's known about it, and a deleted paper note makes
   every note ask again.
 - **In Live Preview** the whole link is replaced, and comes back as written
-  while the cursor or a selection touches it (`underCursor`). A click opens it
-  with `openLinkText` and a hover asks for Obsidian's page preview, as on a
-  link. While you type, the links move with the text, and the note is read for
-  links again once typing stops for 300 ms, since a long chapter takes a
-  while to read. The editor of a table's cell, which holds only part of the
-  note, draws nothing.
+  while the cursor or a selection touches it. What goes where is `livePlan`.
+  A click opens it with `openLinkText`, and a hover asks for Obsidian's page
+  preview, as on a link. While you type, the links move with the text, and
+  the note is read for links again once typing stops for 300 ms, since a
+  long chapter takes a while to read. Which links an edit leaves, and where,
+  is `throughEdit`. The editor of a table's cell, which holds only part of
+  the note, draws nothing.
 - **In Reading view** the rendered link keeps working as a link and only its
   words change. The whole note renders, and a section's links are matched to
-  the ones Obsidian drew, in order, by target (`matchDrawn`). A section
+  the ones Obsidian drew, in order, by target (`readingPlan`). A section
   Obsidian gives no source for, and a link inside an embedded note, is left
   as it is. Reading view draws again when a note's answers go out of date,
   and Obsidian draws it again when the note is saved.

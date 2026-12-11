@@ -470,3 +470,127 @@ export function listNumbers(own: readonly OwnFootnote[]): number[] {
 	}
 	return numbers;
 }
+
+/** How a link that cites is drawn: its footnote's number under a footnote style, its words, or the grey mark for a citation its style prints nothing for. */
+export type Look = { kind: 'footnote'; number: number; footnote: string } | { kind: 'words'; text: string } | { kind: 'silent'; key: string };
+
+/**
+ * How a link that cites is drawn, in Live Preview and Reading view alike. A
+ * footnote without a number, one inside a footnote of yours, shows its words.
+ */
+export function look(shown: Shown, number: number | null): Look {
+	if (shown.footnote && number !== null) return { kind: 'footnote', number, footnote: shown.text };
+	return shown.text === '' ? { kind: 'silent', key: shown.key } : { kind: 'words', text: shown.text };
+}
+
+/** Which links pandoc made footnotes, in one string to compare, so the numbers are counted again only when that or the text changed. */
+export function footnoteKey(shown: readonly (Shown | null)[]): string {
+	return shown.map((cited) => (cited?.footnote ? '1' : '0')).join('');
+}
+
+/** The footnote numbers for a note whose links `shown` are, or null under a style without footnotes. */
+export function footnotesFor(text: string, links: readonly NoteLink[], shown: readonly (Shown | null)[]): Footnotes | null {
+	const footnotes = shown.map((cited) => cited?.footnote ?? false);
+	return footnotes.includes(true) ? footnoteNumbers(text, links, footnotes) : null;
+}
+
+/** A note as Reading view draws it: its text's line starts, its links, what each shows, and its footnote numbers. */
+export interface ReadNote {
+	starts: readonly number[];
+	length: number;
+	links: readonly NoteLink[];
+	shown: readonly (Shown | null)[];
+	numbers: Footnotes | null;
+}
+
+/** What Obsidian drew for a section in Reading view: its lines, each link's `data-href`, and how many footnote references of yours. */
+export interface DrawnSection {
+	lineStart: number;
+	lineEnd: number;
+	hrefs: readonly string[];
+	refs: number;
+}
+
+/**
+ * What to put on each element Obsidian drew for a section in Reading view:
+ * for each link, how it's drawn, or null to leave it; and for your footnote
+ * references, the export's numbers, or null to leave them, when Obsidian drew
+ * another number of them than the section has, since which is which would be
+ * a guess.
+ */
+export function readingPlan(note: ReadNote, section: DrawnSection): { links: (Look | null)[]; refs: number[] | null } {
+	const start = note.starts[section.lineStart] ?? note.length;
+	const end = note.starts[section.lineEnd + 1] ?? note.length;
+	const within = (mark: { from: number; to: number }) => mark.from >= start && mark.to <= end;
+	const inSection = note.links.map((link, i) => ({ link, i })).filter(({ link }) => within(link));
+	const matched = matchDrawn(
+		section.hrefs,
+		inSection.map(({ link }) => link),
+	);
+	const links = matched.map((at) => {
+		const i = at === -1 ? -1 : (inSection[at]?.i ?? -1);
+		const cited = i === -1 ? null : (note.shown[i] ?? null);
+		return cited === null ? null : look(cited, note.numbers?.links[i] ?? null);
+	});
+	const own = note.numbers === null ? [] : note.numbers.own.filter(within);
+	const refs = own.length === 0 || own.length !== section.refs ? null : own.map((ref) => ref.number);
+	return { links, refs };
+}
+
+/** The numbers for the items of Obsidian's list of footnotes, or null to leave them, when it holds another number of items than the note has footnotes. */
+export function listPlan(numbers: Footnotes | null, items: number): number[] | null {
+	const listed = numbers === null ? [] : listNumbers(numbers.own);
+	return listed.length > 0 && listed.length === items ? listed : null;
+}
+
+/** A footnote reference's words with its number replaced: `[2]` becomes `[3]`, whatever brackets Obsidian draws around it. */
+export function renumbered(words: string, number: number): string {
+	return words.replace(/\d+/, String(number));
+}
+
+/**
+ * Places in the text after an edit: the ones the edit touched are gone, until
+ * the text is read again, and the others move with the text. `touches` and
+ * `map` are the edit's, as CodeMirror gives them. Also which of the old ones
+ * each kept place was, so what's known about it can come along.
+ */
+export function throughEdit<T extends { from: number; to: number }>(marks: readonly T[], touches: (from: number, to: number) => boolean, map: (position: number, side: -1 | 1) => number): { marks: T[]; kept: number[] } {
+	const kept = marks.map((_, i) => i).filter((i) => !touches(marks[i]!.from, marks[i]!.to));
+	return { marks: kept.map((i) => ({ ...marks[i]!, from: map(marks[i]!.from, 1), to: map(marks[i]!.to, -1) })), kept };
+}
+
+/**
+ * What Live Preview draws: each link that cites, as it looks, and under a
+ * footnote style each `[^id]` of yours as its export number. Not one the
+ * cursor or a selection touches, which shows as written, and not a link over
+ * two lines, since an editor's plugin may not hide a line break. A footnote
+ * written in place, `^[…]`, isn't drawn: as a number its words would be hidden.
+ */
+export function livePlan(
+	links: readonly NoteLink[],
+	shown: readonly (Shown | null | undefined)[],
+	numbers: readonly (number | null)[],
+	own: readonly OwnFootnote[],
+	selection: readonly { from: number; to: number }[],
+	textOf: (from: number, to: number) => string,
+): { citations: { link: number; look: Look }[]; footnotes: OwnFootnote[] } {
+	const citations: { link: number; look: Look }[] = [];
+	links.forEach((link, i) => {
+		const cited = shown[i];
+		if (cited === null || cited === undefined || underCursor(selection, link) || textOf(link.from, link.to).includes('\n')) return;
+		citations.push({ link: i, look: look(cited, numbers[i] ?? null) });
+	});
+	const footnotes = own.filter((ref) => ref.id !== null && !underCursor(selection, ref));
+	return { citations, footnotes };
+}
+
+/** Which links source mode gives the look of a footnote reference: a citation that is a footnote with a number. */
+export function sourcePlan(shown: readonly (Shown | null | undefined)[], numbers: readonly (number | null)[]): number[] {
+	return shown.map((_, i) => i).filter((i) => shown[i]?.footnote === true && numbers[i] != null);
+}
+
+/** The metadata pandoc gets to show a note's citations: only what changes their words, the note's language, and no reference list. */
+export function citationMetadata(frontmatter: unknown): Record<string, unknown> {
+	const lang = (frontmatter as { lang?: unknown } | null | undefined)?.lang;
+	return { ...(typeof lang === 'string' ? { lang } : {}), 'suppress-bibliography': true };
+}

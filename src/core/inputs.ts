@@ -166,3 +166,21 @@ export function exportInputs(
 	}
 	return { bibliography, csl, referenceDoc, extra, bibliographies, ...(engine.kind === 'found' ? { pdfEngine: engine.engine } : {}) };
 }
+
+/**
+ * What showing a note's citations as they read uses: an export's inputs, as
+ * Markdown and without your Pandoc arguments, since a run there makes a
+ * citation's words and not a document. Or what's wrong, and whether to say so
+ * in a notice: a problem with a setting the settings tab says already, and one
+ * with the note's own `csl`, nothing else does.
+ */
+export function citationInputs(
+	settings: Pick<Settings, 'bibliography' | 'csl' | 'referenceDoc' | 'extraArgs'>,
+	frontmatter: unknown,
+	where: Where,
+): ExportInputs | { problem: string; tell: boolean } {
+	const own = { ...settings, extraArgs: '' };
+	const inputs = exportInputs('md', own, frontmatter, where);
+	if (!('problem' in inputs)) return inputs;
+	return { problem: inputs.problem, tell: !('problem' in exportInputs('md', own, undefined, where)) };
+}

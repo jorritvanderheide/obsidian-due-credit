@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { citationsDocument, footnoteNumbers, lineStarts, listNumbers, matchDrawn, noteLinks, proseOnly, plainText, shownCitations, shownNow, silentHint, underCursor } from '../src/core/citation-text';
+import { citationMetadata, citationsDocument, footnoteKey, footnoteNumbers, footnotesFor, lineStarts, listNumbers, listPlan, livePlan, look, matchDrawn, noteLinks, proseOnly, readingPlan, renumbered, sourcePlan, throughEdit, plainText, shownCitations, shownNow, silentHint, underCursor } from '../src/core/citation-text';
 
 const str = (c: string) => ({ t: 'Str', c });
 const space = { t: 'Space' };
@@ -262,5 +262,136 @@ describe('footnoteNumbers in quotes and with an ellipsis', () => {
 		expect(numbered('A [[a]]...[^1] then [[b]].\n\n[^1]: x')).toEqual([1, 2]);
 		expect(numbered('A [[a]]…[^1] then [[b]].\n\n[^1]: x')).toEqual([1, 2]);
 		expect(numbered('A[^1][[a]]... then [[b]].\n\n[^1]: x')).toEqual([1, 2]);
+	});
+});
+
+const said = (text: string, key = 'a') => ({ text, key, footnote: false });
+const note = (text: string, key = 'a') => ({ text, key, footnote: true });
+
+describe('look', () => {
+	it('draws a footnote as its number, words as words, and a citation with none as the grey mark', () => {
+		expect(look(note('Jacobs, 12.'), 3)).toEqual({ kind: 'footnote', number: 3, footnote: 'Jacobs, 12.' });
+		expect(look(note('Jacobs, 12.'), null)).toEqual({ kind: 'words', text: 'Jacobs, 12.' });
+		expect(look(said('(Jacobs, 2024)'), null)).toEqual({ kind: 'words', text: '(Jacobs, 2024)' });
+		expect(look(said(''), null)).toEqual({ kind: 'silent', key: 'a' });
+	});
+});
+
+describe('footnotesFor and footnoteKey', () => {
+	it('counts only when pandoc made a footnote, and says which links it made footnotes', () => {
+		const text = 'A [[a]] then [[b]].';
+		const links = noteLinks(text);
+		expect(footnotesFor(text, links, [said('(A)'), said('(B)')])).toBeNull();
+		expect(footnotesFor(text, links, [note('A.'), null])?.links).toEqual([1, null]);
+		expect(footnoteKey([note('A.'), null, said('x')])).toBe('100');
+	});
+});
+
+describe('readingPlan', () => {
+	// Three sections: a paragraph with a citation and your footnote, one with a comment link and a Markdown link, then the definition.
+	const text = 'One [[a]].[^1] Two [[b]].\n\nSee %%[[a]]%% and [x](c), [[b]].\n\n[^1]: Mine.';
+	const links = noteLinks(text);
+	const read = (shown: (ReturnType<typeof note> | null)[]) => {
+		const numbers = footnotesFor(text, links, shown);
+		return { starts: lineStarts(text), length: text.length, links, shown, numbers };
+	};
+
+	it('draws each link of a section as the note says, and numbers your footnotes there', () => {
+		const plan = readingPlan(read([note('A.'), note('B.'), note('C.'), note('B.')]), { lineStart: 0, lineEnd: 0, hrefs: ['a', 'b'], refs: 1 });
+		expect(plan.links).toEqual([
+			{ kind: 'footnote', number: 1, footnote: 'A.' },
+			{ kind: 'footnote', number: 2, footnote: 'B.' },
+		]);
+		expect(plan.refs).toEqual([1]);
+	});
+
+	it('matches no comment link, and a Markdown link by its target', () => {
+		const plan = readingPlan(read([note('A.'), note('B.'), note('C.'), note('B.')]), { lineStart: 2, lineEnd: 2, hrefs: ['c', 'b'], refs: 0 });
+		expect(plan.links).toEqual([
+			{ kind: 'footnote', number: 3, footnote: 'C.' },
+			{ kind: 'footnote', number: 4, footnote: 'B.' },
+		]);
+		expect(plan.refs).toBeNull();
+	});
+
+	it('leaves your footnotes alone when Obsidian drew another number of them, and a link the section lacks', () => {
+		const plan = readingPlan(read([note('A.'), note('B.'), note('C.'), note('B.')]), { lineStart: 0, lineEnd: 0, hrefs: ['a', 'Elsewhere'], refs: 2 });
+		expect(plan.links[1]).toBeNull();
+		expect(plan.refs).toBeNull();
+	});
+});
+
+describe('listPlan and renumbered', () => {
+	it('numbers the list only when it has as many items as the note has footnotes', () => {
+		const text = 'A[^a] then [[x]] and B[^b].\n\n[^a]: x\n[^b]: y';
+		const numbers = footnoteNumbers(text, noteLinks(text), [true]);
+		expect(listPlan(numbers, 2)).toEqual([1, 3]);
+		expect(listPlan(numbers, 3)).toBeNull();
+		expect(listPlan(null, 2)).toBeNull();
+	});
+
+	it("replaces the number in Obsidian's words, whatever is around it", () => {
+		expect(renumbered('[2]', 5)).toBe('[5]');
+		expect(renumbered('2', 12)).toBe('12');
+	});
+});
+
+describe('throughEdit', () => {
+	it('drops what the edit touched, moves the rest, and says which were kept', () => {
+		const marks = [
+			{ from: 0, to: 5, id: 'a' },
+			{ from: 10, to: 15, id: 'b' },
+			{ from: 20, to: 25, id: 'c' },
+		];
+		// Three characters typed at 12, inside b.
+		const touches = (from: number, to: number) => from <= 12 && to >= 12;
+		const map = (position: number) => (position > 12 ? position + 3 : position);
+		expect(throughEdit(marks, touches, map)).toEqual({
+			marks: [
+				{ from: 0, to: 5, id: 'a' },
+				{ from: 23, to: 28, id: 'c' },
+			],
+			kept: [0, 2],
+		});
+	});
+});
+
+describe('livePlan and sourcePlan', () => {
+	const text = 'One [[a]][^1] and [x\ny](b) and ^[in place] [[d]].\n\n[^1]: Mine.';
+	const links = noteLinks(text);
+	const textOf = (from: number, to: number) => text.slice(from, to);
+
+	it('draws what cites, not under the cursor or over a line break, and your [^id] but no footnote written in place', () => {
+		const counted = footnoteNumbers(text, links, [true, true, true]);
+		const shown = [note('A.'), note('B.'), note('D.')];
+		const plan = livePlan(links, shown, counted.links, counted.own, [{ from: 0, to: 0 }], textOf);
+		expect(plan.citations.map(({ link }) => link)).toEqual([0, 2]);
+		expect(plan.footnotes.map(({ id }) => id)).toEqual(['1']);
+		const cursorOnD = livePlan(links, shown, counted.links, counted.own, [{ from: links[2]!.from, to: links[2]!.from }], textOf);
+		expect(cursorOnD.citations.map(({ link }) => link)).toEqual([0]);
+	});
+
+	it('marks in source mode only a citation that is a footnote with a number', () => {
+		expect(sourcePlan([note('A.'), said('(B)'), note('C.'), undefined], [1, null, null, 2])).toEqual([0]);
+	});
+});
+
+describe('citationMetadata', () => {
+	it("passes the note's language and nothing else, and asks for no reference list", () => {
+		expect(citationMetadata({ lang: 'en-GB', author: 'Ann', title: 'T' })).toEqual({ lang: 'en-GB', 'suppress-bibliography': true });
+		expect(citationMetadata(null)).toEqual({ 'suppress-bibliography': true });
+		expect(citationMetadata({ lang: ['nl'] })).toEqual({ 'suppress-bibliography': true });
+	});
+});
+
+describe('throughEdit, the side a place keeps', () => {
+	it('keeps text typed right before a place out of it, and text typed right after out of it too', () => {
+		const asked: string[] = [];
+		const map = (position: number, side: -1 | 1) => {
+			asked.push(`${position}:${side}`);
+			return position;
+		};
+		throughEdit([{ from: 4, to: 9 }], () => false, map);
+		expect(asked).toEqual(['4:1', '9:-1']);
 	});
 });

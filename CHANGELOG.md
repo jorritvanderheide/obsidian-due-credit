@@ -3,6 +3,12 @@
 What changed in each release of Due Credit, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- **Citations while you type.** A citation's new words show as soon as
+  pandoc has them, also while you're still typing, where they waited for you
+  to pause. A change to a note's `csl` or `lang` runs pandoc once less.
+
 ## 2.2.0
 
 - **Citations you can read.** In Live Preview and Reading view, a link to a

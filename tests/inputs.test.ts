@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bibliographyProblem, choosePdfEngine, exportInputs, isWebAddress, missingNoteFile, noteOverrides, noteStylePath, type Where } from '../src/core/inputs';
+import { bibliographyProblem, choosePdfEngine, citationInputs, exportInputs, isWebAddress, missingNoteFile, noteOverrides, noteStylePath, type Where } from '../src/core/inputs';
 
 describe('choosePdfEngine', () => {
 	const on = (...names: string[]) => (name: string) => (names.includes(name) ? `/bin/${name}` : null);
@@ -113,5 +113,21 @@ describe('exportInputs', () => {
 		expect(exportInputs('pdf', settings, null, where(['typst']))).toMatchObject({ pdfEngine: 'typst' });
 		expect(exportInputs('pdf', settings, null, where([]))).toEqual({ problem: expect.stringContaining('A PDF needs xelatex') as unknown });
 		expect(exportInputs('pdf', { ...settings, extraArgs: '--pdf-engine=lualatex' }, null, where([]))).not.toHaveProperty('pdfEngine');
+	});
+});
+
+describe('citationInputs', () => {
+	const files = new Set(['/v/lib.bib', '/home/a/Zotero/styles/apa.csl']);
+	const where: Where = { vault: '/v', home: '/home/a', exists: (path) => files.has(path), onPath: () => null };
+	const settings = { bibliography: 'lib.bib', csl: 'apa', referenceDoc: '', extraArgs: '--toc' };
+
+	it("takes an export's files, without your Pandoc arguments", () => {
+		expect(citationInputs(settings, null, where)).toMatchObject({ bibliography: '/v/lib.bib', csl: '/home/a/Zotero/styles/apa.csl', extra: [] });
+	});
+
+	it("tells a problem with the note's own style, and not one the settings tab shows", () => {
+		expect(citationInputs(settings, { csl: 'mla' }, where)).toEqual({ problem: expect.stringContaining("This note's csl property") as unknown, tell: true });
+		expect(citationInputs({ ...settings, bibliography: 'gone.bib' }, { csl: 'mla' }, where)).toEqual({ problem: expect.stringContaining('gone.bib') as unknown, tell: false });
+		expect(citationInputs({ ...settings, csl: 'gone' }, null, where)).toMatchObject({ tell: false });
 	});
 });

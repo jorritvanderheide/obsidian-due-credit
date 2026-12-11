@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { answered, asking, citationProperties, delay, failed, NOT_RENDERED, outdated, PAUSE, RETRY, shownFor, toAsk } from '../src/core/render-state';
+import { answered, asking, citationProperties, CitationRuns, delay, failed, NOT_RENDERED, outdated, PAUSE, RETRY, shownFor, toAsk } from '../src/core/render-state';
 
 const a = { text: '(A, 2024)', key: 'a', footnote: false };
 const a2 = { text: '(A, 2024, p. 4)', key: 'a', footnote: false };
@@ -65,5 +65,121 @@ describe('citationProperties', () => {
 		expect(citationProperties({ csl: 'mla', lang: 'en-GB' })).not.toBe(before);
 		expect(citationProperties({ csl: 'apa', lang: 'nl' })).not.toBe(before);
 		expect(citationProperties(null)).toBe(citationProperties({}));
+	});
+});
+
+describe('CitationRuns', () => {
+	const links = ['[[a]]'];
+	const csl = (style: string) => citationProperties({ csl: style });
+	const entry = (key: string) => ({ key, names: ['A'], more: false, year: '2024', title: 'T' });
+
+	it('takes an answer and shows it, and asks no more', () => {
+		const runs = new CitationRuns();
+		expect(runs.toAsk('n.md', links, 0)).toBe(true);
+		const ticket = runs.start('n.md', links);
+		expect(runs.toAsk('n.md', links, 0)).toBe(false);
+		expect(runs.finish(ticket, links, [a], csl('apa'), 0)).toBe(true);
+		expect(runs.shownFor('n.md', links)).toEqual([a]);
+		expect(runs.toAsk('n.md', links, 0)).toBe(false);
+	});
+
+	it('drops an answer that comes after everything went out of date, keeps the old one on screen, and asks again', () => {
+		const runs = new CitationRuns();
+		runs.finish(runs.start('n.md', links), links, [a], csl('apa'), 0);
+		const late = runs.start('n.md', ['[[a|a, p. 4]]']);
+		runs.outdateAll();
+		expect(runs.finish(late, ['[[a|a, p. 4]]'], [a2], csl('apa'), 0)).toBe(false);
+		expect(runs.shownFor('n.md', links)).toEqual([a]);
+		// Reading view waited for that run: it has to ask again.
+		expect(runs.toAsk('n.md', links, 0)).toBe(true);
+	});
+
+	it('drops an answer from a run that started before a later one that answered first', () => {
+		const runs = new CitationRuns();
+		const first = runs.start('n.md', links);
+		const second = runs.start('n.md', ['[[a|a, p. 4]]']);
+		expect(runs.finish(second, ['[[a|a, p. 4]]'], [a2], csl('apa'), 0)).toBe(true);
+		expect(runs.finish(first, links, [a], csl('apa'), 0)).toBe(false);
+	});
+
+	it("drops a run that read the note's style before it changed", () => {
+		const runs = new CitationRuns();
+		runs.finish(runs.start('n.md', links), links, [a], csl('apa'), 0);
+		const during = runs.start('n.md', links);
+		expect(runs.noteChanged('n.md', { csl: 'mla' }, 'citekey')).toBe('note');
+		expect(runs.finish(during, links, [a], csl('apa'), 0)).toBe(false);
+		expect(runs.toAsk('n.md', links, 0)).toBe(true);
+		expect(runs.finish(runs.start('n.md', links), links, [a2], csl('mla'), 0)).toBe(true);
+		expect(runs.shownFor('n.md', links)).toEqual([a2]);
+	});
+
+	it('ignores a change to any other property, and a first edit of a paper note it already knows', () => {
+		const runs = new CitationRuns();
+		runs.learnKeys([{ path: 'p.md', frontmatter: { citekey: 'a' } }], 'citekey');
+		runs.finish(runs.start('n.md', links), links, [a], csl('apa'), 0);
+		expect(runs.noteChanged('n.md', { csl: 'apa', modified: 'today' }, 'citekey')).toBeNull();
+		expect(runs.noteChanged('p.md', { citekey: 'a', modified: 'today' }, 'citekey')).toBeNull();
+		expect(runs.toAsk('n.md', links, 0)).toBe(false);
+	});
+
+	it("puts every answer out of date when a paper note's key changes", () => {
+		const runs = new CitationRuns();
+		runs.learnKeys([{ path: 'p.md', frontmatter: { citekey: 'a' } }], 'citekey');
+		runs.finish(runs.start('n.md', links), links, [a], csl('apa'), 0);
+		expect(runs.noteChanged('p.md', { citekey: 'b' }, 'citekey')).toBe('all');
+		expect(runs.toAsk('n.md', links, 0)).toBe(true);
+		expect(runs.shownFor('n.md', links)).toEqual([a]);
+	});
+
+	it('notices Better BibTeX writing the bibliography again, and not the same list or a first read', () => {
+		const runs = new CitationRuns();
+		const first = [entry('a')];
+		expect(runs.bibliographyRead(first)).toBe(false);
+		expect(runs.bibliographyRead(first)).toBe(false);
+		expect(runs.bibliographyRead([])).toBe(true);
+		expect(runs.bibliographyRead([])).toBe(false);
+		expect(runs.work('a')).toBeUndefined();
+		runs.bibliographyRead(first);
+		expect(runs.work('a')).toEqual(first[0]);
+	});
+
+	it('asks again for every note once the bibliography changed', () => {
+		const runs = new CitationRuns();
+		runs.bibliographyRead([entry('a')]);
+		runs.finish(runs.start('n.md', links), links, [a], csl('apa'), 0);
+		expect(runs.toAsk('n.md', links, 0)).toBe(false);
+		expect(runs.bibliographyRead([entry('a'), entry('b')])).toBe(true);
+		expect(runs.toAsk('n.md', links, 0)).toBe(true);
+		expect(runs.shownFor('n.md', links)).toEqual([a]);
+	});
+
+	it('keeps what it knows about a renamed note, and puts everything out of date when a paper note is deleted', () => {
+		const runs = new CitationRuns();
+		runs.learnKeys([{ path: 'p.md', frontmatter: { citekey: 'a' } }, { path: 'q.md', frontmatter: {} }], 'citekey');
+		runs.finish(runs.start('n.md', links), links, [a], csl('apa'), 0);
+		runs.renamed('n.md', 'm.md');
+		expect(runs.shownFor('m.md', links)).toEqual([a]);
+		expect(runs.toAsk('m.md', links, 0)).toBe(false);
+		expect(runs.deleted('q.md')).toBe(false);
+		expect(runs.deleted('p.md')).toBe(true);
+		expect(runs.toAsk('m.md', links, 0)).toBe(true);
+	});
+
+	it('drops every answer still coming once Due Credit is turned off', () => {
+		const runs = new CitationRuns();
+		const ticket = runs.start('n.md', links);
+		runs.unload();
+		expect(runs.finish(ticket, links, [a], csl('apa'), 0)).toBe(false);
+	});
+
+	it('asks again after a failure only once RETRY has passed, showing what it showed meanwhile', () => {
+		const runs = new CitationRuns();
+		runs.finish(runs.start('n.md', links), links, [a], csl('apa'), 0);
+		runs.outdateAll();
+		runs.finish(runs.start('n.md', links), links, null, csl('apa'), 1000);
+		expect(runs.shownFor('n.md', links)).toEqual([a]);
+		expect(runs.toAsk('n.md', links, 1000 + RETRY)).toBe(false);
+		expect(runs.toAsk('n.md', links, 1001 + RETRY)).toBe(true);
+		expect(runs.delay('n.md')).toBe(PAUSE);
 	});
 });
