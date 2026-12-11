@@ -253,7 +253,10 @@ the link, and the export reads the link.
   the note, draws nothing.
 - **In Reading view** the rendered link keeps working as a link and only its
   words change. The whole note renders, and a section's links are matched to
-  the ones Obsidian drew, in order, by target (`readingPlan`). A section
+  the ones Obsidian drew, in order, by target (`readingPlan`). Live Preview
+  draws a table or a callout the same way when the cursor is outside it,
+  without its lines: those come from where its editor says the block starts
+  (`blockLines`). A section
   Obsidian gives no source for, and a link inside an embedded note, is left
   as it is. Reading view draws again when a note's answers go out of date,
   and Obsidian draws it again when the note is saved.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { citationMetadata, citationsDocument, footnoteKey, footnoteNumbers, footnotesFor, lineStarts, listNumbers, listPlan, livePlan, look, matchDrawn, noteLinks, proseOnly, readingPlan, renumbered, sourcePlan, throughEdit, plainText, shownCitations, shownNow, silentHint, underCursor } from '../src/core/citation-text';
+import { blockLines, citationMetadata, citationsDocument, footnoteKey, footnoteNumbers, footnotesFor, lineStarts, listNumbers, listPlan, livePlan, look, matchDrawn, noteLinks, proseOnly, readingPlan, renumbered, sourcePlan, throughEdit, plainText, shownCitations, shownNow, silentHint, underCursor } from '../src/core/citation-text';
 
 const str = (c: string) => ({ t: 'Str', c });
 const space = { t: 'Space' };
@@ -393,5 +393,14 @@ describe('throughEdit, the side a place keeps', () => {
 		};
 		throughEdit([{ from: 4, to: 9 }], () => false, map);
 		expect(asked).toEqual(['4:1', '9:-1']);
+	});
+});
+
+describe('blockLines', () => {
+	it('takes the lines from where a block starts down to the next blank line', () => {
+		const text = 'Intro [[x]].\n\n> [!note] Title\n> [[a]] here\n> and [[b]]\n\nAfter [[c]].';
+		const starts = lineStarts(text);
+		expect(blockLines(text, starts, text.indexOf('> [!note]'))).toEqual({ lineStart: 2, lineEnd: 4 });
+		expect(blockLines(text, starts, text.indexOf('After'))).toEqual({ lineStart: 6, lineEnd: 6 });
 	});
 });

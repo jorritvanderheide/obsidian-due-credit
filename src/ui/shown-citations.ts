@@ -9,8 +9,8 @@
 // `sourcePlan`, `readingPlan` and `listPlan`, all in `core/citation-text.ts`.
 import { editorInfoField, editorLivePreviewField, Keymap, setTooltip, type HoverParent, type MarkdownPostProcessorContext } from 'obsidian';
 import { Prec, StateEffect, type Text } from '@codemirror/state';
-import { Decoration, ViewPlugin, WidgetType, type DecorationSet, type EditorView, type ViewUpdate } from '@codemirror/view';
-import { footnoteKey, footnotesFor, lineStarts, listPlan, livePlan, noteLinks, readingPlan, renumbered, silentHint, sourcePlan, throughEdit, type Footnotes, type Look, type NoteLink, type OwnFootnote, type Shown } from '../core/citation-text';
+import { Decoration, EditorView, ViewPlugin, WidgetType, type DecorationSet, type ViewUpdate } from '@codemirror/view';
+import { blockLines, footnoteKey, footnotesFor, lineStarts, listPlan, livePlan, noteLinks, readingPlan, renumbered, silentHint, sourcePlan, throughEdit, type Footnotes, type Look, type NoteLink, type OwnFootnote, type Shown } from '../core/citation-text';
 import type { CitationRenderer } from '../commands/render-citations';
 import type { Context } from '../context';
 
@@ -227,6 +227,28 @@ function asFootnote(anchor: HTMLAnchorElement, number: number, footnote: string)
 }
 
 /**
+ * Where a block Live Preview draws as it's shown, a table or a callout, is in
+ * its note: the editor's text, and the block's lines, from where the editor
+ * says it starts. Null when the block isn't in an editor.
+ */
+async function placeInEditor(el: HTMLElement): Promise<{ text: string; lineStart: number; lineEnd: number } | null> {
+	// The block is drawn before it's put in the editor: wait until it is.
+	if (el.closest('.cm-editor') === null) await new Promise((resolve) => window.requestAnimationFrame(resolve));
+	const editor = el.closest<HTMLElement>('.cm-editor');
+	const view = editor === null ? null : EditorView.findFromDOM(editor);
+	if (view === null) return null;
+	const block = el.closest<HTMLElement>('.cm-embed-block, .cm-table-widget, .cm-callout') ?? el;
+	let from: number;
+	try {
+		from = view.posAtDOM(block);
+	} catch {
+		return null;
+	}
+	const text = view.state.doc.toString();
+	return { text, ...blockLines(text, lineStarts(text), from) };
+}
+
+/**
  * Reading view: each link that cites shows the citation, and stays the link
  * it was, to open and hover. The note's links are rendered together, in
  * order, and the section's are matched to the links Obsidian drew. Under a
@@ -286,12 +308,17 @@ export function showInReading(host: Context, renderer: CitationRenderer) {
 		// Not a link inside a note embedded here: it's that note's, and no link of this one.
 		const anchors = Array.from(el.querySelectorAll<HTMLAnchorElement>('a.internal-link')).filter((anchor) => anchor.closest('.internal-embed, .markdown-embed') === null);
 		const refs = Array.from(el.querySelectorAll<HTMLElement>('sup.footnote-ref'));
-		// Without the section, as in an embedded note, which link is which would be a guess.
-		if ((anchors.length === 0 && refs.length === 0) || section === null) return;
+		if (anchors.length === 0 && refs.length === 0) return;
+		// Reading view gives a section its lines. Live Preview draws a table or a
+		// callout the same way, without them: there they come from the editor.
+		// Without either, as in an embedded note, which link is which would be a
+		// guess, and nothing is drawn.
+		const place = section ?? (await placeInEditor(el));
+		if (place === null) return;
 
-		const plan = readingPlan(await note(ctx.sourcePath, section.text), {
-			lineStart: section.lineStart,
-			lineEnd: section.lineEnd,
+		const plan = readingPlan(await note(ctx.sourcePath, place.text), {
+			lineStart: place.lineStart,
+			lineEnd: place.lineEnd,
 			hrefs: anchors.map((anchor) => anchor.getAttribute('data-href') ?? ''),
 			refs: refs.length,
 		});

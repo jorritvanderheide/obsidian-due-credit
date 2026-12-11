@@ -317,7 +317,7 @@ export function lineStarts(text: string): number[] {
 }
 
 /** The line `offset` is on, from `lineStarts`. */
-function lineAt(starts: readonly number[], offset: number): number {
+export function lineAt(starts: readonly number[], offset: number): number {
 	let low = 0;
 	let high = starts.length - 1;
 	while (low < high) {
@@ -593,4 +593,21 @@ export function sourcePlan(shown: readonly (Shown | null | undefined)[], numbers
 export function citationMetadata(frontmatter: unknown): Record<string, unknown> {
 	const lang = (frontmatter as { lang?: unknown } | null | undefined)?.lang;
 	return { ...(typeof lang === 'string' ? { lang } : {}), 'suppress-bibliography': true };
+}
+
+/**
+ * The lines of the block that starts at `from`, as Live Preview draws a table
+ * or a callout: down to the line before the next blank one, or the note's end.
+ * Obsidian gives a block it draws that way no lines of its own, only where it
+ * starts in the editor.
+ */
+export function blockLines(text: string, starts: readonly number[], from: number): { lineStart: number; lineEnd: number } {
+	const lineStart = lineAt(starts, from);
+	let lineEnd = lineStart;
+	while (lineEnd + 1 < starts.length) {
+		const next = text.slice(starts[lineEnd + 1], starts[lineEnd + 2] ?? text.length);
+		if (next.trim() === '') break;
+		lineEnd++;
+	}
+	return { lineStart, lineEnd };
 }
