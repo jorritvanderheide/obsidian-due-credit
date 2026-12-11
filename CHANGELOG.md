@@ -3,6 +3,12 @@
 What changed in each release of Due Credit, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- **Shift+Enter** in the list that opens after `@` writes the citation
+  without the author, so you no longer have to go back and type `-@`. After
+  `-@`, Shift+Enter puts the author back. Shift+click does the same.
+
 ## 2.1.0
 
 - **Citation style** ends with **Another .csl file…**, which opens a file

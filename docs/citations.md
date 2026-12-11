@@ -159,7 +159,8 @@ or the paper's note by its name when a note has the key in its citation key
 property, so the link resolves in the vault and lands in the paper's
 backlinks. Tab asks for a page, which goes in the label: `[[key|key, p. 4]]`.
 Typing `@` and a few letters searches the same works and writes the same
-link. `-@` writes it with a `-` against the key, as `[[key|-key]]`, and a
+link. `-@` writes it with a `-` against the key, as `[[key|-key]]`, and
+Shift+Enter or Shift+click writes it the other way round from Enter. A
 page typed after `#` goes in the label, as Insert citation's does:
 `@key#12` writes `[[key|key, p. 12]]`. `citeQuery` decides when an `@` starts a search.
 **Add page to citation** puts a page in a link already written, the way the

@@ -4,8 +4,9 @@
 // though word for word where the picker matches loosely, since Enter here
 // replaces what you typed. Picking a work puts the same link in its place.
 // Escape, a space, or a search that finds nothing leaves the @ as typed. After
-// -@ the citation leaves the author out, the way pandoc's [-@key] does, and a
-// # after the search starts a page: @marsh#12.
+// -@ the citation leaves the author out, the way pandoc's [-@key] does, and
+// Shift+Enter (or Shift+click) picks the other way round from what Enter
+// would. A # after the search starts a page: @marsh#12.
 import { EditorSuggest, prepareSimpleSearch, type Editor, type EditorPosition, type EditorSuggestContext, type EditorSuggestTriggerInfo, type Instruction } from 'obsidian';
 import { citeQuery, type Entry } from 'obsidian-citation-core';
 import { citationFor, worksToSuggest } from '../commands/cite';
@@ -19,8 +20,8 @@ function instructions(author: boolean, page: boolean): Instruction[] {
 	const withPage = !page ? '' : author ? ' with the page' : ', with the page';
 	return [
 		{ command: '↵', purpose: `cite${without}${withPage}` },
+		{ command: '⇧↵', purpose: author ? 'cite without the author' : 'cite with the author' },
 		{ command: 'esc', purpose: author ? 'keep the @' : 'keep the -@' },
-		...(author ? [{ command: '-@', purpose: 'cite without the author' }] : []),
 		...(page ? [] : [{ command: '#12', purpose: 'add page 12' }]),
 	];
 }
@@ -35,6 +36,15 @@ export class CitationSuggest extends EditorSuggest<Entry> {
 		super(host.app);
 		this.limit = 20;
 		this.setInstructions(instructions(true, false));
+		// EditorSuggest has no public way to pick the highlighted work, and
+		// Obsidian binds only a plain Enter. Its own link suggestions call the
+		// same method for their Shift+Enter. If it's ever gone, the key falls
+		// through to the editor, as it did before.
+		this.scope.register(['Shift'], 'Enter', (event) => {
+			if (event.isComposing) return true;
+			const chooser = (this as unknown as { suggestions?: { useSelectedItem?: (event: KeyboardEvent) => boolean } }).suggestions;
+			return !chooser?.useSelectedItem?.(event);
+		});
 	}
 
 	onTrigger(cursor: EditorPosition, editor: Editor): EditorSuggestTriggerInfo | null {
@@ -62,10 +72,11 @@ export class CitationSuggest extends EditorSuggest<Entry> {
 		drawWork(entry, el);
 	}
 
-	selectSuggestion(entry: Entry): void {
+	/** Shift writes the author the other way round from what the search typed. */
+	selectSuggestion(entry: Entry, event: MouseEvent | KeyboardEvent): void {
 		const context = this.context;
 		if (!context) return;
-		const cited = citationFor(this.host, entry.key, this.author, this.page, context.file?.path ?? '');
+		const cited = citationFor(this.host, entry.key, this.author !== event.shiftKey, this.page, context.file?.path ?? '');
 		context.editor.replaceRange(cited, context.start, context.end);
 		context.editor.setCursor({ line: context.start.line, ch: context.start.ch + cited.length });
 	}

@@ -179,9 +179,9 @@ If you want to work on the plugin, or use its pandoc filter on its own:
   picker to add a page.
 - **Type @ to cite** - Type `@` in a sentence, and a list of your papers
   opens. Go on typing, like `@marsh`, to narrow it down. Enter writes the same link as **Insert citation**, and
-  Escape keeps what you typed. Type `-@marsh` for a citation without the
-  author, and `@marsh#12` for page 12. An `@` inside a word, like an email
-  address, or in code opens nothing.
+  Escape keeps what you typed. Shift+Enter writes it without the author, as
+  typing `-@marsh` does, and `@marsh#12` gives page 12. An `@` inside a word,
+  like an email address, or in code opens nothing.
 - **Page numbers without retyping** - **Add page to citation** adds a page to
   a link you already wrote.
 - **The author named in your sentence** - **Toggle author in citation** leaves
@@ -307,8 +307,10 @@ leave the author out of the citation:
 | `Marsh [[marsh2024\|-marsh2024, p. 12]] argues` | Marsh (2024, 12) argues |
 | `As @marsh2024 argues` | As Marsh (2024) argues |
 
-To write the first form while you type, start with `-@` instead of `@`:
-`Marsh -@marsh` and Enter gives `Marsh [[marsh2024|-marsh2024]]`.
+To write the first form while you type, pick the paper with Shift+Enter:
+`Marsh @marsh` and Shift+Enter gives `Marsh [[marsh2024|-marsh2024]]`. Starting
+with `-@` instead of `@` does the same with Enter, and then Shift+Enter puts the
+author back.
 
 Under a style that cites in footnotes, this works a little differently. See
 [Footnote styles](docs/citations.md#footnote-styles).
