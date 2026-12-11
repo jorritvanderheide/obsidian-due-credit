@@ -127,7 +127,8 @@ export class SettingsTab extends PluginSettingTab {
 	}
 
 	private csl(value: string, vault: string, home: string, styles: Style[]): string {
-		const none = styles.length === 0 ? ` ⚠ There are no styles in ${join(home, 'Zotero', 'styles')}. Install one in Zotero, or give a note a csl property.` : '';
+		// Said plainly: pandoc's own style is a fine answer, and needs no styles.
+		const none = styles.length === 0 ? ` Zotero's styles folder, ${join(home, 'Zotero', 'styles')}, has no styles, so the list only has pandoc's own. Install a style in Zotero, or give a note a csl property.` : '';
 		if (value === '') return none;
 		if (isWebAddress(value)) return ` ⚠ ${webStyle(false)}`;
 		const file = noteStylePath(value, vault, home);

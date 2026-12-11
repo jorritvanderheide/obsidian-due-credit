@@ -316,9 +316,10 @@ Take the property out, and the note exports with the setting's template.
 
 **Citation style**, or a note's `csl` property, names a style by its web
 address, like `https://www.zotero.org/styles/apa`. Pandoc would download it,
-and Due Credit doesn't go online. Install the style in Zotero and use its
-name, `apa`, or download the `.csl` file and give its path, from your vault
-a full path, or one starting with `~`.
+and Due Credit doesn't go online. Install the style in Zotero, then pick it
+under **Citation style**. In a note's `csl` property, use its name, `apa`, or
+download the `.csl` file and give its path, from your vault, a full path, or
+one starting with `~`.
 
 ### How do I change the PDF's font, paper size or margins?
 

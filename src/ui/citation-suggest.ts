@@ -1,8 +1,8 @@
-// Type @ to cite. The list opens on the @, with every work in the
-// bibliography's order, and what follows it searches the bibliography by the same text
-// as Insert citation's picker, though word for word where the picker matches
-// loosely, since Enter here replaces what you typed, and picking a work puts
-// the same link in its place.
+// Type @ to cite. The list opens on the @, with the works in the
+// bibliography's order, as many as the list shows, and what follows the @
+// searches the bibliography by the same text as Insert citation's picker,
+// though word for word where the picker matches loosely, since Enter here
+// replaces what you typed. Picking a work puts the same link in its place.
 // Escape, a space, or a search that finds nothing leaves the @ as typed. After
 // -@ the citation leaves the author out, the way pandoc's [-@key] does, and a
 // # after the search starts a page: @marsh#12.

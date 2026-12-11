@@ -265,9 +265,8 @@ csl: ieee
 reference-doc: Templates/journal.docx
 ```
 
-`csl` takes what **Citation style** takes: the name of a style Zotero has
-installed, or the path to a `.csl` file, from your vault or starting with `/`
-or `~`. `reference-doc` takes a Word template, the way **Word template** does.
+`csl` takes the name of a style Zotero has installed, like `apa`, or the
+path to a `.csl` file, from your vault or starting with `/` or `~`. `reference-doc` takes a Word template, the way **Word template** does.
 They count for that note's export only, and the settings stay as they are for
 every other note. Neither property goes into the exported file.
 
@@ -482,7 +481,8 @@ doesn't send anything anywhere.
   for the settings, to say how many works it holds. Due Credit and pandoc also read any `--bibliography` in **Pandoc
   arguments** when you export.
 - **Citation style:** The one you chose from Zotero's styles folder
-  (`~/Zotero/styles`), or the `.csl` file a note's `csl` property names.
+  (`~/Zotero/styles`), or the `.csl` file a note's `csl` property names, or a
+  path saved under **Citation style** before 2.0.0.
   For the settings, the name of every style in that folder, for the list
   under **Citation style**.
 - **Word template:** The `.docx` you set, if any, or the one a note's
@@ -526,8 +526,8 @@ at the cursor. It never writes anywhere else in your vault.
   export itself. For a PDF, pandoc runs xelatex, or typst when there's no
   xelatex. To choose, Due Credit looks for both on your PATH. Before each
   export, Due Credit asks pandoc its version (`pandoc --version`), and the
-  settings tab does too, when Obsidian starts and after you change **Pandoc** or
-  **Pandoc arguments**, to say which pandoc it found. With **Pandoc arguments**
+  settings tab does too, to say which pandoc it found: when Obsidian starts,
+  after you change a setting, and when you close the settings. With **Pandoc arguments**
   set, it also asks pandoc which files they would read (`pandoc --dump-args`).
   Pandoc can read and write anything you can.
 

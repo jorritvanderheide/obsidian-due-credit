@@ -58,8 +58,8 @@ export function isWebAddress(value: string): boolean {
 
 /** What to say about a citation style that `isWebAddress`. */
 export function webStyle(note: boolean): string {
-	const where = note ? "This note's csl property" : 'Settings → Due Credit → Citation style';
-	return `${where} is a web address, and Due Credit doesn't download anything. Install the style in Zotero and use its name, or download the .csl file and give its path.`;
+	if (note) return "This note's csl property is a web address, and Due Credit doesn't download anything. Install the style in Zotero and use its name, or download the .csl file and give its path.";
+	return "Settings → Due Credit → Citation style is a web address, and Due Credit doesn't download anything. Install the style in Zotero, then pick it in the list.";
 }
 
 /**
