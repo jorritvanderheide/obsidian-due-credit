@@ -3,6 +3,14 @@
 What changed in each release of Due Credit, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- **Citation key property**'s note, when no note has the property, ends
+  "isn't caught by the check for lost citations", where it said "before an
+  export". The same words are in the message for a check that went wrong,
+  which also says it's a bug. The other citation plugins show these
+  messages too, so they no longer name an export.
+
 ## 2.0.0
 
 2.0.0 keeps Due Credit to one job: getting a note out of your vault as a Word
