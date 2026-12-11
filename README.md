@@ -393,7 +393,7 @@ its tab, so you can export a note without opening it.
 | Setting | Default | |
 | --- | --- | --- |
 | **Bibliography** | `Literature/library.bib` | The `.bib` file that Better BibTeX's auto-export keeps up to date. A link to one of its keys, like `[[marsh2024]]`, exports as a citation, and any other link as its text. The file can be in your vault, or outside it with a full path, like `C:\Users\you\Zotero\library.bib`, or one starting with `~`. Leave it empty to export without citations. |
-| **Citation style** | Chicago author-date (pandoc's own) | The styles Zotero has installed, by the names Zotero shows. To add one, install it in Zotero under Settings → Cite. A note with a `csl` property uses that style instead, and it can also name a `.csl` file. |
+| **Citation style** | Chicago author-date (pandoc's own) | The styles Zotero has installed, by the names Zotero shows. To add one, install it in Zotero under Settings → Cite. For a `.csl` file Zotero doesn't have, choose **Another .csl file…** and pick it. A note with a `csl` property uses that style instead, and it can also name a `.csl` file. |
 | **Cite with @** | On | Type `@` in a note, and a list of your papers opens to cite one from. Turn it off if you write `@` for other things, like handles. **Insert citation** works either way. |
 | **Citation key property** | `citekey` | The property that holds a paper note's citation key. A link to a note with one cites that key, whatever the note is called. When Better BibTeX changes a key, your links keep working once the property has the new one, and until then the check before an export lists the link. A paper note without the property isn't checked. Paper Trail writes `citekey`. |
 
@@ -481,8 +481,9 @@ doesn't send anything anywhere.
   for the settings, to say how many works it holds. Due Credit and pandoc also read any `--bibliography` in **Pandoc
   arguments** when you export.
 - **Citation style:** The one you chose from Zotero's styles folder
-  (`~/Zotero/styles`), or the `.csl` file a note's `csl` property names, or a
-  path saved under **Citation style** before 2.0.0.
+  (`~/Zotero/styles`), or the `.csl` file you picked with **Another .csl
+  file…**, or the one a note's `csl` property names, or a path saved under
+  **Citation style** before 2.0.0.
   For the settings, every style file in that folder, read for its name, for
   the list under **Citation style**.
 - **Word template:** The `.docx` you set, if any, or the one a note's

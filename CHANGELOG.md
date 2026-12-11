@@ -5,6 +5,10 @@ breaking is in [Compatibility](docs/compatibility.md).
 
 ## Unreleased
 
+- **Citation style** ends with **Another .csl file…**, which opens a file
+  dialog. Pick a style Zotero doesn't have, or one in the `styles` folder of a
+  Zotero data folder you moved. Before, only a note's `csl` property could
+  name such a file.
 - **Citation key property**'s note, when no note has the property, ends
   "isn't caught by the check for lost citations", where it said "before an
   export". The same words are in the message for a check that went wrong,

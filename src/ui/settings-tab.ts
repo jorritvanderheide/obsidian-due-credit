@@ -2,8 +2,9 @@ import { existsSync } from 'fs';
 import { readFile } from 'fs/promises';
 import { homedir } from 'os';
 import path, { join } from 'path';
+import { remote } from 'electron';
 import { debounce, FileSystemAdapter, PluginSettingTab, type App, type SettingDefinitionItem } from 'obsidian';
-import { bibEntries, findOnPath, installedStyles, isFile, keyPropertyStatus, pandocFor, settingPath, styleChoices, type Style } from 'obsidian-citation-core';
+import { bibEntries, findOnPath, installedStyles, isFile, keyPropertyStatus, pandocFor, settingPath, styleChoices, type Style, ANOTHER_STYLE } from 'obsidian-citation-core';
 import { refused, splitArgs } from '../core/arguments';
 import { bibliographyProblem, choosePdfEngine, isWebAddress, noteStylePath, webStyle } from '../core/inputs';
 import { loadSettings, type Settings } from '../core/settings';
@@ -42,7 +43,17 @@ export class SettingsTab extends PluginSettingTab {
 	}
 
 	/** Write a value back through the loader, so what is stored is what it would read, and look again. */
-	async setControlValue(key: string, value: unknown): Promise<void> {
+	async setControlValue(key: string, picked: unknown): Promise<void> {
+		let value = picked;
+		// Another .csl file: the one you pick, or the style as it was when you cancel.
+		if (key === 'csl' && value === ANOTHER_STYLE) {
+			const file = await pickStyleFile();
+			if (file === null) {
+				this.update();
+				return;
+			}
+			value = file;
+		}
 		this.plugin.settings = loadSettings({ ...this.plugin.settings, [key]: value });
 		await this.plugin.saveSettings();
 		this.update();
@@ -167,7 +178,7 @@ export class SettingsTab extends PluginSettingTab {
 					},
 					{
 						name: 'Citation style',
-						desc: 'The styles Zotero has installed, by the names Zotero shows. To add one, install it in Zotero under Settings → Cite. A note with a csl property uses that style instead, and it can also name a .csl file.' + this.status.csl,
+						desc: 'The styles Zotero has installed, by the names Zotero shows. To add one, install it in Zotero under Settings → Cite. For a .csl file Zotero doesn’t have, choose Another .csl file… and pick it. A note with a csl property uses that style instead, and it can also name a .csl file.' + this.status.csl,
 						control: { type: 'dropdown', key: 'csl', options: styleChoices(this.status.styles, this.plugin.settings.csl) },
 					},
 					{
@@ -204,4 +215,10 @@ export class SettingsTab extends PluginSettingTab {
 			},
 		];
 	}
+}
+
+/** A `.csl` file you pick in the system's file dialog, or null when you cancel. */
+async function pickStyleFile(): Promise<string | null> {
+	const answer = await remote.dialog.showOpenDialog({ title: 'Choose a citation style', properties: ['openFile'], filters: [{ name: 'Citation style', extensions: ['csl'] }] });
+	return answer.canceled ? null : (answer.filePaths[0] ?? null);
 }

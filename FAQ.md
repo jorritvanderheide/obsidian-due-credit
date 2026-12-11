@@ -145,9 +145,10 @@ folder, `~/Zotero/styles`: maybe you removed it in Zotero. Pick another one
 there, or install it again in Zotero (Settings → Cite).
 
 If you moved Zotero's data folder, Due Credit doesn't find its styles, and the
-list only has Chicago author-date. Give a note a `csl` property with the full
-path to a `.csl` file, like `csl: ~/Zotero-data/styles/apa.csl`, and that
-note exports in that style.
+list only has Chicago author-date. Choose **Another .csl file…** at the end of
+the list, and pick the style in the `styles` folder of your Zotero data
+folder. For one note only, give it a `csl` property with the full path to a
+`.csl` file, like `csl: ~/Zotero-data/styles/apa.csl`.
 
 ### "There's no Word template at …"
 
