@@ -30,7 +30,7 @@
 		"globals": "^17.6.0",
 		"jiti": "^2.6.1",
 		"obsidian": "~1.13.1",
-		"obsidian-citation-core": "github:jorritvanderheide/obsidian-citation-core#2fa737817ea3155d08bc57b2076ec65d3bd16a09",
+		"obsidian-citation-core": "github:jorritvanderheide/obsidian-citation-core#cb05e2d01484fbb53b62abcd56dcd376e966548c",
 		"typescript": "^5.8.3",
 		"typescript-eslint": "^8.59.1",
 		"vitest": "^3.2.7"
