@@ -3,7 +3,7 @@
 What changed in each release of Due Credit, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
-## Unreleased
+## 2.2.2
 
 - **Citations in tables and callouts** show as they read in Live Preview too,
   where they showed as links until you clicked into them.
