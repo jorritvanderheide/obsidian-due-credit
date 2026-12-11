@@ -36,7 +36,12 @@ These paths are in the core's repository, not this one.
 | In the core | What it decides |
 | --- | --- |
 | `src/core/prepare.ts` | Every step from a note to pandoc's input, in order, with what each link is in the vault and each paper note's key. See [Pipeline](https://codeberg.org/BW20/obsidian-citation-core/src/branch/main/docs/pipeline.md). |
-| `src/core/markdown.ts` | The individual rewrites: comments, tags, block IDs, footnotes, headings, images. |
+| `src/core/code.ts` | What in a note is code or math, which every rewrite leaves alone (`segments`). |
+| `src/core/strip.ts` | What a note loses: its properties, comments, plugins' blocks, tags and block IDs. |
+| `src/core/structure.ts` | Footnotes written the way pandoc reads them, and the leading H1 as the title. |
+| `src/core/embeds.ts` | Embedded notes put in as Obsidian shows them, and images by the path pandoc needs. |
+| `src/core/links.ts` | Markdown links made wikilinks, links to posts, and reading a note's wikilinks. |
+| `src/core/unshown.ts` | What a post shows otherwise than Obsidian does, for In the Open. |
 | `src/core/citations.ts` | Reading the filter's report and sorting the citations about to be lost, the key a missing one most likely was, and whether any note has the key property. |
 | `src/core/bibliography.ts` | A `.bib`'s works as the picker shows them: key, names, year and title. |
 | `src/core/writing.ts` | Writing a citation, and a page into one, with the locator words held to the filter's, and finding an `@` being typed. |
