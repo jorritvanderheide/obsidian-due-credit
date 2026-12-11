@@ -3,7 +3,7 @@
 What changed in each release of Due Credit, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
-## Unreleased
+## 2.0.0
 
 2.0.0 keeps Due Credit to one job: getting a note out of your vault as a Word
 file, a PDF or Markdown, with real citations. What it no longer does comes

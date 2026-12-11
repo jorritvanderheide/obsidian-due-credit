@@ -26,7 +26,7 @@
           inherit (package) version;
           src = ./.;
           # Update with: nix run nixpkgs#prefetch-npm-deps -- package-lock.json
-          npmDepsHash = "sha256-Nb80Iu9eQ5+vkyamEoq2OS8guPJ1Z75mnAlCc7raD3w=";
+          npmDepsHash = "sha256-Uar+EYTywcR0+yKMA691lMmHi0aa2xXbyWk4mMtn0AY=";
           nodejs = pkgs.nodejs_24;
           # Pandoc for the tests of Due Credit's own core that run it: the
           # refused options against pandoc's own list, and --dump-args.
