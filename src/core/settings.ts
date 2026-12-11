@@ -3,6 +3,8 @@
 // arguments of your own. How a note becomes a document is the product and
 // stays in code.
 
+import { ANOTHER_STYLE } from 'obsidian-citation-core';
+
 /**
  * Stamped on every save, and bumped when a saved key is renamed or its meaning
  * changes. Here from the start because it is the one thing that cannot be added
@@ -94,7 +96,8 @@ export function loadSettings(data: unknown): Settings {
 		lastFolder: optional('lastFolder'),
 		bibliography: optional('bibliography'),
 		keyProperty: address('keyProperty'),
-		csl: optional('csl'),
+		// The list's Another .csl file… is a question, never a style.
+		csl: optional('csl') === ANOTHER_STYLE ? DEFAULT_SETTINGS.csl : optional('csl'),
 		referenceDoc: optional('referenceDoc'),
 		extraArgs: optional('extraArgs'),
 		citeOnAt: typeof saved.citeOnAt === 'boolean' ? saved.citeOnAt : DEFAULT_SETTINGS.citeOnAt,

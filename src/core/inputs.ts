@@ -2,7 +2,7 @@
 // template, from the settings or the note, your Pandoc arguments, and the PDF
 // engine. Every rule for choosing them is here, so the export only acts on
 // the answer, and each rule has a test.
-import { isBibFile, missingBibliography, settingPath, stylePath } from 'obsidian-citation-core';
+import { isBibFile, missingBibliography, missingStyle, settingPath, stylePath } from 'obsidian-citation-core';
 import { bibliographiesIn, refused, splitArgs, withoutCitationCommands } from './arguments';
 import { pdfEngineIn, type Format } from './formats';
 import type { Settings } from './settings';
@@ -139,7 +139,7 @@ export function exportInputs(
 		if (!exists(csl)) return { problem: missingNoteFile('csl', csl) };
 	} else if (settings.csl) {
 		csl = noteStylePath(settings.csl, vault, home);
-		if (!exists(csl)) return { problem: `There's no citation style at ${csl}. Pick one Zotero has installed under Settings → Due Credit → Citation style.` };
+		if (!exists(csl)) return { problem: missingStyle(csl, 'Settings → Due Credit') };
 	}
 
 	const extra = withoutCitationCommands(splitArgs(settings.extraArgs, home));

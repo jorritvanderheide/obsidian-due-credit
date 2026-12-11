@@ -139,7 +139,7 @@ export class SettingsTab extends PluginSettingTab {
 
 	private csl(value: string, vault: string, home: string, styles: Style[]): string {
 		// Said plainly: pandoc's own style is a fine answer, and needs no styles.
-		const none = styles.length === 0 ? ` Zotero's styles folder, ${join(home, 'Zotero', 'styles')}, has no styles, so the list only has pandoc's own. Install a style in Zotero, or give a note a csl property.` : '';
+		const none = styles.length === 0 ? ` Zotero's styles folder, ${join(home, 'Zotero', 'styles')}, has no styles. Install a style in Zotero, or choose Another .csl file… to pick one.` : '';
 		if (value === '') return none;
 		if (isWebAddress(value)) return ` ⚠ ${webStyle(false)}`;
 		const file = noteStylePath(value, vault, home);
@@ -217,8 +217,21 @@ export class SettingsTab extends PluginSettingTab {
 	}
 }
 
-/** A `.csl` file you pick in the system's file dialog, or null when you cancel. */
+/** Whether the file dialog is open: picking from the list again then opens no second one. */
+let picking = false;
+
+/** A `.csl` file you pick in the system's file dialog, or null when you cancel, or while it's open already. */
 async function pickStyleFile(): Promise<string | null> {
+	if (picking) return null;
+	picking = true;
+	try {
+		return await openStyleFile();
+	} finally {
+		picking = false;
+	}
+}
+
+async function openStyleFile(): Promise<string | null> {
 	const answer = await remote.dialog.showOpenDialog({ title: 'Choose a citation style', properties: ['openFile'], filters: [{ name: 'Citation style', extensions: ['csl'] }] });
 	return answer.canceled ? null : (answer.filePaths[0] ?? null);
 }
