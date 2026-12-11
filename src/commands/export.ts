@@ -27,7 +27,7 @@ import {
 	type Lost,
 } from 'obsidian-citation-core';
 import { inputFiles } from '../core/arguments';
-import { FORMATS, pandocArgs, type Format } from '../core/formats';
+import { documentMetadata, FORMATS, MARKDOWN_TEMPLATE, pandocArgs, type Format } from '../core/formats';
 import { exportInputs } from '../core/inputs';
 import { startFolder } from '../core/settings';
 import { confirm } from '../ui/confirm';
@@ -82,10 +82,10 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 	}
 
 	const lookup = obsidianVault({ metadataCache: app.metadataCache, adapter }, file.path, properties);
+	const notes = csl !== null && noteStyle(await readFile(csl, 'utf8'));
 	const prepared = prepare(text, lookup, {
-		name: file.basename,
 		keyProperty: settings.keyProperty,
-		noteStyle: csl !== null && noteStyle(await readFile(csl, 'utf8')),
+		metadata: (frontmatter, title) => documentMetadata(frontmatter, title, file.basename, notes),
 	});
 
 	let appConfig: unknown = null;
@@ -113,7 +113,8 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 	}
 
 	// One folder of pandoc's files for the check and the export.
-	const done = await withFiles({ ...prepared, bibliographyKeys: bibliographies.length > 0 ? keys : undefined }, async (files) => {
+	const own = { 'markdown.template': MARKDOWN_TEMPLATE };
+	const done = await withFiles({ ...prepared, bibliographyKeys: bibliographies.length > 0 ? keys : undefined }, own, async (files) => {
 		// The citations about to come out as plain text, as the filter itself
 		// reports them. Asked whenever there's a bibliography, so an empty one
 		// can't lose them all without a word; without any, every link is meant
@@ -128,7 +129,7 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 		// A PDF takes seconds, and without this the command looks like it did nothing.
 		const progress = new Notice(`Exporting ${basename(output)}…`, 0);
 		try {
-			const warnings = await pandoc.run(pandocArgs(format, { ...files, ...reading, csl, referenceDoc, pdfEngine, output }), prepared.markdown);
+			const warnings = await pandoc.run(pandocArgs(format, { ...files, template: files['markdown.template'], ...reading, csl, referenceDoc, pdfEngine, output }), prepared.markdown);
 			return { output, warnings };
 		} finally {
 			progress.hide();

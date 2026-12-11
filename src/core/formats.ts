@@ -1,6 +1,7 @@
-// The formats Due Credit exports to, and pandoc's arguments for each: the
-// core's reading of a note, then the format, your arguments and citeproc. A
-// PDF gets Open Sans, A4 and left-aligned text, through LaTeX or typst.
+// The formats Due Credit exports to, the metadata a document gets, and
+// pandoc's arguments for each format: the core's reading of a note, then the
+// format, your arguments and citeproc. A PDF gets Open Sans, A4 and
+// left-aligned text, through LaTeX or typst.
 import { citingArgs, readingArgs, type Reading } from 'obsidian-citation-core';
 
 export type Format = 'docx' | 'pdf' | 'md';
@@ -11,11 +12,52 @@ export const FORMATS: Record<Format, { name: string; extension: string }> = {
 	md: { name: 'Markdown', extension: 'md' },
 };
 
+/**
+ * Markdown has no title block of its own, so the title goes on top as a
+ * heading. Only the title: the rest of the metadata, and the bibliography's
+ * path on your disk with it, stays out of text meant for pasting elsewhere.
+ * `withFiles` writes it next to the core's files as `markdown.template`.
+ */
+export const MARKDOWN_TEMPLATE = '$if(title)$# $title$\n\n$endif$$body$\n';
+
+/**
+ * The frontmatter keys pandoc makes something of, and the only ones passed on.
+ *
+ * Not the whole frontmatter: the Word writer keeps every key it does not know
+ * as a custom document property, so tags, reading states and whatever else
+ * organises the vault would travel inside the file you send a supervisor.
+ */
+const DOCUMENT_KEYS = ['subtitle', 'author', 'date', 'abstract', 'keywords', 'lang', 'reference-section-title'];
+
+/**
+ * The document's metadata, from the note.
+ *
+ * The title is the note's leading H1 when it has one, because that is the title
+ * the note shows; then a `title` property; then the file name, which is what
+ * Obsidian shows when there is neither. A reference list is headed References,
+ * or Bibliography under a style that cites in footnotes, as Chicago's notes
+ * and MHRA call it, unless the note says otherwise, for a note in another
+ * language.
+ */
+export function documentMetadata(frontmatter: unknown, heading: string | null, name: string, noteStyle: boolean): Record<string, unknown> {
+	const properties = frontmatter !== null && typeof frontmatter === 'object' ? (frontmatter as Record<string, unknown>) : {};
+	const property = typeof properties.title === 'string' ? properties.title.trim() : '';
+
+	const metadata: Record<string, unknown> = {
+		title: heading ?? (property || name),
+		'reference-section-title': noteStyle ? 'Bibliography' : 'References',
+	};
+	for (const key of DOCUMENT_KEYS) {
+		if (properties[key] !== undefined && properties[key] !== null) metadata[key] = properties[key];
+	}
+	return metadata;
+}
+
 /** One export: the core's reading of the note, and what this format and citeproc need. */
 export interface Run extends Reading {
 	/** The filter that clears the bibliography's and the style's paths after citeproc, on disk. */
 	afterCiteproc: string;
-	/** The core's `MARKDOWN_TEMPLATE`, on disk. */
+	/** `MARKDOWN_TEMPLATE`, on disk. */
 	template: string;
 	/** The folder holding Open Sans, on disk. */
 	fonts: string;

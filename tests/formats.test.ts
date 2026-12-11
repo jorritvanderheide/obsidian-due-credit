@@ -4,7 +4,30 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { withFiles } from 'obsidian-citation-core';
-import { pandocArgs, pdfEngineIn, type Format, type Run } from '../src/core/formats';
+import { documentMetadata, MARKDOWN_TEMPLATE, pandocArgs, pdfEngineIn, type Format, type Run } from '../src/core/formats';
+
+describe('documentMetadata', () => {
+	it('takes the title from the heading first, then the property, then the name', () => {
+		expect(documentMetadata({ title: 'Property' }, 'Heading', 'name', false).title).toBe('Heading');
+		expect(documentMetadata({ title: 'Property' }, null, 'name', false).title).toBe('Property');
+		expect(documentMetadata({ title: ' ' }, null, 'name', false).title).toBe('name');
+		expect(documentMetadata(null, null, 'name', false).title).toBe('name');
+	});
+
+	it('passes on only the keys pandoc uses, so vault metadata stays out of the file', () => {
+		const metadata = documentMetadata({ tags: ['secret'], reading: 'queued', lang: 'nl', author: ['A', 'B'] }, 'T', 'n', false);
+		expect(metadata).toEqual({ title: 'T', 'reference-section-title': 'References', lang: 'nl', author: ['A', 'B'] });
+	});
+
+	it('lets a note head its references in its own language', () => {
+		expect(documentMetadata({ 'reference-section-title': 'Bronnen' }, null, 'n', false)['reference-section-title']).toBe('Bronnen');
+	});
+
+	it('heads the list Bibliography under a style that cites in footnotes', () => {
+		expect(documentMetadata(null, null, 'n', true)['reference-section-title']).toBe('Bibliography');
+		expect(documentMetadata({ 'reference-section-title': 'Bronnen' }, null, 'n', true)['reference-section-title']).toBe('Bronnen');
+	});
+});
 
 describe('pdfEngineIn', () => {
 	it('reads the engine your arguments name, the last one, by its name', () => {
@@ -139,12 +162,24 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 /** A note exported as Due Credit exports it, with the core's filters and font written out as for an export, read back from `name`. */
 function exported(format: Format, input: string, name: string, own: Partial<Run> = {}): Promise<Buffer> {
 	const output = join(dir, name);
-	return withFiles({ metadata: {}, citationKeys: {} }, async (files) => {
-		const args = pandocArgs(format, { ...files, bibliography: bib, csl: null, hardLineBreaks: false, referenceDoc: null, extra: [], resourcePath: dir, output, ...own });
+	return withFiles({ metadata: {}, citationKeys: {} }, { 'markdown.template': MARKDOWN_TEMPLATE }, async (files) => {
+		const args = pandocArgs(format, { ...files, template: files['markdown.template'], bibliography: bib, csl: null, hardLineBreaks: false, referenceDoc: null, extra: [], resourcePath: dir, output, ...own });
 		execFileSync('pandoc', args, { input, stdio: ['pipe', 'pipe', 'ignore'] });
 		return readFileSync(output);
 	});
 }
+
+describe.skipIf(!installed())('a Markdown export', () => {
+	it('has the title on top as a heading, from the template, and the citation formatted', async () => {
+		const output = join(dir, 'titled.md');
+		// The title as `prepare` hands it over: lifted out of the body, into the metadata.
+		await withFiles({ metadata: { title: 'On archives' }, citationKeys: {} }, { 'markdown.template': MARKDOWN_TEMPLATE }, async (files) => {
+			const args = pandocArgs('md', { ...files, template: files['markdown.template'], bibliography: bib, csl: null, hardLineBreaks: false, referenceDoc: null, extra: [], resourcePath: dir, output });
+			execFileSync('pandoc', args, { input: 'As shown [[a]].\n', stdio: ['pipe', 'pipe', 'ignore'] });
+		});
+		expect(readFileSync(output, 'utf8').replace(/\r\n/g, '\n')).toMatch(/^# On archives\n\nAs shown \(A 2024\)\./);
+	});
+});
 
 describe.skipIf(!installed())('a Word template', () => {
 	it('is taken for a Word export', async () => {
