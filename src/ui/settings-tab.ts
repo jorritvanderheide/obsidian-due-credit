@@ -187,6 +187,11 @@ export class SettingsTab extends PluginSettingTab {
 						control: { type: 'toggle', key: 'citeOnAt' },
 					},
 					{
+						name: 'Show citations as they read',
+						desc: 'In Live Preview and Reading view, a link to a paper shows as its citation, like (Jacobs, 2024), the way an export writes it in your citation style. Your Pandoc arguments aren’t used for this. Under a footnote style it shows the footnote’s number, and hovering shows the footnote. Your note keeps the link. Put the cursor on a citation to see the link and change it. It uses pandoc, so a citation you change shows its new words a moment after you stop typing.',
+						control: { type: 'toggle', key: 'showCitations' },
+					},
+					{
 						name: 'Citation key property',
 						desc: 'The property that holds a paper note’s citation key. A link to a note with one cites that key, whatever the note is called. When Better BibTeX changes a key, your links keep working once the property has the new one, and until then the check before an export lists the link. A paper note without the property isn’t checked. Paper Trail writes citekey.' + this.status.keyProperty,
 						control: { type: 'text', key: 'keyProperty', placeholder: 'citekey' },

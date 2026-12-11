@@ -57,6 +57,11 @@ export interface Settings {
 	 * writes `@` for other things, like handles or pandoc's own `@key`.
 	 */
 	citeOnAt: boolean;
+	/**
+	 * Whether a citation shows the way it reads, like (Jacobs, 2024), in Live
+	 * Preview and Reading view. Only shown: the note keeps its links.
+	 */
+	showCitations: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -69,6 +74,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	referenceDoc: '',
 	extraArgs: '',
 	citeOnAt: true,
+	showCitations: true,
 };
 
 function text(value: unknown): string | undefined {
@@ -101,6 +107,7 @@ export function loadSettings(data: unknown): Settings {
 		referenceDoc: optional('referenceDoc'),
 		extraArgs: optional('extraArgs'),
 		citeOnAt: typeof saved.citeOnAt === 'boolean' ? saved.citeOnAt : DEFAULT_SETTINGS.citeOnAt,
+		showCitations: typeof saved.showCitations === 'boolean' ? saved.showCitations : DEFAULT_SETTINGS.showCitations,
 	};
 }
 
@@ -111,4 +118,14 @@ export function loadSettings(data: unknown): Settings {
  */
 export function startFolder(settings: Settings, exists: (folder: string) => boolean, documents: string): string {
 	return settings.lastFolder !== '' && exists(settings.lastFolder) ? settings.lastFolder : documents;
+}
+
+/**
+ * The settings that change what Show citations as they read shows, in one
+ * string to compare: pandoc, the bibliography, the key property, the style and
+ * the switch itself. The folder an export saves doesn't.
+ */
+export function citationSettings(settings: Settings): string {
+	const { pandocPath, bibliography, keyProperty, csl, showCitations } = settings;
+	return JSON.stringify([pandocPath, bibliography, keyProperty, csl, showCitations]);
 }

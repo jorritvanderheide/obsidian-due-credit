@@ -215,6 +215,49 @@ Export Library…, pick the format Better BibTeX, tick Keep updated, and save
 it over the file the message names. Once the papers are in it, they show up
 in the picker.
 
+### "Due Credit can't show your citations as they read, so they show as links. …"
+
+**Show citations as they read** runs pandoc with your bibliography and
+citation style, the way an export does, and pandoc stopped with an error. The
+rest of the message says what, in the same words an export would use, and the
+answer in this FAQ for those words fixes both. Once it's fixed, the citations
+show the next time you open the note, or type or click in it, half a minute
+after the error at the earliest. If you'd rather
+see the links, turn off Settings → Due Credit → **Show citations as they
+read**.
+
+When citations show as links without a message, look in Settings → Due
+Credit. A bibliography or pandoc that can't be found is said there, and not
+again in a message.
+
+### Two citations next to each other show in two pairs of brackets
+
+In your note, `[[marsh2024]]; [[okafor2019]]` shows as (Marsh, 2024);
+(Okafor, 2019), each link with its own words. An export puts them in one pair
+of brackets, as (Marsh, 2024; Okafor, 2019). The export is right, and only
+what the note shows differs.
+
+### A citation shows as grey empty brackets, ( )
+
+Your citation style prints nothing for that citation. MLA does this for a
+citation that leaves the author out and has no page, like
+`[[baumer2011|-baumer2011]]`: MLA cites by author and page, and your sentence
+already names the author. An export prints nothing there either, and the paper
+is still in the list of works cited. Hover over the brackets to see which paper it
+is. To print something, add a page, as in `[[baumer2011|-baumer2011, p. 4]]`,
+which gives (4). Or leave out the `-`.
+
+### Under a footnote style, my footnotes show other numbers than I wrote
+
+Due Credit numbers citations the way an export does, with your own footnotes
+counted in, and gives your footnotes the export's numbers too. So a note with
+a citation and then `[^1]` shows them as [1] and [2], as the export does. Put
+the cursor on a footnote to see what you wrote. A footnote written in place,
+`^[…]`, keeps Obsidian's look in Live Preview, and counts all the same.
+
+A citation written as pandoc's own `[@key]` isn't counted. After one, the
+numbers in the note are one lower than in the export.
+
 ### My citation came out as "((Marsh 2024))"
 
 Don't put your own parentheses around a citation, because the export adds

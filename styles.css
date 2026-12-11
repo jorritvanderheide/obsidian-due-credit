@@ -1,0 +1,28 @@
+/* Due Credit: a citation your citation style prints nothing for, shown as grey empty brackets. */
+.due-credit-silent {
+	color: var(--text-faint);
+	font-size: 0.85em;
+}
+
+/*
+ * Due Credit: a citation that's a footnote, in source mode, raised and grey the
+ * way Obsidian shows a footnote reference there, [^1]. Obsidian's colours for
+ * the link's parts are put aside, and its size is set once.
+ */
+.due-credit-source-footnote {
+	position: relative;
+	top: -0.2em;
+	vertical-align: text-top;
+	font-size: var(--font-smallest);
+}
+
+.due-credit-source-footnote,
+.cm-s-obsidian .due-credit-source-footnote span,
+.cm-s-obsidian span .due-credit-source-footnote {
+	color: var(--text-muted);
+	text-decoration: none;
+}
+
+.due-credit-source-footnote span {
+	font-size: inherit;
+}

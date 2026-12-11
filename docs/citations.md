@@ -171,6 +171,97 @@ nothing else in it. All of these are in the core's `core/writing.ts`, which
 reads the locator words from the same list as the filter: `LOCATOR_TERMS`,
 held to the filter's by a test.
 
+## Showing them
+
+With **Show citations as they read** on, Live Preview and Reading view draw a
+link that cites as its citation, in the words an export gives it:
+`[[jacobs2024]]` as (Jacobs & Marsh, 2024) under APA, and as its footnote's
+number under a footnote style. Nothing is written in the vault: the note keeps
+the link, and the export reads the link.
+
+- **Pandoc makes the words.** `CitationRenderer`
+  (`src/commands/render-citations.ts`) runs the export's own steps on a
+  document of the note's links, each a paragraph of its own and in the note's
+  order (`citationsDocument`): `prepare`, the filter, citeproc and
+  `after-citeproc.lua`, with the bibliography and the style as an export has
+  them, the note's own `csl` and `lang`, and no reference list. Pandoc arguments
+  don't come along. `shownCitations` reads each paragraph back from pandoc's
+  JSON: a citation's words, or null for a link that came back as words. So
+  which links cite and how a label is read are the filter's, and nothing
+  repeats them.
+- **Footnote styles.** Under a footnote style pandoc makes each citation a
+  footnote (`Shown.footnote`), and the note shows its number, with the
+  footnote's words on hover. `footnoteNumbers` counts them as an export
+  does: your `[^id]` and `^[…]` footnotes and the citations', in order.
+  Citations the filter puts together share a number, and so does a
+  citation's footnote and one of yours that `after-citeproc.lua` joins: only
+  a stop or nothing between them, and for yours before a citation, no stop
+  after the citation, past which citeproc would move its footnote. A citation
+  in a footnote of yours has no number, and shows its words. A reference to
+  a footnote that isn't defined stays words, as in an export, and pandoc's
+  own `[@key]` isn't counted. A citation's number is drawn the way Obsidian
+  draws a footnote, `[3]`: in Reading view inside a `sup.footnote-ref`, and
+  in Live Preview with the classes of its `[^1]`, `cm-footref
+  cm-hmd-barelink`. Your own footnotes get the export's numbers too
+  (`OwnFootnote`). In Reading view that's each `sup.footnote-ref` Obsidian
+  drew, in order, when a section has as many as the note refers to there,
+  and each item of the list at the end, by where the note first refers to it
+  (`listNumbers`). In Live Preview each `[^id]` is drawn as `[n]` until the
+  cursor is on it. One written in place, `^[…]`, is left as Obsidian draws
+  it, since its words would be hidden. In source mode a citation that's a
+  footnote stays as written, raised and grey like Obsidian's `[^1]` there
+  (`.due-credit-source-footnote`). The rules were checked against real
+  exports under Chicago notes. They repeat what the filter and
+  `after-citeproc.lua` do, so a change there changes them too. Where they
+  still differ: a citation in an indented code block, in inline math, or in
+  a table cell next to a footnote of yours, which the note counts
+  differently from pandoc, and a citation in an embedded note, which only
+  the export counts.
+- **A citation with no words.** A style can print nothing for a citation, as
+  MLA does for one without the author or a page, since the sentence names the
+  author. `shownCitations` keeps it, with empty words and its key, and it
+  shows as grey empty brackets, `( )` (`styles.css`), whose tooltip names the paper
+  (`silentHint`).
+- **Which links.** `noteLinks` finds the wikilinks and the Markdown links to
+  notes, `[x](a)`, which an export reads as wikilinks, in order. None in code,
+  in a comment, in the properties or as an embed: `proseOnly` blanks what an
+  export leaves out, place for place. Neighbouring citations are drawn one by
+  one, where an export puts `[[a]]; [[b]]` in one pair of brackets. A
+  citation in a note embedded here counts in an export's footnote numbers
+  and not in the note's.
+- **When.** `core/render-state.ts` decides, for each note. A note renders when
+  it's first drawn, and again half a second after its links stop changing.
+  An answer that's out of date stays on screen until a newer one comes, so a
+  citation never flashes back to its link (`shownFor`). Every note's answers
+  go out of date after a change to a setting a citation's words depend on
+  (`citationSettings`, a second after typing in it stops), to the
+  bibliography, or to a note's citation key property, read for every note
+  when Obsidian starts. A note's own go out of date after a change to its
+  `csl` or `lang` (`citationProperties`), and no other property. A note keeps
+  three answers, so Live Preview's text and Reading view's, which differ
+  until the note is saved, don't take turns asking. A run that finishes after
+  a newer one, or after everything went out of date, is dropped. A
+  renamed note keeps what's known about it, and a deleted paper note makes
+  every note ask again.
+- **In Live Preview** the whole link is replaced, and comes back as written
+  while the cursor or a selection touches it (`underCursor`). A click opens it
+  with `openLinkText` and a hover asks for Obsidian's page preview, as on a
+  link. While you type, the links move with the text, and the note is read for
+  links again once typing stops for 300 ms, since a long chapter takes a
+  while to read. The editor of a table's cell, which holds only part of the
+  note, draws nothing.
+- **In Reading view** the rendered link keeps working as a link and only its
+  words change. The whole note renders, and a section's links are matched to
+  the ones Obsidian drew, in order, by target (`matchDrawn`). A section
+  Obsidian gives no source for, and a link inside an embedded note, is left
+  as it is. Reading view draws again when a note's answers go out of date,
+  and Obsidian draws it again when the note is saved.
+
+When a setting is wrong or there's no pandoc, links show as links, without a
+notice, since the settings tab says so already. When pandoc runs and fails, a
+notice says why, once. Either way the note tries again when it's next drawn,
+half a minute later at the earliest.
+
 ## The agreement with Paper Trail
 
 [Paper Trail](https://github.com/jorritvanderheide/obsidian-paper-trail) writes

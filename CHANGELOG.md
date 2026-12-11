@@ -5,6 +5,17 @@ breaking is in [Compatibility](docs/compatibility.md).
 
 ## Unreleased
 
+- **Citations you can read.** In Live Preview and Reading view, a link to a
+  paper now shows as its citation, like (Jacobs, 2024), the way an export
+  writes it in your citation style. Under a footnote style it shows the
+  footnote's number, `[2]`, the way Obsidian shows a footnote, counted the
+  way the export counts them, and hovering shows the footnote. Your own
+  footnotes get the export's numbers too. In source mode such a citation
+  stays as written, raised and grey like a footnote. Your note keeps the link
+  as it is. A citation your style prints nothing for, as MLA does without the
+  author or a page, shows as grey empty brackets, ( ). Put the cursor on a
+  citation to see the link and change it. To see the links as before, turn
+  off Settings → Due Credit → **Show citations as they read**.
 - **Shift+Enter** in the list that opens after `@` writes the citation
   without the author, so you no longer have to go back and type `-@`. After
   `-@`, Shift+Enter puts the author back. Shift+click does the same.

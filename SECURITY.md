@@ -25,20 +25,28 @@ Due Credit does only a few things:
   version, and the settings tab asks too, to say which pandoc it found. With
   Pandoc arguments set, it asks pandoc which files they would read
   (`--dump-args`).
+- With Show citations as they read on, it runs pandoc on the links of a note
+  you have open, in any view, with your bibliography and citation style: when
+  the note opens, a moment after a link changes, and after a change to the
+  bibliography, a setting or a citation key. It asks pandoc for its version
+  first, and again after a setting changes or a run fails.
 - It reads that note, the notes it embeds, the citation keys of the notes it
   links to, your bibliography and any under Pandoc arguments, your citation
   style and Word template or the ones a note's `csl` and `reference-doc`
   properties name, whether strict line breaks are on in your vault's settings, and the folders
   on your PATH, and on a Mac the folders its installers use, to find pandoc,
   and xelatex or typst for a PDF. Insert citation and typing
-  `@` read the citation key property of your notes. The settings tab reads
+  `@` read the citation key property of your notes. Showing citations as
+  they read reads your bibliography and citation style, the note's `csl` and
+  `lang` properties, and the citation key property of every note, once when
+  Obsidian starts and again for each note that changes, to notice a new key. The settings tab reads
   the properties of every note, your bibliography to count its works, and
   every style file in Zotero's styles folder, for the names in its list of
   citation styles.
 - It writes the file you pick in the save dialog, never inside your vault,
   and a citation at the cursor when you insert or change one. For each
-  export, it writes the files pandoc needs to a temporary folder and removes
-  them afterwards.
+  export, and each run that shows citations as they read, it writes the files
+  pandoc needs to a temporary folder and removes them afterwards.
 - It stores its settings in its own `data.json`, including the folder your
   last export went to.
 - It never connects to the internet.

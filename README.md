@@ -182,6 +182,15 @@ If you want to work on the plugin, or use its pandoc filter on its own:
   Escape keeps what you typed. Shift+Enter writes it without the author, as
   typing `-@marsh` does, and `@marsh#12` gives page 12. An `@` inside a word,
   like an email address, or in code opens nothing.
+- **Citations you can read** - In Live Preview and Reading view, `[[jacobs2024]]`
+  shows as (Jacobs, 2024), in your **Citation style**, the way an export writes
+  it. Under a footnote style it shows the footnote's number, `[2]`, the way
+  Obsidian shows a footnote, and hovering shows the footnote. Your own
+  footnotes get the export's numbers too. In source mode such a citation
+  stays as written, raised and grey like a footnote. The note keeps the link,
+  and putting the cursor on it shows the link again, to change it. A citation
+  your style prints nothing for, as MLA does without the author or a page,
+  shows as grey empty brackets, ( ).
 - **Page numbers without retyping** - **Add page to citation** adds a page to
   a link you already wrote.
 - **The author named in your sentence** - **Toggle author in citation** leaves
@@ -397,6 +406,7 @@ its tab, so you can export a note without opening it.
 | **Bibliography** | `Literature/library.bib` | The `.bib` file that Better BibTeX's auto-export keeps up to date. A link to one of its keys, like `[[marsh2024]]`, exports as a citation, and any other link as its text. The file can be in your vault, or outside it with a full path, like `C:\Users\you\Zotero\library.bib`, or one starting with `~`. Leave it empty to export without citations. |
 | **Citation style** | Chicago author-date (pandoc's own) | The styles Zotero has installed, by the names Zotero shows. To add one, install it in Zotero under Settings → Cite. For a `.csl` file Zotero doesn't have, choose **Another .csl file…** and pick it. A note with a `csl` property uses that style instead, and it can also name a `.csl` file. |
 | **Cite with @** | On | Type `@` in a note, and a list of your papers opens to cite one from. Turn it off if you write `@` for other things, like handles. **Insert citation** works either way. |
+| **Show citations as they read** | On | In Live Preview and Reading view, a link to a paper shows as its citation, like (Jacobs, 2024), the way an export writes it in your **Citation style**. Your **Pandoc arguments** aren't used for this. Under a footnote style it shows the footnote's number, and hovering shows the footnote. Your note keeps the link. Put the cursor on a citation to see the link and change it. It uses pandoc, so a citation you change shows its new words a moment after you stop typing. |
 | **Citation key property** | `citekey` | The property that holds a paper note's citation key. A link to a note with one cites that key, whatever the note is called. When Better BibTeX changes a key, your links keep working once the property has the new one, and until then the check before an export lists the link. A paper note without the property isn't checked. Paper Trail writes `citekey`. |
 
 **Exports**
@@ -477,10 +487,13 @@ doesn't send anything anywhere.
 
 - **Notes:** The note you export, the notes it embeds, and the citation keys
   of the notes it links to. For **Insert citation** and `@`, the citation key property of your notes,
-  to link to a paper's note.
+  to link to a paper's note. To show a citation as it reads, the note's `csl`
+  and `lang` properties, and the citation key property of every note: once
+  when Obsidian starts, and again for each note that changes, to notice a new
+  key.
 - **Bibliography:** The `.bib` file you set in **Bibliography**, when you
-  export, when you insert a citation, while you search for one after `@`, and
-  for the settings, to say how many works it holds. Due Credit and pandoc also read any `--bibliography` in **Pandoc
+  export, when you insert a citation, while you search for one after `@`, to show
+  citations as they read, and for the settings, to say how many works it holds. Due Credit and pandoc also read any `--bibliography` in **Pandoc
   arguments** when you export.
 - **Citation style:** The one you chose from Zotero's styles folder
   (`~/Zotero/styles`), or the `.csl` file you picked with **Another .csl
@@ -516,6 +529,12 @@ at the cursor. It never writes anywhere else in your vault.
   properties, the citation keys of the paper notes it links to, and the
   report of the check before the export go in a temporary folder. They're
   removed afterwards.
+  To show citations as they read, each run of pandoc gets a temporary folder
+  of its own with the same filters, without the font, and a file with the
+  note's `lang`, the citation keys of the notes it links to and every key in
+  your bibliography. Pandoc's answer is written there too. The folder is
+  removed when the run is done. The note's links go to pandoc directly, and
+  aren't written to a file.
 
 ### 11.3 What it stores
 
@@ -532,6 +551,11 @@ at the cursor. It never writes anywhere else in your vault.
   settings tab does too, to say which pandoc it found: when Obsidian starts,
   after you change a setting, and when you close the settings. With **Pandoc arguments**
   set, it also asks pandoc which files they would read (`pandoc --dump-args`).
+  With **Show citations as they read** on, pandoc also runs on the links of a
+  note you have open, in any view, with your bibliography and citation style:
+  when the note opens, a moment after you change a link, and after a change
+  to the bibliography, a setting or a citation key. Due Credit asks for its
+  version first, and again after you change a setting or a run fails.
   Pandoc can read and write anything you can.
 
 Nothing else runs.

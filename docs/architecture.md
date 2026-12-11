@@ -21,13 +21,17 @@ and your Pandoc arguments. The rest wires the two to Obsidian.
 | `src/core/inputs.ts` | What an export uses (`exportInputs`): the bibliography, the note's or the settings' style and Word template, your Pandoc arguments and the PDF engine, or what's wrong. `bibliographyProblem` is the one check of the bibliography the export, Insert citation and the settings tab share. Pure, with a test named after it. |
 | `src/core/formats.ts` | The three formats (`FORMATS`), the metadata a document gets (`documentMetadata`, only the properties in `DOCUMENT_KEYS`), the Markdown export's template (`MARKDOWN_TEMPLATE`, which `withFiles` writes as one of Due Credit's own files), and pandoc's arguments for each format (`pandocArgs`): the core's reading of a note (`readingArgs`), then the format, your arguments and citeproc (`citingArgs`). A PDF gets xelatex or typst, Open Sans, A4 and left-aligned text, and an engine or font of yours wins. Pure, with a test named after it; its last tests make a Word file and PDFs through a real pandoc. |
 | `src/core/works.ts` | The order an `@` search offers works in (`orderWorks`): a whole key first, then keys that start with it, then the best matches. Pure, with a test named after it. |
+| `src/core/citation-text.ts` | Citations shown as they read: the links in a note that could cite (`noteLinks`), the document pandoc makes their words from (`citationsDocument`), reading its answer back (`shownCitations`), the footnote numbers under a footnote style (`footnoteNumbers`), and which drawn link is which in Reading view (`matchDrawn`). Pure, with a test named after it. |
+| `src/core/render-state.ts` | When Show citations as they read asks pandoc again for a note, and what it shows meanwhile: the answers kept per note (`toAsk`, `answered`, `outdated`, `shownFor`), and which properties change a citation (`citationProperties`). Pure, with a test named after it. |
 | `src/core/arguments.ts` | Your Pandoc arguments: read from the setting (`splitArgs`), kept from changing what Due Credit decides (`refused`), without the LaTeX citation commands 1.x used (`withoutCitationCommands`), and a word pandoc would read in place of the note (`inputFiles`). Pure, with a test named after it; one test runs pandoc for its list of options. |
 | `src/commands/export.ts` | The export: checks the settings and the note's own style and template, finds pandoc and the PDF engine, prepares the note, has pandoc check its citations, asks where to save, runs pandoc, reports back. |
 | `src/commands/cite.ts` | Insert citation, Add page to citation and Toggle author in citation: the bibliography's works, read again only when the file changed, and the paper's note to link to. Also the works and the link for the `@` suggestions. |
-| `src/ui/` | The confirmation dialog, the settings tab, the citation picker (`citation-picker.ts`), the suggestions after `@` (`citation-suggest.ts`) and the page question (`prompt.ts`). |
+| `src/commands/render-citations.ts` | Pandoc run on a note's links the way an export runs it, for Show citations as they read: the answers per note, as `core/render-state.ts` says, and when to tell the editors and Reading view to draw again. |
+| `src/ui/` | The confirmation dialog, the settings tab, the citation picker (`citation-picker.ts`), the suggestions after `@` (`citation-suggest.ts`), citations shown as they read in Live Preview and Reading view (`shown-citations.ts`) and the page question (`prompt.ts`). |
 | `src/context.ts` | What a command gets from the plugin: the app, the settings and a way to save them, and nothing else. |
-| `src/main.ts` | Registers the six commands, the `@` suggestions and the file menu items. |
+| `src/main.ts` | Registers the commands, the `@` suggestions, the file menu items, and the editor extension and Reading view processor for citations shown as they read, with the vault events they need. |
 | `src/modules.d.ts` | What esbuild bundles from the core, and the part of Electron used here. |
+| `styles.css` | The grey empty brackets for a citation your style prints nothing for, and the raised grey look of a citation that's a footnote in source mode. |
 
 ### The core
 
@@ -130,3 +134,11 @@ it can't find. A `mainfont` of your own replaces it.
 **Whether a style uses footnotes:** `noteStyle` in `core/document.ts`, and
 `note_style` in `after-citeproc.lua`. Both are in the core. Change one side and
 the other follows. What is a citation is written once, in the filter.
+
+**How an export numbers footnotes:** under a footnote style, which citations
+the filter puts together and which footnotes `after-citeproc.lua` joins are
+read again by `footnoteNumbers` in `src/core/citation-text.ts`, to show the
+export's numbers in the note. Only what the note shows depends on it, never
+an export. The tests in `tests/citation-text.test.ts` hold what a real export
+gave. Change the filter's grouping or `after-citeproc.lua`'s joining, and
+`footnoteNumbers` follows.

@@ -1,0 +1,266 @@
+import { describe, expect, it } from 'vitest';
+import { citationsDocument, footnoteNumbers, lineStarts, listNumbers, matchDrawn, noteLinks, proseOnly, plainText, shownCitations, shownNow, silentHint, underCursor } from '../src/core/citation-text';
+
+const str = (c: string) => ({ t: 'Str', c });
+const space = { t: 'Space' };
+const words = (text: string) => text.split(' ').flatMap((word, i) => (i === 0 ? [str(word)] : [space, str(word)]));
+const cite = (inlines: unknown[], key = 'a') => ({ t: 'Cite', c: [[{ citationId: key }], inlines] });
+const para = (...inlines: unknown[]) => ({ t: 'Para', c: inlines });
+
+describe('noteLinks', () => {
+	it('finds each wikilink with where it is, its target and its label', () => {
+		const text = 'As [[a]] and [[b|see b, p. 4]] say.';
+		expect(noteLinks(text)).toEqual([
+			{ from: 3, to: 8, target: 'a', label: null },
+			{ from: 13, to: 30, target: 'b', label: 'see b, p. 4' },
+		]);
+		expect(text.slice(13, 30)).toBe('[[b|see b, p. 4]]');
+	});
+
+	it('leaves embeds, code and the properties alone', () => {
+		const text = '---\nsource: "[[a]]"\n---\n![[a]] `[[a]]` [[b]]\n```\n[[a]]\n```\n';
+		const found = noteLinks(text);
+		expect(found.map((link) => link.target)).toEqual(['b']);
+		expect(text.slice(found[0]!.from, found[0]!.to)).toBe('[[b]]');
+	});
+
+	it('reads a section, without properties, when told it is one', () => {
+		expect(noteLinks('---\n[[a]]\n---', false).map((link) => link.target)).toEqual(['a']);
+	});
+
+	it('takes no link across a line break, which Obsidian does not either', () => {
+		expect(noteLinks('[[a|see\nb]] [[c]]').map((link) => link.target)).toEqual(['c']);
+	});
+});
+
+describe('citationsDocument', () => {
+	it('puts each link in a paragraph of its own, in order', () => {
+		expect(citationsDocument(['[[a]]', '[[b|-b, p. 4]]'])).toBe('[[a]]\n\n[[b|-b, p. 4]]\n');
+	});
+});
+
+describe('plainText', () => {
+	it('reads words, spaces and emphasis as text', () => {
+		expect(plainText([str('See'), space, { t: 'Emph', c: words('Situated Knowing') }, str(',')])).toBe('See Situated Knowing,');
+	});
+
+	it('keeps quotes, and the words in a span or a footnote', () => {
+		expect(plainText([{ t: 'Quoted', c: [{ t: 'DoubleQuote' }, words('The Crisis')] }])).toBe('“The Crisis”');
+		expect(plainText([{ t: 'Span', c: [['', [], []], [str('“'), str('The'), str('”')]] }])).toBe('“The”');
+		expect(plainText([{ t: 'Note', c: [para(...words('Jacobs, 12.'))] }])).toBe('Jacobs, 12.');
+	});
+
+	it('reads what is not pandoc JSON as nothing', () => {
+		expect(plainText(null)).toBe('');
+		expect(plainText([{ c: 'no type' }, 3])).toBe('');
+	});
+});
+
+describe('shownCitations', () => {
+	it('reads each paragraph as the citation of one link, or null for one that is words', () => {
+		const json = {
+			blocks: [para(cite(words('(Jacobs & Marsh, 2024)'), 'jacobs2024')), para(...words('My idea')), para(cite([{ t: 'Note', c: [para(...words('Okafor, Situated Knowing, 12.'))] }], 'okafor2019'))],
+		};
+		expect(shownCitations(json, 3)).toEqual([{ text: '(Jacobs & Marsh, 2024)', key: 'jacobs2024', footnote: false }, null, { text: 'Okafor, Situated Knowing, 12.', key: 'okafor2019', footnote: true }]);
+	});
+
+	it('keeps a citation the style prints nothing for, with no words', () => {
+		expect(shownCitations({ blocks: [para(cite([], 'baumer2011'))] }, 1)).toEqual([{ text: '', key: 'baumer2011', footnote: false }]);
+	});
+
+	it('gives nothing when the paragraphs and the links do not match one to one', () => {
+		expect(shownCitations({ blocks: [para(cite(words('(A, 2024)')))] }, 2)).toBeNull();
+		expect(shownCitations(null, 0)).toEqual([]);
+	});
+});
+
+describe('shownNow', () => {
+	const a1 = { text: 'A1', key: 'a', footnote: false };
+	const a2 = { text: 'A2', key: 'a', footnote: false };
+	const rendered = { written: ['[[a]]', '[[b]]', '[[a]]'], shown: [a1, null, a2] };
+
+	it('shows nothing before pandoc has run', () => {
+		expect(shownNow(undefined, ['[[a]]'])).toEqual([null]);
+	});
+
+	it('shows what pandoc made while the links are as they were', () => {
+		expect(shownNow(rendered, ['[[a]]', '[[b]]', '[[a]]'])).toEqual([a1, null, a2]);
+	});
+
+	it('takes the words of a link written the same way once they change, and nothing for a new one', () => {
+		expect(shownNow(rendered, ['[[c]]', '[[a]]', '[[b]]'])).toEqual([null, a1, null]);
+	});
+});
+
+describe('silentHint', () => {
+	it('names the paper, and says the style prints nothing for it', () => {
+		const entry = { key: 'baumer2011', names: ['Baumer', 'Silberman'], more: false, year: '2011', title: 'When the Implication Is Not to Design' };
+		expect(silentHint('baumer2011', entry)).toBe('Baumer and Silberman 2011, When the Implication Is Not to Design. Your citation style prints nothing for this citation here.');
+		expect(silentHint('baumer2011', undefined)).toBe('baumer2011. Your citation style prints nothing for this citation here.');
+	});
+});
+
+describe('matchDrawn', () => {
+	const links = noteLinks('[[a]] then [[b#p. 4|b, p. 4]] and [[a\\|see a]] again');
+
+	it('matches each drawn link to the next one in the text with its target', () => {
+		expect(matchDrawn(['a', 'b#p. 4', 'a'], links)).toEqual([0, 1, 2]);
+	});
+
+	it('gives -1 for a drawn link the text does not have, and goes on after it', () => {
+		expect(matchDrawn(['a', 'Other', 'b#p. 4'], links)).toEqual([0, -1, 1]);
+	});
+});
+
+describe('underCursor', () => {
+	it('counts the cursor at either end of the link, and a selection over it', () => {
+		const link = { from: 10, to: 15 };
+		expect(underCursor([{ from: 10, to: 10 }], link)).toBe(true);
+		expect(underCursor([{ from: 15, to: 15 }], link)).toBe(true);
+		expect(underCursor([{ from: 2, to: 20 }], link)).toBe(true);
+		expect(underCursor([{ from: 9, to: 9 }], link)).toBe(false);
+		expect(underCursor([{ from: 16, to: 16 }], link)).toBe(false);
+	});
+});
+
+describe('footnoteNumbers', () => {
+	/** The numbers for a note where every link that cites is a footnote, and `[[x]]` is a link that doesn't cite. */
+	const numbered = (text: string) => {
+		const links = noteLinks(text);
+		return footnoteNumbers(text, links, links.map((link) => link.target !== 'x')).links;
+	};
+
+	it('numbers citations in order', () => {
+		expect(numbered('One [[a]]. Two [[b]]. Not [[x]]. Three [[c]].')).toEqual([1, 2, null, 3]);
+	});
+
+	it('counts your own footnotes, inline ones too, among them', () => {
+		expect(numbered('A claim.[^n] Then [[a]]. Aside^[mine] and [[b]].\n\n[^n]: My note.')).toEqual([2, 4]);
+	});
+
+	it('gives neighbours one number, as the export puts them in one footnote', () => {
+		expect(numbered('As shown [[a]]; [[b]] and [[c]] [[d]], then [[e]], [[f]].')).toEqual([1, 1, 2, 2, 3, 4]);
+	});
+
+	it("shares your footnote's number when only punctuation is between them", () => {
+		expect(numbered('A claim [[a]].[^1] B [[b]][^2]. C[^3][[c]] holds. D[^4]. [[d]].\n\n[^1]: x\n[^2]: x\n[^3]: x\n[^4]: x')).toEqual([1, 2, 3, 5]);
+		// Citeproc moves the citation's footnote past the stop, which then stands between the two.
+		expect(numbered('C[^3][[c]].\n\n[^3]: x')).toEqual([2]);
+	});
+
+	it('keeps two footnotes of yours two, unless a citation joins them', () => {
+		expect(numbered('A[^1][^2] then [[a]][^3][^4] and [[b]].\n\n[^1]: x\n[^2]: x\n[^3]: x\n[^4]: x')).toEqual([3, 4]);
+	});
+
+	it('gives a citation in a footnote of yours no number, and counts nothing in code or the properties', () => {
+		const text = '---\nsee: "[^p]"\n---\nA claim[^1] and `[^c]` then [[b]].\n\n[^1]: As [[a]] says,\n    and [[c]] too.\n\nAfter [[d]].';
+		expect(numbered(text)).toEqual([2, null, null, 3]);
+	});
+});
+
+describe('footnoteNumbers for your own footnotes', () => {
+	const own = (text: string) => {
+		const links = noteLinks(text);
+		return footnoteNumbers(text, links, links.map(() => true)).own.map(({ id, number }) => `${id ?? 'inline'}=${number}`);
+	};
+
+	it('gives each place your note refers to a footnote its number in the export', () => {
+		expect(own('A[^a] then [[x]] and B^[here] and [[y]].[^b] Again[^a].\n\n[^a]: x\n[^b]: x')).toEqual(['a=1', 'inline=3', 'b=4', 'a=5']);
+	});
+
+	it('counts no reference to a footnote that is not defined, which stays as its words', () => {
+		expect(own('A[^gone] then [[x]] and B[^a].\n\n[^a]: x')).toEqual(['a=2']);
+		const links = noteLinks('A[^gone] then [[x]].');
+		expect(footnoteNumbers('A[^gone] then [[x]].', links, [true]).links).toEqual([1]);
+	});
+});
+
+describe('listNumbers', () => {
+	it("numbers each footnote in Obsidian's list once, by where the note first refers to it", () => {
+		const text = 'A[^a] then [[x]] and B^[here] and [[y]].[^b] Again[^a].\n\n[^a]: x\n[^b]: x';
+		const links = noteLinks(text);
+		expect(listNumbers(footnoteNumbers(text, links, [true, true]).own)).toEqual([1, 3, 4]);
+	});
+});
+
+describe('proseOnly', () => {
+	it('blanks what an export leaves out, keeping every place and line break', () => {
+		const text = '---\nk: v\n---\nSee %%[[a]]%% and <!-- [[b]] --> `[[c]]` [[d]].\n%%open\nto the end';
+		const prose = proseOnly(text);
+		expect(prose.length).toBe(text.length);
+		expect(prose.split('\u0000').join('_').replace(/_+/g, '_')).toBe('_\n_\n_\nSee _ and _ _ [[d]].\n_\n_');
+	});
+});
+
+describe('noteLinks, the review cases', () => {
+	it('leaves links in comments out, as an export does', () => {
+		expect(noteLinks('One %%[[a]]%% then <!-- [[b]] --> [[c]].').map((link) => link.target)).toEqual(['c']);
+	});
+
+	it('reads a Markdown link to a note as a link, and not one to the web or a file', () => {
+		const text = 'See [Smith](Literature/smith%202017.md#p.%204) and [site](https://x.org/a), [pdf](a.pdf), ![img](a.md), [[b]].';
+		expect(noteLinks(text).map(({ target, label }) => [target, label])).toEqual([
+			['Literature/smith 2017#p. 4', 'Smith'],
+			['b', null],
+		]);
+	});
+});
+
+describe('footnoteNumbers, the review cases', () => {
+	const numbered = (text: string) => {
+		const links = noteLinks(text);
+		return footnoteNumbers(text, links, links.map(() => true)).links;
+	};
+
+	it('counts no citation in a comment, and none inside a footnote written in place', () => {
+		expect(numbered('One %%[[a]]%% then [[b]].')).toEqual([1]);
+		expect(numbered('Text^[see [[a]]] more [[b]].')).toEqual([null, 2]);
+	});
+
+	it('gives citations with a blank line between them a number each', () => {
+		expect(numbered('End [[a]]\n\n[[b]] argues.')).toEqual([1, 2]);
+		expect(numbered('End [[a]];\n[[b]] argues.')).toEqual([1, 1]);
+		expect(numbered('End [[a]]; ; [[b]].')).toEqual([1, 2]);
+	});
+
+	it('counts a Markdown link that cites, as an export does', () => {
+		expect(numbered('See [here](a) and [[b]].')).toEqual([1, 2]);
+	});
+
+	it('matches a footnote to its definition without regard to capitals, and takes an id with spaces', () => {
+		const text = 'A[^X] then [[a]]. B[^my note] and [[b]].\n\n[^x]: x\n[^my note]: y';
+		expect(numbered(text)).toEqual([2, 4]);
+	});
+});
+
+describe('lineStarts', () => {
+	it('gives where each line starts', () => {
+		expect(lineStarts('ab\n\ncd')).toEqual([0, 3, 4]);
+	});
+});
+
+describe('matchDrawn for Markdown links', () => {
+	it('matches a target Obsidian gives with .md or encoded', () => {
+		const links = noteLinks('[x](Literature/smith%202017.md) and [[a]]');
+		expect(matchDrawn(['Literature/smith 2017.md', 'a'], links)).toEqual([0, 1]);
+	});
+});
+
+describe('footnoteNumbers in quotes and with an ellipsis', () => {
+	const numbered = (text: string) => {
+		const links = noteLinks(text);
+		return footnoteNumbers(text, links, links.map(() => true)).links;
+	};
+
+	it('puts citations together across the lines of a quote or callout, but not across a blank one', () => {
+		expect(numbered('> x [[a]];\n> [[b]] then [[c]].')).toEqual([1, 1, 2]);
+		expect(numbered('> [!note] Callout\n> x [[a]]\n> [[b]].')).toEqual([1, 1]);
+		expect(numbered('> x [[a]]\n>\n> [[b]].')).toEqual([1, 2]);
+	});
+
+	it('joins a citation and your footnote across an ellipsis, as the export does', () => {
+		expect(numbered('A [[a]]...[^1] then [[b]].\n\n[^1]: x')).toEqual([1, 2]);
+		expect(numbered('A [[a]]…[^1] then [[b]].\n\n[^1]: x')).toEqual([1, 2]);
+		expect(numbered('A[^1][[a]]... then [[b]].\n\n[^1]: x')).toEqual([1, 2]);
+	});
+});

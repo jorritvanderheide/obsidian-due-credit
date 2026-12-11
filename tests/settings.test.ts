@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, SETTINGS_VERSION, loadSettings, startFolder } from '../src/core/settings';
+import { DEFAULT_SETTINGS, SETTINGS_VERSION, citationSettings, loadSettings, startFolder } from '../src/core/settings';
 
 describe('loadSettings', () => {
 	it('fills in defaults', () => {
@@ -14,6 +14,7 @@ describe('loadSettings', () => {
 		expect(loadSettings({ pandocPath: ' ', keyProperty: '' })).toMatchObject({ pandocPath: 'pandoc', keyProperty: 'citekey' });
 		expect(loadSettings({ citeOnAt: false }).citeOnAt).toBe(false);
 		expect(loadSettings({ citeOnAt: 'no' }).citeOnAt).toBe(true);
+		expect(loadSettings({ showCitations: false }).showCitations).toBe(false);
 	});
 
 	it('keeps an empty bibliography, style and last folder, where empty is an answer', () => {
@@ -37,8 +38,8 @@ describe('loadSettings', () => {
 // `data.json` as each released version saved it: every key, written whole by
 // `saveData(this.settings)` after a change in the tab or an export. Whenever
 // the stored shape changes, add a fixture named after the last version that
-// wrote the old one, and keep the older fixtures. 1.0.0 to 1.9.1 wrote this
-// shape.
+// wrote the old one, and keep the older fixtures. 1.0.0 to 1.9.1 wrote the
+// first shape, and 2.0.0 to 2.1.0 the second.
 const SAVED = {
 	'1.0.0': {
 		version: 1,
@@ -64,6 +65,17 @@ const SAVED = {
 		referenceDoc: '',
 		extraArgs: '-V papersize=letter',
 	},
+	'2.1.0': {
+		version: 1,
+		pandocPath: 'pandoc',
+		lastFolder: '',
+		bibliography: 'Literature/library.bib',
+		keyProperty: 'citekey',
+		csl: 'apa',
+		referenceDoc: '',
+		extraArgs: '',
+		citeOnAt: false,
+	},
 };
 
 describe('settings saved by a released version', () => {
@@ -78,6 +90,7 @@ describe('settings saved by a released version', () => {
 			referenceDoc: 'Templates/university.docx',
 			extraArgs: '--toc --number-sections',
 			citeOnAt: true,
+			showCitations: true,
 		});
 	});
 
@@ -87,6 +100,10 @@ describe('settings saved by a released version', () => {
 			bibliography: '',
 			extraArgs: '-V papersize=letter',
 		});
+	});
+
+	it('2.1.0 loads with every choice kept, and citations shown as they read', () => {
+		expect(loadSettings(SAVED['2.1.0'])).toEqual({ ...DEFAULT_SETTINGS, csl: 'apa', citeOnAt: false, showCitations: true });
 	});
 });
 
@@ -107,5 +124,14 @@ describe('the style list\'s Another .csl file…', () => {
 	it('never loads as a style, which would leave nothing to pick again', () => {
 		expect(loadSettings({ csl: '<another .csl file>' }).csl).toBe('');
 		expect(loadSettings({ csl: '/home/a/styles/journal.csl' }).csl).toBe('/home/a/styles/journal.csl');
+	});
+});
+
+describe('citationSettings', () => {
+	it('changes with what a shown citation depends on, and not with the last export folder', () => {
+		const settings = loadSettings(null);
+		expect(citationSettings({ ...settings, lastFolder: '/home/a/Out' })).toBe(citationSettings(settings));
+		expect(citationSettings({ ...settings, csl: 'apa' })).not.toBe(citationSettings(settings));
+		expect(citationSettings({ ...settings, keyProperty: 'key' })).not.toBe(citationSettings(settings));
 	});
 });
