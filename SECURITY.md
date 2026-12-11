@@ -32,8 +32,9 @@ Due Credit does only a few things:
   on your PATH, and on a Mac the folders its installers use, to find pandoc,
   and xelatex or typst for a PDF. Insert citation and typing
   `@` read the citation key property of your notes. The settings tab reads
-  the properties of every note, and the names of the styles in Zotero's
-  styles folder for its list of citation styles.
+  the properties of every note, your bibliography to count its works, and
+  the names of the styles in Zotero's styles folder for its list of citation
+  styles.
 - It writes the file you pick in the save dialog, never inside your vault,
   and a citation at the cursor when you insert or change one. For each
   export, it writes the files pandoc needs to a temporary folder and removes

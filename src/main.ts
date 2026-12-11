@@ -15,13 +15,9 @@ export default class DueCredit extends Plugin {
 		const settingsTab = new SettingsTab(this.app, this);
 		this.addSettingTab(settingsTab);
 		// Obsidian builds the tab when it's added, before the vault is read, and
-		// opening it doesn't build it again: its notes on the key property would
-		// stay what they were before any note was there.
-		this.app.workspace.onLayoutReady(() => {
-			settingsTab.refresh();
-			void settingsTab.findPrograms();
-			void settingsTab.findStyles();
-		});
+		// opening it doesn't build it again: what it says about pandoc, the files
+		// and the notes is worked out once they're there.
+		this.app.workspace.onLayoutReady(() => void settingsTab.refresh());
 
 		for (const format of Object.keys(FORMATS) as Format[]) {
 			this.addCommand({

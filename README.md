@@ -388,24 +388,32 @@ its tab, so you can export a note without opening it.
 | Setting | Default | |
 | --- | --- | --- |
 | **Pandoc** | `pandoc` | Due Credit runs the pandoc you installed, from [pandoc.org/installing](https://pandoc.org/installing.html). If you installed it, this can usually stay `pandoc`. If Due Credit doesn't find it, give its full path, which also works for pandoc's zip file on a computer where you can't install programs. A PDF also needs xelatex, which comes with any TeX distribution, or typst. |
-| **Pandoc arguments** | None | Added to every export, like `--toc`, `--number-sections`, `-V geometry:margin=2.5cm` or `--filter pandoc-crossref`. A filter of yours runs after Due Credit's own and before the citations are formatted. Put quotes around a value with spaces. `~` is your home folder, and a relative path starts from your vault. Due Credit can't pass on an argument that changes where the file goes, how the note is read or the format, and if you add one, it says so here. |
-| **Word template** | Pandoc's own | A Word file with the fonts, headings and margins your university or journal wants, for Word exports to use. It can be in your vault, or outside it with a full path, like `C:\Users\you\Templates\thesis.docx`, or one starting with `~`. Leave it empty for pandoc's default styles. To make one from those, run `pandoc -o reference.docx --print-default-data-file reference.docx` and change the styles in Word. A note with a `reference-doc` property uses that template instead. |
 
 **Citations**
 
 | Setting | Default | |
 | --- | --- | --- |
 | **Bibliography** | `Literature/library.bib` | The `.bib` file that Better BibTeX's auto-export keeps up to date. A link to one of its keys, like `[[marsh2024]]`, exports as a citation, and any other link as its text. The file can be in your vault, or outside it with a full path, like `C:\Users\you\Zotero\library.bib`, or one starting with `~`. Leave it empty to export without citations. |
-| **Citation key property** | `citekey` | The property that holds a paper note's citation key. A link to a note with one cites that key, whatever the note is called. When Better BibTeX changes a key, your links keep working once the property has the new one, and until then the check before an export lists the link. A paper note without the property isn't checked. Paper Trail writes `citekey`. |
 | **Citation style** | Chicago author-date (pandoc's own) | The styles Zotero has installed, by the names Zotero shows. To add one, install it in Zotero under Settings → Cite. A note with a `csl` property uses that style instead, and it can also name a `.csl` file. |
 | **Cite with @** | On | Type `@` in a note, and a list of your papers opens to cite one from. Turn it off if you write `@` for other things, like handles. **Insert citation** works either way. |
+| **Citation key property** | `citekey` | The property that holds a paper note's citation key. A link to a note with one cites that key, whatever the note is called. When Better BibTeX changes a key, your links keep working once the property has the new one, and until then the check before an export lists the link. A paper note without the property isn't checked. Paper Trail writes `citekey`. |
+
+**Exports**
+
+| Setting | Default | |
+| --- | --- | --- |
+| **Word template** | Pandoc's own | A Word file with the fonts, headings and margins your university or journal wants, for Word exports to use. It can be in your vault, or outside it with a full path, like `C:\Users\you\Templates\thesis.docx`, or one starting with `~`. Leave it empty for pandoc's default styles. To make one from those, run `pandoc -o reference.docx --print-default-data-file reference.docx` and change the styles in Word. A note with a `reference-doc` property uses that template instead. |
+| **Pandoc arguments** | None | Added to every export, like `--toc`, `--number-sections`, `-V geometry:margin=2.5cm` or `--filter pandoc-crossref`. A filter of yours runs after Due Credit's own and before the citations are formatted. Put quotes around a value with spaces. `~` is your home folder, and a relative path starts from your vault. Due Credit can't pass on an argument that changes where the file goes, how the note is read or the format, and if you add one, it says so here. |
 
 A setting that has to agree with your vault or your computer says so right
 under it, in the settings: a bibliography, Word template or style that isn't
 there, a bibliography that isn't a `.bib` file, an argument Due Credit can't
 pass on, or a citation key property no note has. Under **Pandoc**, it says
 which pandoc and PDF engine it found, like "Found pandoc 3.13 at
-/usr/bin/pandoc. A PDF goes through xelatex.", or what's wrong.
+/usr/bin/pandoc. A PDF goes through xelatex.", or what's wrong. Under
+**Bibliography**, it says how many works it found, so you know it's the right
+file. The settings look again when you change one, and when you close them,
+so they're up to date the next time you open them.
 
 A second bibliography, like a lab's group library, can go under **Pandoc
 arguments** as `--bibliography=~/Zotero/lab.bib`. Its keys cite, and the check
@@ -470,20 +478,21 @@ doesn't send anything anywhere.
   of the notes it links to. For **Insert citation** and `@`, the citation key property of your notes,
   to link to a paper's note.
 - **Bibliography:** The `.bib` file you set in **Bibliography**, when you
-  export, when you insert a citation, and while you search for one after `@`.
-  Due Credit and pandoc also read any `--bibliography` in **Pandoc
+  export, when you insert a citation, while you search for one after `@`, and
+  for the settings, to say how many works it holds. Due Credit and pandoc also read any `--bibliography` in **Pandoc
   arguments** when you export.
 - **Citation style:** The one you chose from Zotero's styles folder
   (`~/Zotero/styles`), or the `.csl` file a note's `csl` property names.
-  When Obsidian starts and when you close the settings, the name of every
-  style in that folder, for the list under **Citation style**.
+  For the settings, the name of every style in that folder, for the list
+  under **Citation style**.
 - **Word template:** The `.docx` you set, if any, or the one a note's
   `reference-doc` property names.
 - **Obsidian's settings:** Whether strict line breaks are on, from the vault's
   `app.json`.
-- **The settings tab:** The properties of every note, when Obsidian starts
-  and while the tab is open, to say when no note has your **Citation key
-  property**.
+- **The settings tab:** The properties of every note, to say when no note
+  has your **Citation key property**. The settings read this, the
+  bibliography and the styles when Obsidian starts, when you change a
+  setting, and when you close them.
 - **Your PATH:** each folder on it, and on a Mac the folders its installers
   use (`/usr/local/bin`, `/opt/homebrew/bin`, `/Library/TeX/texbin`), for
   pandoc, and for xelatex or typst to make a PDF with.

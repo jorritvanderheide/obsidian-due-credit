@@ -51,10 +51,12 @@ There's no built-in pandoc any more.
 
 The settings tab says under **Pandoc** which pandoc it found, with its
 version, and which PDF engine a PDF goes through when your arguments name
-none, or what's wrong
-(`findPrograms` in `src/ui/settings-tab.ts`). It asks when Obsidian has
-started and after a change to **Pandoc** or **Pandoc arguments**, because it
-runs a program, and not on every rebuild of the tab.
+none, or what's wrong. Under **Bibliography** it says how many works the file
+holds, and under the others what doesn't agree with your computer or vault.
+All of it is worked out together (`refresh` in `src/ui/settings-tab.ts`):
+when Obsidian has read the vault, half a second after a setting changes, and
+when the tab closes, since opening it builds nothing. Only the latest run is
+shown. It runs pandoc, so it isn't done on every rebuild of the tab.
 
 ## Pandoc arguments
 
