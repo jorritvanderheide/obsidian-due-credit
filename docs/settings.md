@@ -11,7 +11,7 @@ The settings shape, defaults and loading are in `src/core/settings.ts`.
 | `lastFolder` | `''` | No export yet: the dialog opens in your Documents folder, as the system knows it. Remembered, not shown in the tab. |
 | `bibliography` | `Literature/library.bib` | Export without citations. One `.bib` file. |
 | `keyProperty` | `citekey` | The default |
-| `csl` | `''` | Pandoc's default, Chicago author-date. The tab sets it from a list of Zotero's styles (the core's `styleChoices`), by file name; a path saved before stays a choice. |
+| `csl` | `''` | Pandoc's default, Chicago author-date. The tab sets it from a list of Zotero's styles (the core's `styleChoices`), by file name, or the full path to the `.csl` file picked with **Another .csl file…** (`ANOTHER_STYLE`, never stored itself); a path saved before stays a choice. |
 | `referenceDoc` | `''` | Pandoc's own Word styles |
 | `extraArgs` | `''` | No arguments of your own |
 | `citeOnAt` | `true` | A boolean: whether typing `@` opens the list of works to cite. Anything else saved reads as the default. |
