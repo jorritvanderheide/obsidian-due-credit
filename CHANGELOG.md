@@ -3,7 +3,7 @@
 What changed in each release of Due Credit, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
-## Unreleased
+## 2.2.3
 
 - **Table cells.** A citation in a table cell shows as it reads while you edit
   the cell too. A cell no longer takes the citation of a link with the same
