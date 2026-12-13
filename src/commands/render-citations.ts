@@ -56,7 +56,7 @@ export class CitationRenderer {
 		return this.runs.shownFor(path, written);
 	}
 
-	/** What each link shows, waiting for pandoc when that's out of date, for Reading view, which draws once. */
+	/** What each link shows, waiting for pandoc when that's out of date: for Reading view and for a table or callout Live Preview draws, when first drawn. */
 	async shownWhenReady(path: string, written: string[]): Promise<(Shown | null)[]> {
 		this.checkBibliography();
 		const running = this.running.get(path);

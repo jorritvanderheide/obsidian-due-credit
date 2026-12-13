@@ -52,7 +52,7 @@ export default class DueCredit extends Plugin {
 		this.registerEditorSuggest(new CitationSuggest(this));
 
 		this.registerEditorExtension(shownCitations(this, this.renderer));
-		this.registerMarkdownPostProcessor(showInReading(this, this.renderer));
+		this.registerMarkdownPostProcessor(showInReading(this, this.renderer, (cleanup) => this.register(cleanup)));
 		// Reading view draws a note once, and again when the note is saved: it
 		// draws again here when the note's answers went out of date, as after a
 		// change to the bibliography or a setting.

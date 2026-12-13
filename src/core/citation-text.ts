@@ -572,6 +572,7 @@ export function livePlan(
 	selection: readonly { from: number; to: number }[],
 	textOf: (from: number, to: number) => string,
 	tables: readonly { from: number; to: number }[] = [],
+	options: { footnotesNeedNumbers?: boolean } = {},
 ): { citations: { link: number; look: Look }[]; footnotes: OwnFootnote[] } {
 	// A table is a drawn block in Live Preview, which draws its own citations,
 	// and a cell being edited its own editor: the note's editor never shows a
@@ -581,6 +582,10 @@ export function livePlan(
 	links.forEach((link, i) => {
 		const cited = shown[i];
 		if (cited === null || cited === undefined || inTable(link) || underCursor(selection, link) || textOf(link.from, link.to).includes('\n')) return;
+		// A table cell's editor can't always tell a footnote's number, as while
+		// you type before the note has your change: the link stays as written,
+		// rather than the whole footnote in the cell.
+		if (options.footnotesNeedNumbers && cited.footnote && (numbers[i] ?? null) === null) return;
 		citations.push({ link: i, look: look(cited, numbers[i] ?? null) });
 	});
 	const footnotes = own.filter((ref) => ref.id !== null && !inTable(ref) && !underCursor(selection, ref));
@@ -598,17 +603,17 @@ export function citationMetadata(frontmatter: unknown): Record<string, unknown> 
 	return { ...(typeof lang === 'string' ? { lang } : {}), 'suppress-bibliography': true };
 }
 
+/** Where the lines from `lineStart` to `lineEnd` are in the note. */
+export function linesAt(starts: readonly number[], length: number, lineStart: number, lineEnd: number): { from: number; to: number } {
+	return { from: starts[lineStart] ?? length, to: starts[lineEnd + 1] ?? length };
+}
+
 /**
  * The lines of the block that starts at `from`, as Live Preview draws a table
  * or a callout: down to the line before the next blank one, or the note's end.
  * Obsidian gives a block it draws that way no lines of its own, only where it
  * starts in the editor.
  */
-/** Where the lines from `lineStart` to `lineEnd` are in the note. */
-export function linesAt(starts: readonly number[], length: number, lineStart: number, lineEnd: number): { from: number; to: number } {
-	return { from: starts[lineStart] ?? length, to: starts[lineEnd + 1] ?? length };
-}
-
 export function blockLines(text: string, starts: readonly number[], from: number): { lineStart: number; lineEnd: number } {
 	const lineStart = lineAt(starts, from);
 	let lineEnd = lineStart;
@@ -652,6 +657,8 @@ export function tableCell(text: string, starts: readonly number[], from: number,
 	const lineFrom = starts[line];
 	if (lineFrom === undefined) return null;
 	const lineTo = (starts[line + 1] ?? text.length + 1) - 1;
+	// Past the table's last row there are no cells.
+	if (!text.slice(lineFrom, lineTo).includes('|')) return null;
 	const cell = rowCells(text.slice(lineFrom, lineTo))[column];
 	return cell === undefined ? null : { from: lineFrom + cell.from, to: lineFrom + cell.to };
 }
@@ -670,7 +677,9 @@ export function findCell(text: string, tables: readonly { from: number; to: numb
 		for (const line of text.slice(table.from, table.to).split('\n')) {
 			for (const cell of rowCells(line)) {
 				const source = line.slice(cell.from, cell.to).trim();
-				if (source === wanted || source.replace(/\\\|/g, '|') === wanted) found.push({ from: at + cell.from, to: at + cell.to });
+				// The cell's editor holds a label's `\|` as `|`, and `<br>` as a line break.
+				const shown = line.slice(cell.from, cell.to).replace(/\\\|/g, '|').replace(/<br>/gi, '\n').trim();
+				if (source === wanted || shown === wanted) found.push({ from: at + cell.from, to: at + cell.to });
 			}
 			at += line.length + 1;
 		}
@@ -702,15 +711,38 @@ export function numbersInPart(links: readonly NoteLink[], numbers: readonly (num
 const TABLE_RULE = /^(?=[^\n]*\|)(?=[^\n]*-)[ \t|:-]+$/;
 
 /**
- * Where the note's tables are: a line with a `|`, a line of dashes under it,
- * and the lines with a `|` after them, until one without or a blank line.
+ * Where the note's tables are: a line with a `|` that starts a block, a line
+ * of dashes under it, and the lines with a `|` after them, until one without
+ * or a blank line.
  * Live Preview shows a table as a drawn block, never as its lines.
  */
 export function tableRanges(text: string, starts: readonly number[]): { from: number; to: number }[] {
 	const line = (i: number) => text.slice(starts[i], (starts[i + 1] ?? text.length + 1) - 1);
+	// The properties block's closing line, which a table may follow directly.
+	let propertiesEnd = -1;
+	if (line(0) === '---') {
+		for (let i = 1; i < starts.length; i++) {
+			if (line(i) === '---') {
+				propertiesEnd = i;
+				break;
+			}
+		}
+	}
+	/**
+	 * Whether the line can stand right above a table: as Obsidian has it, a
+	 * blank line, a heading (`# Title`, with a space, or the underline of one),
+	 * or the end of the properties. Any other line makes the table a paragraph.
+	 */
+	const startsBlock = (i: number) => {
+		if (i < 0 || i === propertiesEnd) return true;
+		const above = line(i).trim();
+		if (above === '' || /^#{1,6}(\s|$)/.test(above)) return true;
+		// `===` or `---` under a line of text underlines it as a heading; after a blank line, `---` is a rule.
+		return /^(=+|-+)$/.test(above) && i > 0 && line(i - 1).trim() !== '';
+	};
 	const tables: { from: number; to: number }[] = [];
 	for (let i = 0; i + 1 < starts.length; i++) {
-		if (!line(i).includes('|') || !TABLE_RULE.test(line(i + 1))) continue;
+		if (!line(i).includes('|') || !TABLE_RULE.test(line(i + 1)) || !startsBlock(i - 1)) continue;
 		let end = i + 1;
 		while (end + 1 < starts.length && line(end + 1).includes('|') && line(end + 1).trim() !== '') end++;
 		tables.push({ from: starts[i]!, to: (starts[end + 1] ?? text.length + 1) - 1 });

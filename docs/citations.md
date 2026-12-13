@@ -249,28 +249,39 @@ the link, and the export reads the link.
   preview, as on a link. While you type, the links move with the text, and
   the note is read for links again once typing stops for 300 ms, since a
   long chapter takes a while to read. Which links an edit leaves, and where,
-  is `throughEdit`. The editor of a table cell being edited draws
-  from the note's editor, as under Reading view below.
+  is `throughEdit`. The note's editor leaves a table's lines alone
+  (`tableRanges`), since Live Preview draws a table as a block; a table cell
+  being edited draws from the note's editor, as under Reading view below. A
+  table Obsidian shows as its lines, as while a search marks a match in it,
+  then shows its citations as links.
 - **In Reading view** the rendered link keeps working as a link and only its
   words change. The whole note renders, and a section's links are matched to
-  the ones Obsidian drew, in order, by target (`readingPlan`). Live Preview
-  draws a table or a callout the same way when the cursor is outside it,
-  without its lines: those come from where its editor says the block starts
-  (`blockLines`). Such a block waits for pandoc when it's drawn, also when an
-  editor asked a moment before (`needsAnswer`), and is drawn again when its
-  note's citations change. A table draws each cell on its own, and a cell is
-  only its part of the row (`tableCell`). A cell being edited has an editor
-  of its own, holding only the cell: it shows what the note's editor has for
-  its links, with `|` in a label read as the note's `\|` (`asInTable`), and
-  footnote numbers from the same cell in the note (`numbersInPart`). It asks
-  pandoc nothing. It counts the cursor only once it has focus (`cursorShown`), as
-  Obsidian does: it's made with its cursor at the cell's start, and showing
-  a citation there as its key would widen the cell Obsidian holds at its
-  drawn width, which flashes. A drawn block is drawn at once from the
-  answers there are, then again once pandoc has answered. A section
+  the ones Obsidian drew, in order, by target (`readingPlan`). A section
   Obsidian gives no source for, and a link inside an embedded note, is left
-  as it is. Reading view draws again when a note's answers go out of date,
-  and Obsidian draws it again when the note is saved.
+  as it is. Each section is drawn at once from the answers there are, then
+  again once pandoc has answered, each time from the link as Obsidian drew
+  it. Reading view draws again when a note's answers go out of date, and
+  Obsidian draws it again when the note is saved.
+- **Tables and callouts in Live Preview** are drawn as blocks while the cursor
+  is outside them, the same way, without their lines: those come from where
+  the editor says the block starts (`blockLines`). Such a block waits for
+  pandoc when it's first drawn, also when an editor asked a moment before
+  (`needsAnswer`), and is drawn again from the answers there are when its
+  note's citations change: at once when it's in view, and otherwise once
+  it's back in view, since the editor shows it again without drawing it anew. A table draws each cell on its own, and a cell is
+  only its part of the row (`tableCell`).
+- **A table cell being edited** has an editor of its own, holding only the
+  cell. It shows what the note's editor has for its links, with `|` in a
+  label read as the note's `\|` (`asInTable`), and asks pandoc nothing. Its
+  footnote numbers come from the same cell in the note (`numbersInPart`),
+  found by its row and column once it's on the page, or by its text
+  (`findCell`) before. While you type, its numbers move with the text until
+  the note has your change, and a footnote citation whose number it can't
+  tell stays as written. It counts the cursor only once it has focus
+  (`cursorShown`), as Obsidian does: it's made with its cursor at the cell's
+  start, and a citation there shown as its key would widen the cell Obsidian
+  holds at its drawn width. Clicking right at a citation's start or end still
+  shows it as written, and the column takes a frame to widen.
 
 When a setting is wrong or there's no pandoc, links show as links, without a
 notice, since the settings tab says so already. When pandoc runs and fails, a

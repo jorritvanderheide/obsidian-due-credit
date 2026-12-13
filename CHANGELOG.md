@@ -6,9 +6,9 @@ breaking is in [Compatibility](docs/compatibility.md).
 ## Unreleased
 
 - **Table cells.** A citation in a table cell shows as it reads while you edit
-  the cell too. A drawn cell no longer takes the citation of a link with the
-  same target in another cell, and your own footnotes in a table get the
-  export's numbers.
+  the cell too. A cell no longer takes the citation of a link with the same
+  target in another cell, and your own footnotes in a table get the export's
+  numbers while you're not editing it.
 - **Tables and callouts in Live Preview** show their citations as they read
   as soon as the note opens, and again when a citation changes. They could
   show the bare key until you clicked into them.

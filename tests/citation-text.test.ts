@@ -499,3 +499,74 @@ describe('cursorShown', () => {
 		expect(plan.citations.map(({ link }) => link)).toEqual([0]);
 	});
 });
+
+describe('the review before 2.2.3', () => {
+	it('leaves a footnote citation as written in a table cell when its number is unknown, instead of its whole footnote', () => {
+		const text = '[[a]] haha';
+		const links = noteLinks(text);
+		const textOf = (from: number, to: number) => text.slice(from, to);
+		expect(livePlan(links, [note('Jacobs, The Long Title, 12.')], [null], [], [], textOf, [], { footnotesNeedNumbers: true }).citations).toEqual([]);
+		expect(livePlan(links, [note('Jacobs, 12.')], [3], [], [], textOf, [], { footnotesNeedNumbers: true }).citations).toEqual([{ link: 0, look: { kind: 'footnote', number: 3, footnote: 'Jacobs, 12.' } }]);
+		// Elsewhere a footnote without a number is one inside a footnote of yours, which shows its words.
+		expect(livePlan(links, [note('Jacobs, 12.')], [null], [], [], textOf).citations).toEqual([{ link: 0, look: { kind: 'words', text: 'Jacobs, 12.' } }]);
+	});
+
+	it('finds no table under a line of text, which makes the lines a paragraph, and does after a heading or a blank line', () => {
+		const text = 'A line of text\n| a | b |\n| - | - |\n\n## Heading\n| c | d |\n| - | - |\n';
+		const tables = tableRanges(text, lineStarts(text));
+		expect(tables.map(({ from, to }) => text.slice(from, to))).toEqual(['| c | d |\n| - | - |']);
+	});
+
+	it('finds a cell whose editor shows a <br> as a line break', () => {
+		const text = '| [[a]]<br>more | x |\n| --- | --- |\n';
+		const range = findCell(text, tableRanges(text, lineStarts(text)), '[[a]]\nmore');
+		expect(range === null ? null : text.slice(range.from, range.to)).toBe(' [[a]]<br>more ');
+	});
+
+	it('has no cell in the line after a table', () => {
+		const text = '| a | b |\n| - | - |\n| c | d |\nAfter.\n';
+		const starts = lineStarts(text);
+		expect(tableCell(text, starts, 0, 2, 0)).toBeNull();
+	});
+
+	it("draws no footnote of yours inside a table either, which the cell's editor and the drawn table show", () => {
+		const text = 'Before.[^1]\n\n| x[^1] | y |\n| - | - |\n\n[^1]: Mine.';
+		const links = noteLinks(text);
+		const counted = footnoteNumbers(text, links, []);
+		const plan = livePlan(links, [], [], counted.own, [], (from, to) => text.slice(from, to), tableRanges(text, lineStarts(text)));
+		expect(plan.footnotes.map(({ from }) => text.slice(from, from + 4))).toEqual(['[^1]']);
+		expect(plan.footnotes[0]!.from).toBe(text.indexOf('[^1]'));
+	});
+
+	it('reads the lines at the end of a note, without a line break after them', () => {
+		const text = 'one\ntwo';
+		expect(linesAt(lineStarts(text), text.length, 1, 1)).toEqual({ from: 4, to: 7 });
+	});
+});
+
+describe('tableRanges, where Obsidian starts a table', () => {
+	const found = (text: string) => tableRanges(text, lineStarts(text)).map(({ from, to }) => text.slice(from, to));
+	const table = '| a | b |\n| - | - |';
+
+	it('starts a table after a heading, its underline, a blank line or the properties', () => {
+		expect(found(`# Title\n${table}`)).toEqual([table]);
+		expect(found(`Title\n===\n${table}`)).toEqual([table]);
+		expect(found(`Title\n---\n${table}`)).toEqual([table]);
+		expect(found(`---\ntags: x\n---\n${table}`)).toEqual([table]);
+		expect(found(`Para.\n\n${table}`)).toEqual([table]);
+	});
+
+	it('starts none under a tag line, a rule after a blank line, or a line of text', () => {
+		expect(found(`#reading\n${table}`)).toEqual([]);
+		expect(found(`Para.\n\n---\n${table}`)).toEqual([]);
+		expect(found(`Para.\n${table}`)).toEqual([]);
+	});
+});
+
+describe('findCell with <br> at a cell edge', () => {
+	it('finds a cell that ends with <br>, which its editor holds as a line break', () => {
+		const text = '| [[a]]<br> | x |\n| --- | --- |\n';
+		const range = findCell(text, tableRanges(text, lineStarts(text)), '[[a]]\n');
+		expect(range === null ? null : text.slice(range.from, range.to)).toBe(' [[a]]<br> ');
+	});
+});
