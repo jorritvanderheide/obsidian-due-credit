@@ -503,10 +503,10 @@ export interface ReadNote {
 	numbers: Footnotes | null;
 }
 
-/** What Obsidian drew for a section in Reading view: its lines, each link's `data-href`, and how many footnote references of yours. */
+/** What Obsidian drew for a part of the note, a section in Reading view or a block or table cell in Live Preview: where it is in the note, each link's `data-href`, and how many footnote references of yours. */
 export interface DrawnSection {
-	lineStart: number;
-	lineEnd: number;
+	from: number;
+	to: number;
 	hrefs: readonly string[];
 	refs: number;
 }
@@ -519,9 +519,7 @@ export interface DrawnSection {
  * a guess.
  */
 export function readingPlan(note: ReadNote, section: DrawnSection): { links: (Look | null)[]; refs: number[] | null } {
-	const start = note.starts[section.lineStart] ?? note.length;
-	const end = note.starts[section.lineEnd + 1] ?? note.length;
-	const within = (mark: { from: number; to: number }) => mark.from >= start && mark.to <= end;
+	const within = (mark: { from: number; to: number }) => mark.from >= section.from && mark.to <= section.to;
 	const inSection = note.links.map((link, i) => ({ link, i })).filter(({ link }) => within(link));
 	const matched = matchDrawn(
 		section.hrefs,
@@ -601,6 +599,11 @@ export function citationMetadata(frontmatter: unknown): Record<string, unknown> 
  * Obsidian gives a block it draws that way no lines of its own, only where it
  * starts in the editor.
  */
+/** Where the lines from `lineStart` to `lineEnd` are in the note. */
+export function linesAt(starts: readonly number[], length: number, lineStart: number, lineEnd: number): { from: number; to: number } {
+	return { from: starts[lineStart] ?? length, to: starts[lineEnd + 1] ?? length };
+}
+
 export function blockLines(text: string, starts: readonly number[], from: number): { lineStart: number; lineEnd: number } {
 	const lineStart = lineAt(starts, from);
 	let lineEnd = lineStart;
@@ -610,4 +613,53 @@ export function blockLines(text: string, starts: readonly number[], from: number
 		lineEnd++;
 	}
 	return { lineStart, lineEnd };
+}
+
+/**
+ * Where a cell of the table that starts at `from` is in the note: `row` 0 is
+ * the header, 1 the first row under the line of dashes, and `column` counts
+ * from 0, as a drawn table's `rowIndex` and `cellIndex` do. Cells are split at
+ * each `|` without a `\` before it, which is how a link's pipe is written in a
+ * table. Null when the table has no such cell.
+ */
+export function tableCell(text: string, starts: readonly number[], from: number, row: number, column: number): { from: number; to: number } | null {
+	const line = lineAt(starts, from) + (row === 0 ? 0 : row + 1);
+	const lineFrom = starts[line];
+	if (lineFrom === undefined) return null;
+	const lineTo = (starts[line + 1] ?? text.length + 1) - 1;
+	const source = text.slice(lineFrom, lineTo);
+	const pipes: number[] = [];
+	for (let i = 0; i < source.length; i++) {
+		if (source[i] !== '|') continue;
+		let slashes = 0;
+		while (source[i - 1 - slashes] === '\\') slashes++;
+		if (slashes % 2 === 0) pipes.push(i);
+	}
+	const bounds = [-1, ...pipes, source.length];
+	let cells = bounds.slice(0, -1).map((at, i) => ({ from: at + 1, to: bounds[i + 1]! }));
+	// A pipe at the start or the end of the line opens or closes the row, and holds no cell.
+	if (source.trimStart().startsWith('|')) cells = cells.slice(1);
+	if (source.trimEnd().endsWith('|') && cells.length > 0 && source.slice(cells[cells.length - 1]!.from).trim() === '') cells = cells.slice(0, -1);
+	const cell = cells[column];
+	return cell === undefined ? null : { from: lineFrom + cell.from, to: lineFrom + cell.to };
+}
+
+/**
+ * A link as the note has it in a table, from how a table cell's editor shows
+ * it: the editor writes the pipe of a link's label as `|`, the note as `\|`.
+ */
+export function asInTable(written: string): string {
+	return written.replace(/^(\[\[[^|\]\\]*)\|/, '$1\\|');
+}
+
+/**
+ * The footnote numbers of a part of the note shown in an editor of its own, a
+ * table cell being edited: the note's links in that part, in order, give theirs
+ * to the part's, when there are as many. Otherwise none, since which is which
+ * would be a guess.
+ */
+export function numbersInPart(links: readonly NoteLink[], numbers: readonly (number | null)[], part: { from: number; to: number }, count: number): (number | null)[] {
+	const inPart = links.map((link, i) => ({ link, i })).filter(({ link }) => link.from >= part.from && link.to <= part.to);
+	if (inPart.length !== count) return Array.from({ length: count }, () => null);
+	return inPart.map(({ i }) => numbers[i] ?? null);
 }

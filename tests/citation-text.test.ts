@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blockLines, citationMetadata, citationsDocument, footnoteKey, footnoteNumbers, footnotesFor, lineStarts, listNumbers, listPlan, livePlan, look, matchDrawn, noteLinks, proseOnly, readingPlan, renumbered, sourcePlan, throughEdit, plainText, shownCitations, shownNow, silentHint, underCursor } from '../src/core/citation-text';
+import { asInTable, blockLines, linesAt, citationMetadata, citationsDocument, footnoteKey, numbersInPart, tableCell, footnoteNumbers, footnotesFor, lineStarts, listNumbers, listPlan, livePlan, look, matchDrawn, noteLinks, proseOnly, readingPlan, renumbered, sourcePlan, throughEdit, plainText, shownCitations, shownNow, silentHint, underCursor } from '../src/core/citation-text';
 
 const str = (c: string) => ({ t: 'Str', c });
 const space = { t: 'Space' };
@@ -297,7 +297,7 @@ describe('readingPlan', () => {
 	};
 
 	it('draws each link of a section as the note says, and numbers your footnotes there', () => {
-		const plan = readingPlan(read([note('A.'), note('B.'), note('C.'), note('B.')]), { lineStart: 0, lineEnd: 0, hrefs: ['a', 'b'], refs: 1 });
+		const plan = readingPlan(read([note('A.'), note('B.'), note('C.'), note('B.')]), { ...linesAt(lineStarts(text), text.length, 0, 0), hrefs: ['a', 'b'], refs: 1 });
 		expect(plan.links).toEqual([
 			{ kind: 'footnote', number: 1, footnote: 'A.' },
 			{ kind: 'footnote', number: 2, footnote: 'B.' },
@@ -306,7 +306,7 @@ describe('readingPlan', () => {
 	});
 
 	it('matches no comment link, and a Markdown link by its target', () => {
-		const plan = readingPlan(read([note('A.'), note('B.'), note('C.'), note('B.')]), { lineStart: 2, lineEnd: 2, hrefs: ['c', 'b'], refs: 0 });
+		const plan = readingPlan(read([note('A.'), note('B.'), note('C.'), note('B.')]), { ...linesAt(lineStarts(text), text.length, 2, 2), hrefs: ['c', 'b'], refs: 0 });
 		expect(plan.links).toEqual([
 			{ kind: 'footnote', number: 3, footnote: 'C.' },
 			{ kind: 'footnote', number: 4, footnote: 'B.' },
@@ -315,7 +315,7 @@ describe('readingPlan', () => {
 	});
 
 	it('leaves your footnotes alone when Obsidian drew another number of them, and a link the section lacks', () => {
-		const plan = readingPlan(read([note('A.'), note('B.'), note('C.'), note('B.')]), { lineStart: 0, lineEnd: 0, hrefs: ['a', 'Elsewhere'], refs: 2 });
+		const plan = readingPlan(read([note('A.'), note('B.'), note('C.'), note('B.')]), { ...linesAt(lineStarts(text), text.length, 0, 0), hrefs: ['a', 'Elsewhere'], refs: 2 });
 		expect(plan.links[1]).toBeNull();
 		expect(plan.refs).toBeNull();
 	});
@@ -402,5 +402,49 @@ describe('blockLines', () => {
 		const starts = lineStarts(text);
 		expect(blockLines(text, starts, text.indexOf('> [!note]'))).toEqual({ lineStart: 2, lineEnd: 4 });
 		expect(blockLines(text, starts, text.indexOf('After'))).toEqual({ lineStart: 6, lineEnd: 6 });
+	});
+});
+
+describe('tableCell', () => {
+	const text = 'Intro.\n\n| Who | What |\n| --- | --- |\n| [[a\\|see a]] [[b]] | [[c]] |\nno pipes | [[d]]\n';
+	const starts = lineStarts(text);
+	const from = text.indexOf('| Who');
+	const cell = (row: number, column: number) => {
+		const range = tableCell(text, starts, from, row, column);
+		return range === null ? null : text.slice(range.from, range.to);
+	};
+
+	it('finds a cell by its row and column, past a link whose pipe is escaped', () => {
+		expect(cell(0, 1)).toBe(' What ');
+		expect(cell(1, 0)).toBe(' [[a\\|see a]] [[b]] ');
+		expect(cell(1, 1)).toBe(' [[c]] ');
+	});
+
+	it('reads a row without the outer pipes, and has no cell past the last', () => {
+		expect(cell(2, 1)).toBe(' [[d]]');
+		expect(cell(1, 2)).toBeNull();
+		expect(cell(9, 0)).toBeNull();
+	});
+});
+
+describe('asInTable', () => {
+	it("writes a link's label pipe as the note has it in a table", () => {
+		expect(asInTable('[[a|see a, p. 4]]')).toBe('[[a\\|see a, p. 4]]');
+		expect(asInTable('[[a\\|see a]]')).toBe('[[a\\|see a]]');
+		expect(asInTable('[[a]]')).toBe('[[a]]');
+	});
+});
+
+describe('numbersInPart', () => {
+	const text = 'A [[a]] | [[b]] [[c]] | [[d]].';
+	const links = noteLinks(text);
+	const numbers = [1, 2, 3, 4];
+
+	it("gives the part's links the note's numbers, in order", () => {
+		expect(numbersInPart(links, numbers, { from: text.indexOf('| [[b'), to: text.lastIndexOf('|') }, 2)).toEqual([2, 3]);
+	});
+
+	it('gives none when the part has another number of links', () => {
+		expect(numbersInPart(links, numbers, { from: text.indexOf('| [[b'), to: text.lastIndexOf('|') }, 3)).toEqual([null, null, null]);
 	});
 });

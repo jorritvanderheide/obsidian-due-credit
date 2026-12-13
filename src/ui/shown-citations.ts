@@ -10,7 +10,7 @@
 import { editorInfoField, editorLivePreviewField, Keymap, setTooltip, type HoverParent, type MarkdownPostProcessorContext } from 'obsidian';
 import { Prec, StateEffect, type Text } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, WidgetType, type DecorationSet, type ViewUpdate } from '@codemirror/view';
-import { blockLines, footnoteKey, footnotesFor, lineStarts, listPlan, livePlan, noteLinks, readingPlan, renumbered, silentHint, sourcePlan, throughEdit, type Footnotes, type Look, type NoteLink, type OwnFootnote, type Shown } from '../core/citation-text';
+import { asInTable, blockLines, footnoteKey, footnotesFor, lineStarts, linesAt, listPlan, livePlan, noteLinks, numbersInPart, readingPlan, tableCell, renumbered, silentHint, sourcePlan, throughEdit, type Footnotes, type Look, type NoteLink, type OwnFootnote, type Shown } from '../core/citation-text';
 import type { CitationRenderer } from '../commands/render-citations';
 import type { Context } from '../context';
 
@@ -166,15 +166,23 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
 				if (this.rescan !== null) window.clearTimeout(this.rescan);
 			}
 
+			/** The editor of the note around this one, when this is a table cell being edited, which holds only the cell. */
+			private outer(): EditorView | null {
+				const outer = this.view.dom.parentElement?.closest<HTMLElement>('.cm-editor') ?? null;
+				return outer === null ? null : EditorView.findFromDOM(outer);
+			}
+
 			private path(): string {
-				return this.view.state.field(editorInfoField, false)?.file?.path ?? '';
+				const state = this.outer()?.state ?? this.view.state;
+				return state.field(editorInfoField, false)?.file?.path ?? '';
 			}
 
 			private draw(): DecorationSet {
 				const state = this.view.state;
 				const path = this.path();
-				// Not in the editor of a table's cell, which holds only part of the note.
-				if (!host.settings.showCitations || path === '' || this.view.dom.closest('.cm-table-widget') !== null) return Decoration.none;
+				if (!host.settings.showCitations || path === '') return Decoration.none;
+				const outer = this.outer();
+				if (outer !== null) return this.drawInCell(outer, path);
 				// While a rescan is due, the links have gaps where they were edited:
 				// they show what they showed, and pandoc waits for the rescan.
 				const typing = this.rescan !== null;
@@ -194,6 +202,54 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
 				});
 				for (const ref of plan.footnotes) drawn.push(Decoration.replace({ widget: new FootnoteNumber(ref.number) }).range(ref.from, ref.to));
 				return Decoration.set(drawn, true);
+			}
+
+			/**
+			 * A table cell being edited, in an editor of its own that holds only the
+			 * cell. It shows what the note's editor has for these links, and asks
+			 * pandoc nothing: the note's editor does. A footnote gets the number of
+			 * the same link in the note's cell.
+			 */
+			private drawInCell(outer: EditorView, path: string): DecorationSet {
+				const state = this.view.state;
+				if (!outer.state.field(editorLivePreviewField, false)) return Decoration.none;
+				// The cell's editor writes a link's label pipe as `|`, the note as `\|`.
+				const raw = renderer.peek(path, this.written);
+				const shown = renderer.peek(path, this.written.map(asInTable)).map((cited, i) => cited ?? raw[i] ?? null);
+				const numbers = shown.some((cited) => cited?.footnote) ? this.numbersFromNote(outer, path) : [];
+				const info = outer.state.field(editorInfoField, false) ?? null;
+				const plan = livePlan(this.links, shown, numbers, [], state.selection.ranges, (from, to) => state.sliceDoc(from, to));
+				return Decoration.set(
+					plan.citations.map(({ link, look }) => {
+						const { from, to, target } = this.links[link]!;
+						return Decoration.replace({ widget: new Citation(host, renderer, look, target.replace(/\\$/, ''), path, info) }).range(from, to);
+					}),
+					true,
+				);
+			}
+
+			/** The footnote numbers of this cell's links, from the note's editor around it. */
+			private numbersFromNote(outer: EditorView, path: string): (number | null)[] {
+				const none = this.links.map(() => null);
+				const cell = this.view.dom.closest<HTMLTableCellElement>('td, th');
+				const table = this.view.dom.closest<HTMLElement>('.cm-table-widget');
+				const row = cell?.parentElement;
+				if (cell === null || table === null || !(row instanceof HTMLTableRowElement)) return none;
+				let tableFrom: number;
+				try {
+					tableFrom = outer.posAtDOM(table);
+				} catch {
+					return none;
+				}
+				const text = outer.state.doc.toString();
+				const links = noteLinks(text);
+				const shown = renderer.peek(
+					path,
+					links.map((link) => text.slice(link.from, link.to)),
+				);
+				const range = tableCell(text, lineStarts(text), tableFrom, row.rowIndex, cell.cellIndex);
+				const counted = footnotesFor(text, links, shown);
+				return range === null || counted === null ? none : numbersInPart(links, counted.links, range, this.links.length);
 			}
 
 			/** The footnote numbers, counted again only when the text or which links are footnotes changed: a long note takes a while. */
@@ -231,7 +287,7 @@ function asFootnote(anchor: HTMLAnchorElement, number: number, footnote: string)
  * its note: the editor's text, and the block's lines, from where the editor
  * says it starts. Null when the block isn't in an editor.
  */
-async function placeInEditor(el: HTMLElement): Promise<{ text: string; lineStart: number; lineEnd: number } | null> {
+async function placeInEditor(el: HTMLElement): Promise<{ text: string; from: number; to: number } | null> {
 	// The block is drawn before it's put in the editor: wait until it is.
 	if (el.closest('.cm-editor') === null) await new Promise((resolve) => window.requestAnimationFrame(resolve));
 	const editor = el.closest<HTMLElement>('.cm-editor');
@@ -245,7 +301,16 @@ async function placeInEditor(el: HTMLElement): Promise<{ text: string; lineStart
 		return null;
 	}
 	const text = view.state.doc.toString();
-	return { text, ...blockLines(text, lineStarts(text), from) };
+	const starts = lineStarts(text);
+	// A table draws each cell on its own: only that cell's part of the table is it.
+	const cell = el.closest<HTMLTableCellElement>('td, th');
+	const row = cell?.parentElement;
+	if (block.matches('.cm-table-widget') && cell !== null && row instanceof HTMLTableRowElement) {
+		const range = tableCell(text, starts, from, row.rowIndex, cell.cellIndex);
+		return range === null ? null : { text, ...range };
+	}
+	const { lineStart, lineEnd } = blockLines(text, starts, from);
+	return { text, ...linesAt(starts, text.length, lineStart, lineEnd) };
 }
 
 /**
@@ -313,12 +378,14 @@ export function showInReading(host: Context, renderer: CitationRenderer) {
 		// callout the same way, without them: there they come from the editor.
 		// Without either, as in an embedded note, which link is which would be a
 		// guess, and nothing is drawn.
-		const place = section ?? (await placeInEditor(el));
+		const place = section === null ? await placeInEditor(el) : { text: section.text, from: null, to: null };
 		if (place === null) return;
 
-		const plan = readingPlan(await note(ctx.sourcePath, place.text), {
-			lineStart: place.lineStart,
-			lineEnd: place.lineEnd,
+		const read = await note(ctx.sourcePath, place.text);
+		const lines = section === null ? null : linesAt(read.starts, read.length, section.lineStart, section.lineEnd);
+		const plan = readingPlan(read, {
+			from: place.from ?? lines?.from ?? 0,
+			to: place.to ?? lines?.to ?? read.length,
 			hrefs: anchors.map((anchor) => anchor.getAttribute('data-href') ?? ''),
 			refs: refs.length,
 		});

@@ -249,14 +249,19 @@ the link, and the export reads the link.
   preview, as on a link. While you type, the links move with the text, and
   the note is read for links again once typing stops for 300 ms, since a
   long chapter takes a while to read. Which links an edit leaves, and where,
-  is `throughEdit`. The editor of a table's cell, which holds only part of
-  the note, draws nothing.
+  is `throughEdit`. The editor of a table cell being edited draws
+  from the note's editor, as under Reading view below.
 - **In Reading view** the rendered link keeps working as a link and only its
   words change. The whole note renders, and a section's links are matched to
   the ones Obsidian drew, in order, by target (`readingPlan`). Live Preview
   draws a table or a callout the same way when the cursor is outside it,
   without its lines: those come from where its editor says the block starts
-  (`blockLines`). A section
+  (`blockLines`). A table draws each cell on its own, and a cell is
+  only its part of the row (`tableCell`). A cell being edited has an editor
+  of its own, holding only the cell: it shows what the note's editor has for
+  its links, with `|` in a label read as the note's `\|` (`asInTable`), and
+  footnote numbers from the same cell in the note (`numbersInPart`). It asks
+  pandoc nothing. A section
   Obsidian gives no source for, and a link inside an embedded note, is left
   as it is. Reading view draws again when a note's answers go out of date,
   and Obsidian draws it again when the note is saved.

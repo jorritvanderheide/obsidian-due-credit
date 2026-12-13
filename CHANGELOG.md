@@ -3,6 +3,13 @@
 What changed in each release of Due Credit, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- **Table cells.** A citation in a table cell shows as it reads while you edit
+  the cell too. A drawn cell no longer takes the citation of a link with the
+  same target in another cell, and your own footnotes in a table get the
+  export's numbers.
+
 ## 2.2.2
 
 - **Citations in tables and callouts** show as they read in Live Preview too,
