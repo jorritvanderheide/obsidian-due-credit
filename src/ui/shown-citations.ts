@@ -10,7 +10,7 @@
 import { editorInfoField, editorLivePreviewField, Keymap, setTooltip, type HoverParent, type MarkdownPostProcessorContext } from 'obsidian';
 import { Prec, StateEffect, type Text } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, WidgetType, type DecorationSet, type ViewUpdate } from '@codemirror/view';
-import { asInTable, blockLines, footnoteKey, footnotesFor, lineStarts, linesAt, listPlan, livePlan, noteLinks, numbersInPart, readingPlan, tableCell, renumbered, silentHint, sourcePlan, throughEdit, type Footnotes, type Look, type NoteLink, type OwnFootnote, type Shown } from '../core/citation-text';
+import { asInTable, blockLines, cursorShown, findCell, footnoteKey, footnotesFor, lineStarts, linesAt, listPlan, livePlan, noteLinks, numbersInPart, readingPlan, tableCell, tableRanges, renumbered, silentHint, sourcePlan, throughEdit, type Footnotes, type Look, type NoteLink, type OwnFootnote, type Shown } from '../core/citation-text';
 import type { CitationRenderer } from '../commands/render-citations';
 import type { Context } from '../context';
 
@@ -37,14 +37,19 @@ const CITED = 'due-credit-footnote';
 /** Obsidian's classes for a footnote reference in Live Preview, `[^1]`. */
 const FOOTREF = 'cm-footref cm-hmd-barelink';
 
+/** Set an element's words only when they changed, so drawing again moves nothing on the page. */
+function setWords(el: HTMLElement, words: string): void {
+	if (el.textContent !== words) el.setText(words);
+}
+
 /** Put a citation's words in `el`, or the grey mark for one with none. A footnote's number each view draws its own way. */
 function drawWords(el: HTMLElement, look: Exclude<Look, { kind: 'footnote' }>, renderer: CitationRenderer): void {
 	if (look.kind === 'words') {
-		el.setText(look.text);
+		setWords(el, look.text);
 		el.removeClass('due-credit-silent');
 		return;
 	}
-	el.setText(SILENT);
+	setWords(el, SILENT);
 	el.addClass('due-credit-silent');
 	setTooltip(el, silentHint(look.key, renderer.work(look.key)));
 }
@@ -131,10 +136,13 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
 			private numbered: { doc: Text; footnotes: string } | null = null;
 			/** Where the note refers to footnotes of yours, with their export numbers, under a footnote style. */
 			private own: OwnFootnote[] = [];
+			/** Where the note's tables are, which Live Preview draws as blocks. */
+			private tables: { from: number; to: number }[] = [];
 			private readonly stop: () => void;
 
 			constructor(private readonly view: EditorView) {
 				this.links = noteLinks(view.state.doc.toString());
+				this.tables = tableRanges(view.state.doc.toString(), lineStarts(view.state.doc.toString()));
 				this.written = this.links.map((link) => view.state.doc.sliceString(link.from, link.to));
 				this.decorations = this.draw();
 				this.stop = renderer.listen((path) => {
@@ -151,11 +159,13 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
 					this.written = links.kept.map((i) => this.written[i] ?? '');
 					this.numbers = links.kept.map((i) => this.numbers[i] ?? null);
 					this.own = throughEdit(this.own, touches, map).marks;
+					this.tables = throughEdit(this.tables, () => false, map).marks;
 					if (this.rescan !== null) window.clearTimeout(this.rescan);
 					this.rescan = window.setTimeout(() => {
 						this.rescan = null;
 						const doc = this.view.state.doc;
 						this.links = noteLinks(doc.toString());
+						this.tables = tableRanges(doc.toString(), lineStarts(doc.toString()));
 						this.written = this.links.map((link) => doc.sliceString(link.from, link.to));
 						this.view.dispatch({ effects: redraw.of(null) });
 					}, RESCAN);
@@ -172,6 +182,14 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
 
 			/** The editor of the note around this one, when this is a table cell being edited, which holds only the cell. */
 			private outer(): EditorView | null {
+				// Obsidian gives a cell's editor the note view's info, whose editor is the
+				// note's: known as soon as the cell's editor is made, before it's on the
+				// page, where it has to draw already. The note's own editor isn't known
+				// to the view until it's made, so it never takes itself for another.
+				const info = this.view.state.field(editorInfoField, false);
+				const note = (info?.editor as { cm?: unknown } | undefined)?.cm;
+				if (note instanceof EditorView && note !== this.view) return note;
+				// Otherwise from the page, once it's on it.
 				const outer = this.view.dom.parentElement?.closest<HTMLElement>('.cm-editor') ?? null;
 				return outer === null ? null : EditorView.findFromDOM(outer);
 			}
@@ -199,7 +217,7 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
 					);
 				}
 				const info = state.field(editorInfoField, false) ?? null;
-				const plan = livePlan(this.links, shown, this.numbers, this.own, state.selection.ranges, (from, to) => state.sliceDoc(from, to));
+				const plan = livePlan(this.links, shown, this.numbers, this.own, state.selection.ranges, (from, to) => state.sliceDoc(from, to), this.tables);
 				const drawn = plan.citations.map(({ link, look }) => {
 					const { from, to, target } = this.links[link]!;
 					return Decoration.replace({ widget: new Citation(host, renderer, look, target, path, info) }).range(from, to);
@@ -222,7 +240,7 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
 				const shown = renderer.peek(path, this.written.map(asInTable)).map((cited, i) => cited ?? raw[i] ?? null);
 				const numbers = shown.some((cited) => cited?.footnote) ? this.numbersFromNote(outer, path) : [];
 				const info = outer.state.field(editorInfoField, false) ?? null;
-				const plan = livePlan(this.links, shown, numbers, [], state.selection.ranges, (from, to) => state.sliceDoc(from, to));
+				const plan = livePlan(this.links, shown, numbers, [], cursorShown(this.view.hasFocus, state.selection.ranges), (from, to) => state.sliceDoc(from, to));
 				return Decoration.set(
 					plan.citations.map(({ link, look }) => {
 						const { from, to, target } = this.links[link]!;
@@ -235,23 +253,14 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
 			/** The footnote numbers of this cell's links, from the note's editor around it. */
 			private numbersFromNote(outer: EditorView, path: string): (number | null)[] {
 				const none = this.links.map(() => null);
-				const cell = this.view.dom.closest<HTMLTableCellElement>('td, th');
-				const table = this.view.dom.closest<HTMLElement>('.cm-table-widget');
-				const row = cell?.parentElement;
-				if (cell === null || table === null || !(row instanceof HTMLTableRowElement)) return none;
-				let tableFrom: number;
-				try {
-					tableFrom = outer.posAtDOM(table);
-				} catch {
-					return none;
-				}
 				const text = outer.state.doc.toString();
 				const links = noteLinks(text);
 				const shown = renderer.peek(
 					path,
 					links.map((link) => text.slice(link.from, link.to)),
 				);
-				const range = tableCell(text, lineStarts(text), tableFrom, row.rowIndex, cell.cellIndex);
+				// The cell by its text, since this editor may not be on the page yet.
+				const range = findCell(text, tableRanges(text, lineStarts(text)), this.view.state.doc.toString());
 				const counted = footnotesFor(text, links, shown);
 				return range === null || counted === null ? none : numbersInPart(links, counted.links, range, this.links.length);
 			}
@@ -285,7 +294,7 @@ function asFootnote(anchor: HTMLAnchorElement, number: number, footnote: string)
 		anchor.replaceWith(sup);
 		sup.appendChild(anchor);
 	}
-	anchor.setText(`[${number}]`);
+	setWords(anchor, `[${number}]`);
 	setTooltip(anchor, footnote);
 }
 
@@ -352,39 +361,52 @@ export function showInReading(host: Context, renderer: CitationRenderer) {
 	};
 
 	/** The note as Reading view draws it, with what pandoc made of its links. */
-	const note = async (path: string, text: string) => {
-		// This note's own read, kept through the wait while another note draws.
-		const read = readOf(path, text);
-		const shown = await renderer.shownWhenReady(path, read.written);
+	const withShown = (read: Read, text: string, shown: readonly (Shown | null)[]) => {
 		const footnotes = footnoteKey(shown);
 		if (read.counted?.footnotes !== footnotes) read.counted = { footnotes, numbers: footnotesFor(text, read.links, shown) };
 		return { starts: read.starts, length: text.length, links: read.links, shown, numbers: read.counted.numbers };
 	};
+	/** The note with what the answers there are say, at once, without asking pandoc. */
+	const noteNow = (path: string, text: string) => {
+		const read = readOf(path, text);
+		return withShown(read, text, renderer.peek(path, read.written));
+	};
+	/** The note once pandoc has answered for it. */
+	const note = async (path: string, text: string) => {
+		// This note's own read, kept through the wait while another note draws.
+		const read = readOf(path, text);
+		return withShown(read, text, await renderer.shownWhenReady(path, read.written));
+	};
 
 	/** Draw the links and your footnotes in `el`, a part of the note at `path` whose text is `text`, where `range` says. */
-	const drawPart = async (el: HTMLElement, path: string, text: string, range: (read: Awaited<ReturnType<typeof note>>) => { from: number; to: number }) => {
+	const drawPart = async (el: HTMLElement, path: string, text: string, range: (read: ReturnType<typeof noteNow>) => { from: number; to: number }) => {
 		// Not a link inside a note embedded here: it's that note's, and no link of this one.
 		const anchors = Array.from(el.querySelectorAll<HTMLAnchorElement>('a.internal-link')).filter((anchor) => anchor.closest('.internal-embed, .markdown-embed') === null);
 		const refs = Array.from(el.querySelectorAll<HTMLElement>(`sup.footnote-ref:not(.${CITED})`));
 		if (anchors.length === 0 && refs.length === 0) return;
-		const read = await note(path, text);
-		const plan = readingPlan(read, {
-			...range(read),
-			hrefs: anchors.map((anchor) => anchor.getAttribute('data-href') ?? ''),
-			refs: refs.length,
-		});
-		anchors.forEach((anchor, a) => {
-			const look = plan.links[a] ?? null;
-			if (look === null) return;
-			if (look.kind === 'footnote') asFootnote(anchor, look.number, look.footnote);
-			else drawWords(anchor, look, renderer);
-		});
-		refs.forEach((ref, i) => {
-			const number = plan.refs?.[i];
-			if (number === undefined) return;
-			const link = ref.querySelector('a') ?? ref;
-			link.setText(renumbered(link.textContent ?? '', number));
-		});
+		const draw = (read: ReturnType<typeof noteNow>) => {
+			const plan = readingPlan(read, {
+				...range(read),
+				hrefs: anchors.map((anchor) => anchor.getAttribute('data-href') ?? ''),
+				refs: refs.length,
+			});
+			anchors.forEach((anchor, a) => {
+				const look = plan.links[a] ?? null;
+				if (look === null) return;
+				if (look.kind === 'footnote') asFootnote(anchor, look.number, look.footnote);
+				else drawWords(anchor, look, renderer);
+			});
+			refs.forEach((ref, i) => {
+				const number = plan.refs?.[i];
+				if (number === undefined) return;
+				const link = ref.querySelector('a') ?? ref;
+				setWords(link, renumbered(link.textContent ?? '', number));
+			});
+		};
+		// At once from the answers there are, so a cell drawn again after an edit
+		// shows its citations straight away, then once pandoc has answered.
+		draw(noteNow(path, text));
+		draw(await note(path, text));
 	};
 
 	// Live Preview's tables and callouts, drawn as blocks, are drawn again when

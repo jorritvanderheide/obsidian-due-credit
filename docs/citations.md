@@ -263,7 +263,11 @@ the link, and the export reads the link.
   of its own, holding only the cell: it shows what the note's editor has for
   its links, with `|` in a label read as the note's `\|` (`asInTable`), and
   footnote numbers from the same cell in the note (`numbersInPart`). It asks
-  pandoc nothing. A section
+  pandoc nothing. It counts the cursor only once it has focus (`cursorShown`), as
+  Obsidian does: it's made with its cursor at the cell's start, and showing
+  a citation there as its key would widen the cell Obsidian holds at its
+  drawn width, which flashes. A drawn block is drawn at once from the
+  answers there are, then again once pandoc has answered. A section
   Obsidian gives no source for, and a link inside an embedded note, is left
   as it is. Reading view draws again when a note's answers go out of date,
   and Obsidian draws it again when the note is saved.

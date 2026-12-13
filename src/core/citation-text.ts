@@ -571,14 +571,19 @@ export function livePlan(
 	own: readonly OwnFootnote[],
 	selection: readonly { from: number; to: number }[],
 	textOf: (from: number, to: number) => string,
+	tables: readonly { from: number; to: number }[] = [],
 ): { citations: { link: number; look: Look }[]; footnotes: OwnFootnote[] } {
+	// A table is a drawn block in Live Preview, which draws its own citations,
+	// and a cell being edited its own editor: the note's editor never shows a
+	// table's lines, and has nothing to draw there.
+	const inTable = (mark: { from: number; to: number }) => tables.some((table) => mark.from >= table.from && mark.to <= table.to);
 	const citations: { link: number; look: Look }[] = [];
 	links.forEach((link, i) => {
 		const cited = shown[i];
-		if (cited === null || cited === undefined || underCursor(selection, link) || textOf(link.from, link.to).includes('\n')) return;
+		if (cited === null || cited === undefined || inTable(link) || underCursor(selection, link) || textOf(link.from, link.to).includes('\n')) return;
 		citations.push({ link: i, look: look(cited, numbers[i] ?? null) });
 	});
-	const footnotes = own.filter((ref) => ref.id !== null && !underCursor(selection, ref));
+	const footnotes = own.filter((ref) => ref.id !== null && !inTable(ref) && !underCursor(selection, ref));
 	return { citations, footnotes };
 }
 
@@ -616,6 +621,26 @@ export function blockLines(text: string, starts: readonly number[], from: number
 }
 
 /**
+ * The cells of a table's row, as where each starts and ends in the line. Cells
+ * are split at each `|` without a `\` before it, which is how a link's pipe is
+ * written in a table. A pipe at the start or the end opens or closes the row.
+ */
+function rowCells(source: string): { from: number; to: number }[] {
+	const pipes: number[] = [];
+	for (let i = 0; i < source.length; i++) {
+		if (source[i] !== '|') continue;
+		let slashes = 0;
+		while (source[i - 1 - slashes] === '\\') slashes++;
+		if (slashes % 2 === 0) pipes.push(i);
+	}
+	const bounds = [-1, ...pipes, source.length];
+	let cells = bounds.slice(0, -1).map((at, i) => ({ from: at + 1, to: bounds[i + 1]! }));
+	if (source.trimStart().startsWith('|')) cells = cells.slice(1);
+	if (source.trimEnd().endsWith('|') && cells.length > 0 && source.slice(cells[cells.length - 1]!.from).trim() === '') cells = cells.slice(0, -1);
+	return cells;
+}
+
+/**
  * Where a cell of the table that starts at `from` is in the note: `row` 0 is
  * the header, 1 the first row under the line of dashes, and `column` counts
  * from 0, as a drawn table's `rowIndex` and `cellIndex` do. Cells are split at
@@ -627,21 +652,30 @@ export function tableCell(text: string, starts: readonly number[], from: number,
 	const lineFrom = starts[line];
 	if (lineFrom === undefined) return null;
 	const lineTo = (starts[line + 1] ?? text.length + 1) - 1;
-	const source = text.slice(lineFrom, lineTo);
-	const pipes: number[] = [];
-	for (let i = 0; i < source.length; i++) {
-		if (source[i] !== '|') continue;
-		let slashes = 0;
-		while (source[i - 1 - slashes] === '\\') slashes++;
-		if (slashes % 2 === 0) pipes.push(i);
-	}
-	const bounds = [-1, ...pipes, source.length];
-	let cells = bounds.slice(0, -1).map((at, i) => ({ from: at + 1, to: bounds[i + 1]! }));
-	// A pipe at the start or the end of the line opens or closes the row, and holds no cell.
-	if (source.trimStart().startsWith('|')) cells = cells.slice(1);
-	if (source.trimEnd().endsWith('|') && cells.length > 0 && source.slice(cells[cells.length - 1]!.from).trim() === '') cells = cells.slice(0, -1);
-	const cell = cells[column];
+	const cell = rowCells(text.slice(lineFrom, lineTo))[column];
 	return cell === undefined ? null : { from: lineFrom + cell.from, to: lineFrom + cell.to };
+}
+
+/**
+ * Where the table cell whose text a cell's editor holds is in the note, found
+ * among `tables` by its text: the editor writes a label's `\|` as `|`. Null
+ * when no cell has that text, or more than one does, since which it is would
+ * be a guess.
+ */
+export function findCell(text: string, tables: readonly { from: number; to: number }[], cellText: string): { from: number; to: number } | null {
+	const wanted = cellText.trim();
+	const found: { from: number; to: number }[] = [];
+	for (const table of tables) {
+		let at = table.from;
+		for (const line of text.slice(table.from, table.to).split('\n')) {
+			for (const cell of rowCells(line)) {
+				const source = line.slice(cell.from, cell.to).trim();
+				if (source === wanted || source.replace(/\\\|/g, '|') === wanted) found.push({ from: at + cell.from, to: at + cell.to });
+			}
+			at += line.length + 1;
+		}
+	}
+	return found.length === 1 ? found[0]! : null;
 }
 
 /**
@@ -662,4 +696,36 @@ export function numbersInPart(links: readonly NoteLink[], numbers: readonly (num
 	const inPart = links.map((link, i) => ({ link, i })).filter(({ link }) => link.from >= part.from && link.to <= part.to);
 	if (inPart.length !== count) return Array.from({ length: count }, () => null);
 	return inPart.map(({ i }) => numbers[i] ?? null);
+}
+
+/** A table's second line: dashes, colons and pipes, with at least one pipe. */
+const TABLE_RULE = /^(?=[^\n]*\|)(?=[^\n]*-)[ \t|:-]+$/;
+
+/**
+ * Where the note's tables are: a line with a `|`, a line of dashes under it,
+ * and the lines with a `|` after them, until one without or a blank line.
+ * Live Preview shows a table as a drawn block, never as its lines.
+ */
+export function tableRanges(text: string, starts: readonly number[]): { from: number; to: number }[] {
+	const line = (i: number) => text.slice(starts[i], (starts[i + 1] ?? text.length + 1) - 1);
+	const tables: { from: number; to: number }[] = [];
+	for (let i = 0; i + 1 < starts.length; i++) {
+		if (!line(i).includes('|') || !TABLE_RULE.test(line(i + 1))) continue;
+		let end = i + 1;
+		while (end + 1 < starts.length && line(end + 1).includes('|') && line(end + 1).trim() !== '') end++;
+		tables.push({ from: starts[i]!, to: (starts[end + 1] ?? text.length + 1) - 1 });
+		i = end;
+	}
+	return tables;
+}
+
+/**
+ * The cursor and selections that show a link as written: none while the
+ * editor doesn't have focus, as Obsidian's own Live Preview does. A table
+ * cell's editor is made with its cursor at the start, before it has focus:
+ * counting that cursor would show a citation at the start of the cell as its
+ * key for a moment, wider than the cell Obsidian holds at its drawn width.
+ */
+export function cursorShown(focused: boolean, ranges: readonly { from: number; to: number }[]): readonly { from: number; to: number }[] {
+	return focused ? ranges : [];
 }

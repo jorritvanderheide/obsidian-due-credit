@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { asInTable, blockLines, linesAt, citationMetadata, citationsDocument, footnoteKey, numbersInPart, tableCell, footnoteNumbers, footnotesFor, lineStarts, listNumbers, listPlan, livePlan, look, matchDrawn, noteLinks, proseOnly, readingPlan, renumbered, sourcePlan, throughEdit, plainText, shownCitations, shownNow, silentHint, underCursor } from '../src/core/citation-text';
+import { asInTable, blockLines, cursorShown, findCell, linesAt, tableRanges, citationMetadata, citationsDocument, footnoteKey, numbersInPart, tableCell, footnoteNumbers, footnotesFor, lineStarts, listNumbers, listPlan, livePlan, look, matchDrawn, noteLinks, proseOnly, readingPlan, renumbered, sourcePlan, throughEdit, plainText, shownCitations, shownNow, silentHint, underCursor } from '../src/core/citation-text';
 
 const str = (c: string) => ({ t: 'Str', c });
 const space = { t: 'Space' };
@@ -446,5 +446,56 @@ describe('numbersInPart', () => {
 
 	it('gives none when the part has another number of links', () => {
 		expect(numbersInPart(links, numbers, { from: text.indexOf('| [[b'), to: text.lastIndexOf('|') }, 3)).toEqual([null, null, null]);
+	});
+});
+
+describe('tableRanges, and livePlan leaving tables alone', () => {
+	const text = 'Before [[a]].\n\n| Who | What |\n| --- | :-: |\n| [[b]] | x |\nAfter | [[c]]\n\nNot a table | [[d]]\nmore\n';
+	const starts = lineStarts(text);
+
+	it('finds a table from its header to its last row', () => {
+		const tables = tableRanges(text, starts);
+		expect(tables.map(({ from, to }) => text.slice(from, to))).toEqual(['| Who | What |\n| --- | :-: |\n| [[b]] | x |\nAfter | [[c]]']);
+	});
+
+	it('draws no citation and no footnote of yours inside a table', () => {
+		const links = noteLinks(text);
+		const shown = links.map(() => said('(X)'));
+		const plan = livePlan(links, shown, [], [], [], (from, to) => text.slice(from, to), tableRanges(text, starts));
+		expect(plan.citations.map(({ link }) => links[link]!.target)).toEqual(['a', 'd']);
+	});
+});
+
+describe('findCell', () => {
+	const text = 'Intro.\n\n| [[a\\|see a]] haha | two |\n| --- | --- |\n| two | [[b]] |\n';
+	const tables = tableRanges(text, lineStarts(text));
+	const found = (cellText: string) => {
+		const range = findCell(text, tables, cellText);
+		return range === null ? null : text.slice(range.from, range.to);
+	};
+
+	it("finds a cell by the text its editor holds, with a label's pipe unescaped", () => {
+		expect(found('[[a|see a]] haha')).toBe(' [[a\\|see a]] haha ');
+		expect(found('[[b]]')).toBe(' [[b]] ');
+	});
+
+	it('finds nothing for text no cell has, or two cells have', () => {
+		expect(found('three')).toBeNull();
+		expect(found('two')).toBeNull();
+	});
+});
+
+describe('cursorShown', () => {
+	it('counts the cursor only while the editor has focus, as Obsidian does', () => {
+		const cursor = [{ from: 0, to: 0 }];
+		expect(cursorShown(true, cursor)).toEqual(cursor);
+		expect(cursorShown(false, cursor)).toEqual([]);
+	});
+
+	it("draws a citation at the start of a cell whose editor hasn't got focus yet", () => {
+		const text = '[[a]] haha';
+		const links = noteLinks(text);
+		const plan = livePlan(links, [said('(A, 2024)')], [], [], cursorShown(false, [{ from: 0, to: 0 }]), (from, to) => text.slice(from, to));
+		expect(plan.citations.map(({ link }) => link)).toEqual([0]);
 	});
 });
