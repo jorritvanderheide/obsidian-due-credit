@@ -183,3 +183,26 @@ describe('CitationRuns', () => {
 		expect(runs.delay('n.md')).toBe(PAUSE);
 	});
 });
+
+describe('needsAnswer', () => {
+	const links = ['[[a]]'];
+	const csl = citationProperties({ csl: 'apa' });
+
+	it('waits for pandoc when it was asked and has not answered yet, which toAsk does not', () => {
+		const runs = new CitationRuns();
+		runs.asking('n.md', links);
+		expect(runs.toAsk('n.md', links, 0)).toBe(false);
+		expect(runs.needsAnswer('n.md', links, 0)).toBe(true);
+	});
+
+	it('does not wait once the answer is up to date, nor while a failure is recent', () => {
+		const runs = new CitationRuns();
+		runs.finish(runs.start('n.md', links), links, [a], csl, 0);
+		expect(runs.needsAnswer('n.md', links, 0)).toBe(false);
+		runs.outdateAll();
+		expect(runs.needsAnswer('n.md', links, 0)).toBe(true);
+		runs.finish(runs.start('n.md', links), links, null, csl, 1000);
+		expect(runs.needsAnswer('n.md', links, 1000 + RETRY)).toBe(false);
+		expect(runs.needsAnswer('n.md', links, 1001 + RETRY)).toBe(true);
+	});
+});

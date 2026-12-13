@@ -9,6 +9,9 @@ breaking is in [Compatibility](docs/compatibility.md).
   the cell too. A drawn cell no longer takes the citation of a link with the
   same target in another cell, and your own footnotes in a table get the
   export's numbers.
+- **Tables and callouts in Live Preview** show their citations as they read
+  as soon as the note opens, and again when a citation changes. They could
+  show the bare key until you clicked into them.
 
 ## 2.2.2
 

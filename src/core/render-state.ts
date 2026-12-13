@@ -41,6 +41,18 @@ export function toAsk(render: NoteRender, written: readonly string[], now: numbe
 	return render.asked === null || !same(render.asked, written) || retry;
 }
 
+/**
+ * Whether something that draws once, as Reading view or a drawn table or
+ * callout, has to wait for pandoc: no answer for these links is up to date,
+ * even when pandoc was asked already and hasn't answered. Not while a failure
+ * is recent, which waits for `RETRY`.
+ */
+export function needsAnswer(render: NoteRender, written: readonly string[], now: number): boolean {
+	if (render.answers.some((answer) => answer.fresh && same(answer.written, written))) return false;
+	const failedHere = render.failedAt !== null && render.asked !== null && same(render.asked, written) && now - render.failedAt <= RETRY;
+	return !failedHere;
+}
+
 /** How long to wait before asking: at once for a note with nothing to show yet, otherwise until typing stops. */
 export function delay(render: NoteRender): number {
 	return render.answers.length === 0 ? 0 : PAUSE;
@@ -117,6 +129,11 @@ export class CitationRuns {
 	/** Whether pandoc should be asked about these links of the note now. */
 	toAsk(path: string, written: readonly string[], now: number): boolean {
 		return toAsk(this.render(path), written, now);
+	}
+
+	/** Whether something that draws once has to wait for pandoc. */
+	needsAnswer(path: string, written: readonly string[], now: number): boolean {
+		return needsAnswer(this.render(path), written, now);
 	}
 
 	/** How long to wait before asking. */

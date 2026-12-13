@@ -31,6 +31,9 @@ const RESCAN = 300;
  */
 const SILENT = '(\u00A0)';
 
+/** The class of the `sup.footnote-ref` around a citation drawn as a footnote, which isn't one of yours. */
+const CITED = 'due-credit-footnote';
+
 /** Obsidian's classes for a footnote reference in Live Preview, `[^1]`. */
 const FOOTREF = 'cm-footref cm-hmd-barelink';
 
@@ -38,6 +41,7 @@ const FOOTREF = 'cm-footref cm-hmd-barelink';
 function drawWords(el: HTMLElement, look: Exclude<Look, { kind: 'footnote' }>, renderer: CitationRenderer): void {
 	if (look.kind === 'words') {
 		el.setText(look.text);
+		el.removeClass('due-credit-silent');
 		return;
 	}
 	el.setText(SILENT);
@@ -275,9 +279,12 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
  * look alike. It stays the link to the paper, and hovering shows the footnote.
  */
 function asFootnote(anchor: HTMLAnchorElement, number: number, footnote: string): void {
-	const sup = createEl('sup', { cls: 'footnote-ref' });
-	anchor.replaceWith(sup);
-	sup.appendChild(anchor);
+	// Drawn again, as a table or callout in Live Preview is: wrapped once.
+	if (anchor.parentElement?.matches(`sup.${CITED}`) !== true) {
+		const sup = createEl('sup', { cls: `footnote-ref ${CITED}` });
+		anchor.replaceWith(sup);
+		sup.appendChild(anchor);
+	}
 	anchor.setText(`[${number}]`);
 	setTooltip(anchor, footnote);
 }
@@ -354,6 +361,48 @@ export function showInReading(host: Context, renderer: CitationRenderer) {
 		return { starts: read.starts, length: text.length, links: read.links, shown, numbers: read.counted.numbers };
 	};
 
+	/** Draw the links and your footnotes in `el`, a part of the note at `path` whose text is `text`, where `range` says. */
+	const drawPart = async (el: HTMLElement, path: string, text: string, range: (read: Awaited<ReturnType<typeof note>>) => { from: number; to: number }) => {
+		// Not a link inside a note embedded here: it's that note's, and no link of this one.
+		const anchors = Array.from(el.querySelectorAll<HTMLAnchorElement>('a.internal-link')).filter((anchor) => anchor.closest('.internal-embed, .markdown-embed') === null);
+		const refs = Array.from(el.querySelectorAll<HTMLElement>(`sup.footnote-ref:not(.${CITED})`));
+		if (anchors.length === 0 && refs.length === 0) return;
+		const read = await note(path, text);
+		const plan = readingPlan(read, {
+			...range(read),
+			hrefs: anchors.map((anchor) => anchor.getAttribute('data-href') ?? ''),
+			refs: refs.length,
+		});
+		anchors.forEach((anchor, a) => {
+			const look = plan.links[a] ?? null;
+			if (look === null) return;
+			if (look.kind === 'footnote') asFootnote(anchor, look.number, look.footnote);
+			else drawWords(anchor, look, renderer);
+		});
+		refs.forEach((ref, i) => {
+			const number = plan.refs?.[i];
+			if (number === undefined) return;
+			const link = ref.querySelector('a') ?? ref;
+			link.setText(renumbered(link.textContent ?? '', number));
+		});
+	};
+
+	// Live Preview's tables and callouts, drawn as blocks, are drawn again when
+	// their note's citations change, as long as they're on screen.
+	const blocks = new Set<{ el: HTMLElement; path: string }>();
+	const hasLinks = (el: HTMLElement) => el.querySelector('a.internal-link, sup.footnote-ref') !== null;
+	const drawBlock = async (block: { el: HTMLElement; path: string }) => {
+		const place = await placeInEditor(block.el);
+		if (place === null) return;
+		await drawPart(block.el, block.path, place.text, () => place);
+	};
+	renderer.listen((path) => {
+		for (const block of blocks) {
+			if (!block.el.isConnected) blocks.delete(block);
+			else if (path === null || path === block.path) void drawBlock(block);
+		}
+	});
+
 	return async (el: HTMLElement, ctx: MarkdownPostProcessorContext): Promise<void> => {
 		if (!host.settings.showCitations) return;
 		const section = ctx.getSectionInfo(el);
@@ -370,36 +419,18 @@ export function showInReading(host: Context, renderer: CitationRenderer) {
 			});
 		}
 
-		// Not a link inside a note embedded here: it's that note's, and no link of this one.
-		const anchors = Array.from(el.querySelectorAll<HTMLAnchorElement>('a.internal-link')).filter((anchor) => anchor.closest('.internal-embed, .markdown-embed') === null);
-		const refs = Array.from(el.querySelectorAll<HTMLElement>('sup.footnote-ref'));
-		if (anchors.length === 0 && refs.length === 0) return;
 		// Reading view gives a section its lines. Live Preview draws a table or a
-		// callout the same way, without them: there they come from the editor.
+		// callout the same way, without them: there they come from the editor,
+		// and the block is drawn again when the note's citations change.
 		// Without either, as in an embedded note, which link is which would be a
 		// guess, and nothing is drawn.
-		const place = section === null ? await placeInEditor(el) : { text: section.text, from: null, to: null };
-		if (place === null) return;
-
-		const read = await note(ctx.sourcePath, place.text);
-		const lines = section === null ? null : linesAt(read.starts, read.length, section.lineStart, section.lineEnd);
-		const plan = readingPlan(read, {
-			from: place.from ?? lines?.from ?? 0,
-			to: place.to ?? lines?.to ?? read.length,
-			hrefs: anchors.map((anchor) => anchor.getAttribute('data-href') ?? ''),
-			refs: refs.length,
-		});
-		anchors.forEach((anchor, a) => {
-			const look = plan.links[a] ?? null;
-			if (look === null) return;
-			if (look.kind === 'footnote') asFootnote(anchor, look.number, look.footnote);
-			else drawWords(anchor, look, renderer);
-		});
-		refs.forEach((ref, i) => {
-			const number = plan.refs?.[i];
-			if (number === undefined) return;
-			const link = ref.querySelector('a') ?? ref;
-			link.setText(renumbered(link.textContent ?? '', number));
-		});
+		if (section !== null) {
+			await drawPart(el, ctx.sourcePath, section.text, (read) => linesAt(read.starts, read.length, section.lineStart, section.lineEnd));
+			return;
+		}
+		if (!hasLinks(el)) return;
+		const block = { el, path: ctx.sourcePath };
+		blocks.add(block);
+		await drawBlock(block);
 	};
 }

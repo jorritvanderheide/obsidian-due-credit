@@ -256,7 +256,9 @@ the link, and the export reads the link.
   the ones Obsidian drew, in order, by target (`readingPlan`). Live Preview
   draws a table or a callout the same way when the cursor is outside it,
   without its lines: those come from where its editor says the block starts
-  (`blockLines`). A table draws each cell on its own, and a cell is
+  (`blockLines`). Such a block waits for pandoc when it's drawn, also when an
+  editor asked a moment before (`needsAnswer`), and is drawn again when its
+  note's citations change. A table draws each cell on its own, and a cell is
   only its part of the row (`tableCell`). A cell being edited has an editor
   of its own, holding only the cell: it shows what the note's editor has for
   its links, with `|` in a label read as the note's `\|` (`asInTable`), and

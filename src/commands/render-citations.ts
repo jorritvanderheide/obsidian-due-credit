@@ -62,8 +62,15 @@ export class CitationRenderer {
 		const running = this.running.get(path);
 		// Reading view asks once for each section of a note: they share one run.
 		if (running !== undefined && same(running.written, written)) await running.done;
-		// Asked again when that run's answer didn't count, as when everything went out of date while it ran.
-		if (this.runs.toAsk(path, written, Date.now())) await this.render(path, written);
+		// Without an answer that's up to date it runs pandoc now and waits: when
+		// that run's answer didn't count, as when everything went out of date while
+		// it ran, and when an editor asked a moment ago and its timer hasn't fired.
+		if (this.runs.needsAnswer(path, written, Date.now())) {
+			const timer = this.timers.get(path);
+			if (timer !== undefined) window.clearTimeout(timer);
+			this.timers.delete(path);
+			await this.render(path, written);
+		}
 		return this.runs.shownFor(path, written);
 	}
 
