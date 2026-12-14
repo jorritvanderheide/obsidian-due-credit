@@ -2,7 +2,7 @@
 // template, from the settings or the note, your Pandoc arguments, and the PDF
 // engine. Every rule for choosing them is here, so the export only acts on
 // the answer, and each rule has a test.
-import { isBibFile, missingBibliography, missingStyle, settingPath, stylePath, type Lost } from 'obsidian-citation-core';
+import { isBibFile, missingBibliography, missingStyle, notBibFile, settingPath, stylePath, type Lost } from 'obsidian-citation-core';
 import { bibliographiesIn, refused, splitArgs, withoutCitationCommands } from './arguments';
 import { pdfEngineIn, propertiesOf, type Format } from './formats';
 import { SETTINGS, type Settings } from './settings';
@@ -59,10 +59,7 @@ export function webStyle(note: boolean): string {
  * The export, Insert citation and the settings tab all say it the same way.
  */
 export function bibliographyProblem(path: string, exists: (path: string) => boolean): string | null {
-	if (!isBibFile(path)) {
-		const name = path.slice(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1);
-		return `Due Credit reads a .bib file, and ${name} isn't one, so no link would become a citation. Point Settings → Due Credit → Bibliography at Better BibTeX's .bib export.`;
-	}
+	if (!isBibFile(path)) return notBibFile(path.slice(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1), 'Due Credit');
 	return exists(path) ? null : missingBibliography(path, 'export');
 }
 
