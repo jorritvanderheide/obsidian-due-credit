@@ -15,7 +15,7 @@ import {
 	isFile,
 	lineBreaks,
 	lostCitations,
-	nearKey,
+	lostDialog,
 	noteStyle,
 	obsidianVault,
 	pandocFor,
@@ -24,11 +24,12 @@ import {
 	splitFrontmatter,
 	withExtension,
 	withFiles,
-	type Lost,
+	type LostDialog,
+	type Said,
 } from 'obsidian-citation-core';
 import { inputFiles } from '../core/arguments';
 import { documentMetadata, FORMATS, MARKDOWN_TEMPLATE, pandocArgs, type Format } from '../core/formats';
-import { exportInputs, lostToAsk, type Where } from '../core/inputs';
+import { exportInputs, lostBibliography, type Where } from '../core/inputs';
 import { SETTINGS, startFolder } from '../core/settings';
 import { confirm } from '../ui/confirm';
 import type { Context } from '../context';
@@ -114,9 +115,8 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 		// The citations about to come out as plain text, as the filter itself
 		// reports them.
 		const report = await runCheck(pandoc, checkArgs({ ...files, ...reading, output: files.checked }), prepared.markdown, files.checked);
-		const lost = lostCitations(report, prepared.linkOf);
-		const count = lostToAsk(inputs, lost);
-		if (count > 0 && !(await confirmLost(context, lost, count, report.keys))) return null;
+		const dialog = lostDialog(lostCitations(report, prepared.linkOf), report.keys, lostBibliography(inputs), { verb: 'Export', shows: 'export' });
+		if (dialog !== null && !(await confirmLost(context, dialog))) return null;
 
 		const output = await askOutput(context, file, format, vault);
 		if (output === null) return null;
@@ -170,50 +170,25 @@ function confirmReplace(context: Context, output: string): Promise<boolean> {
 }
 
 /** The citations about to be lost, each with the key it most likely became, and a way to export anyway. */
-function confirmLost(context: Context, lost: Lost, count: number, keys: string[]): Promise<boolean> {
-	const bib = context.settings.bibliography ? basename(context.settings.bibliography) : 'your bibliography';
-	const one = (list: string[]) => list.length === 1;
-	// Each key, and the key it most likely was, since Better BibTeX changing
-	// one is the usual reason.
-	const list = (el: HTMLElement, missing: string[]) => {
-		const ul = el.createEl('ul');
-		for (const key of missing) {
-			const li = ul.createEl('li');
-			li.createEl('code', { text: key });
-			const near = nearKey(key, keys);
-			if (near !== null) {
-				li.appendText(' (did you mean ');
-				li.createEl('code', { text: near });
-				li.appendText('?)');
-			}
+function confirmLost(context: Context, dialog: LostDialog): Promise<boolean> {
+	const said = (el: HTMLElement, parts: Said[]) => {
+		for (const part of parts) {
+			if (typeof part === 'string') el.appendText(part);
+			else el.createEl('code', { text: part.code });
 		}
 	};
 	return confirm(
 		context.app,
-		count === 1 ? "A link isn't in the bibliography" : `${count} links aren't in the bibliography`,
+		dialog.title,
 		(el) => {
-			if (lost.papers.length > 0) {
-				el.createEl('p', {
-					text: one(lost.papers)
-						? `This links to a paper that ${bib} doesn't have, so it'll export as plain text instead of a citation:`
-						: `These link to papers that ${bib} doesn't have, so they'll export as plain text instead of citations:`,
-				});
-				list(el, lost.papers);
-				el.createEl('p', { text: "Usually Better BibTeX changed the key, or its auto-export hasn't run since you added the paper." });
-			}
-			if (lost.unresolved.length > 0) {
-				el.createEl('p', {
-					text: one(lost.unresolved)
-						? `This doesn't link to a note, and ${bib} has no key by its name either. It'll export as plain text:`
-						: `These don't link to a note, and ${bib} has no keys by their names either. They'll export as plain text:`,
-				});
-				list(el, lost.unresolved);
-				el.createEl('p', {
-					text: "A paper you cited by its key before Better BibTeX's auto-export added it ends up here. So does a link to a note you haven't written yet, when its name is one word.",
-				});
+			for (const section of dialog.sections) {
+				el.createEl('p', { text: section.says });
+				const ul = el.createEl('ul');
+				for (const item of section.items) said(ul.createEl('li'), item);
+				el.createEl('p', { text: section.why });
 			}
 		},
-		'Export anyway',
+		dialog.button,
 	);
 }
 

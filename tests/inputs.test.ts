@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bibliographyProblem, choosePdfEngine, citationInputs, exportInputs, isWebAddress, lostToAsk, missingNoteFile, noteOverrides, type Where } from '../src/core/inputs';
+import { bibliographyProblem, choosePdfEngine, citationInputs, exportInputs, isWebAddress, lostBibliography, missingNoteFile, noteOverrides, type Where } from '../src/core/inputs';
 
 describe('choosePdfEngine', () => {
 	const on = (...names: string[]) => (name: string) => (names.includes(name) ? `/bin/${name}` : null);
@@ -124,15 +124,13 @@ describe('citationInputs', () => {
 	});
 });
 
-describe('lostToAsk', () => {
-	const lost = { papers: ['a'], unresolved: ['b', 'c'] };
-
-	it('counts every lost link when there is a bibliography, an empty one too', () => {
-		expect(lostToAsk({ bibliographies: ['/v/empty.bib'] }, lost)).toBe(3);
-		expect(lostToAsk({ bibliographies: ['/v/lib.bib'] }, { papers: [], unresolved: [] })).toBe(0);
+describe('lostBibliography', () => {
+	it('names the setting’s file, or says your bibliography for one only under your Pandoc arguments', () => {
+		expect(lostBibliography({ bibliography: '/v/Literature/library.bib', bibliographies: ['/v/Literature/library.bib'] })).toBe('library.bib');
+		expect(lostBibliography({ bibliography: null, bibliographies: ['/v/other.bib'] })).toBe('your bibliography');
 	});
 
-	it('asks about none without a bibliography, where every link is meant as its words', () => {
-		expect(lostToAsk({ bibliographies: [] }, lost)).toBe(0);
+	it('is null without a bibliography, where every link is meant as its words', () => {
+		expect(lostBibliography({ bibliography: null, bibliographies: [] })).toBeNull();
 	});
 });

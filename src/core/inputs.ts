@@ -2,7 +2,8 @@
 // template, from the settings or the note, your Pandoc arguments, and the PDF
 // engine. Every rule for choosing them is here, so the export only acts on
 // the answer, and each rule has a test.
-import { isBibFile, missingBibliography, missingStyle, notBibFile, settingPath, stylePath, type Lost } from 'obsidian-citation-core';
+import { basename } from 'path';
+import { isBibFile, missingBibliography, missingStyle, notBibFile, settingPath, stylePath } from 'obsidian-citation-core';
 import { bibliographiesIn, refused, splitArgs, withoutCitationCommands } from './arguments';
 import { pdfEngineIn, propertiesOf, type Format } from './formats';
 import { SETTINGS, type Settings } from './settings';
@@ -176,11 +177,13 @@ export function citationInputs(
 }
 
 /**
- * How many citations an export asks about before it goes on: every link
- * about to come out as plain text, as the check reports them, whenever there's
- * a bibliography, so an empty one can't lose them all without a word. Without
- * any, every link is meant as its words, and none is asked about.
+ * What the dialog about lost citations calls the bibliography, for the core's
+ * `lostDialog`: the setting's file by its name, `library.bib`, or "your
+ * bibliography" for one given only under your Pandoc arguments. Null when the
+ * export has none, so every link is meant as its words and none is asked
+ * about. With one, an empty one too, every lost link is asked about.
  */
-export function lostToAsk(inputs: Pick<ExportInputs, 'bibliographies'>, lost: Lost): number {
-	return inputs.bibliographies.length === 0 ? 0 : lost.papers.length + lost.unresolved.length;
+export function lostBibliography(inputs: Pick<ExportInputs, 'bibliography' | 'bibliographies'>): string | null {
+	if (inputs.bibliographies.length === 0) return null;
+	return inputs.bibliography === null ? 'your bibliography' : basename(inputs.bibliography);
 }
