@@ -575,12 +575,12 @@ export function livePlan(
 	own: readonly OwnFootnote[],
 	selection: readonly { from: number; to: number }[],
 	textOf: (from: number, to: number) => string,
-	tables: readonly { from: number; to: number }[] = [],
-	options: { footnotesNeedNumbers?: boolean } = {},
+	options: { tables?: readonly { from: number; to: number }[]; footnotesNeedNumbers?: boolean } = {},
 ): { citations: { link: number; look: Look }[]; footnotes: OwnFootnote[] } {
 	// A table is a drawn block in Live Preview, which draws its own citations,
 	// and a cell being edited its own editor: the note's editor never shows a
 	// table's lines, and has nothing to draw there.
+	const tables = options.tables ?? [];
 	const inTable = (mark: { from: number; to: number }) => tables.some((table) => mark.from >= table.from && mark.to <= table.to);
 	const citations: { link: number; look: Look }[] = [];
 	links.forEach((link, i) => {

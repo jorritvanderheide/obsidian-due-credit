@@ -466,7 +466,7 @@ describe('tableRanges, and livePlan leaving tables alone', () => {
 	it('draws no citation and no footnote of yours inside a table', () => {
 		const links = noteLinks(text);
 		const shown = links.map(() => said('(X)'));
-		const plan = livePlan(links, shown, [], [], [], (from, to) => text.slice(from, to), tableRanges(text, starts));
+		const plan = livePlan(links, shown, [], [], [], (from, to) => text.slice(from, to), { tables: tableRanges(text, starts) });
 		expect(plan.citations.map(({ link }) => links[link]!.target)).toEqual(['a', 'd']);
 	});
 });
@@ -510,8 +510,8 @@ describe('the review before 2.2.3', () => {
 		const text = '[[a]] haha';
 		const links = noteLinks(text);
 		const textOf = (from: number, to: number) => text.slice(from, to);
-		expect(livePlan(links, [note('Jacobs, The Long Title, 12.')], [null], [], [], textOf, [], { footnotesNeedNumbers: true }).citations).toEqual([]);
-		expect(livePlan(links, [note('Jacobs, 12.')], [3], [], [], textOf, [], { footnotesNeedNumbers: true }).citations).toEqual([{ link: 0, look: { kind: 'footnote', number: 3, footnote: 'Jacobs, 12.' } }]);
+		expect(livePlan(links, [note('Jacobs, The Long Title, 12.')], [null], [], [], textOf, { footnotesNeedNumbers: true }).citations).toEqual([]);
+		expect(livePlan(links, [note('Jacobs, 12.')], [3], [], [], textOf, { footnotesNeedNumbers: true }).citations).toEqual([{ link: 0, look: { kind: 'footnote', number: 3, footnote: 'Jacobs, 12.' } }]);
 		// Elsewhere a footnote without a number is one inside a footnote of yours, which shows its words.
 		expect(livePlan(links, [note('Jacobs, 12.')], [null], [], [], textOf).citations).toEqual([{ link: 0, look: { kind: 'words', text: 'Jacobs, 12.' } }]);
 	});
@@ -538,7 +538,7 @@ describe('the review before 2.2.3', () => {
 		const text = 'Before.[^1]\n\n| x[^1] | y |\n| - | - |\n\n[^1]: Mine.';
 		const links = noteLinks(text);
 		const counted = footnoteNumbers(text, links, []);
-		const plan = livePlan(links, [], [], counted.own, [], (from, to) => text.slice(from, to), tableRanges(text, lineStarts(text)));
+		const plan = livePlan(links, [], [], counted.own, [], (from, to) => text.slice(from, to), { tables: tableRanges(text, lineStarts(text)) });
 		expect(plan.footnotes.map(({ from }) => text.slice(from, from + 4))).toEqual(['[^1]']);
 		expect(plan.footnotes[0]!.from).toBe(text.indexOf('[^1]'));
 	});

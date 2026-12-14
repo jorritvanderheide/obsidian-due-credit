@@ -238,7 +238,7 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
 					);
 				}
 				const info = state.field(editorInfoField, false) ?? null;
-				const plan = livePlan(this.links, shown, this.numbers, this.own, state.selection.ranges, (from, to) => state.sliceDoc(from, to), this.tables);
+				const plan = livePlan(this.links, shown, this.numbers, this.own, state.selection.ranges, (from, to) => state.sliceDoc(from, to), { tables: this.tables });
 				const drawn = plan.citations.map(({ link, look }) => {
 					const { from, to, target } = this.links[link]!;
 					return Decoration.replace({ widget: new Citation(host, renderer, look, target, path, info) }).range(from, to);
@@ -270,7 +270,7 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
 				} else this.numbers = [];
 				const numbers = this.numbers;
 				const info = outer.state.field(editorInfoField, false) ?? null;
-				const plan = livePlan(this.links, shown, numbers, [], cursorShown(this.view.hasFocus, state.selection.ranges), (from, to) => state.sliceDoc(from, to), [], { footnotesNeedNumbers: true });
+				const plan = livePlan(this.links, shown, numbers, [], cursorShown(this.view.hasFocus, state.selection.ranges), (from, to) => state.sliceDoc(from, to), { footnotesNeedNumbers: true });
 				return Decoration.set(
 					plan.citations.map(({ link, look }) => {
 						const { from, to, target } = this.links[link]!;
