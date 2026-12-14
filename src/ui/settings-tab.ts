@@ -7,7 +7,7 @@ import { debounce, FileSystemAdapter, PluginSettingTab, type App, type SettingDe
 import { bibEntries, installedStyles, keyPropertyStatus, pandocFor, settingPath, styleChoices, type Style, ANOTHER_STYLE } from 'obsidian-citation-core';
 import { whereFor } from '../commands/export';
 import { refused, splitArgs } from '../core/arguments';
-import { bibliographyProblem, choosePdfEngine, isWebAddress, noteStylePath, webStyle } from '../core/inputs';
+import { bibliographyProblem, choosePdfEngine, isWebAddress, NO_PDF_ENGINE, noteStylePath, webStyle } from '../core/inputs';
 import { loadSettings, SETTINGS, type Settings } from '../core/settings';
 import type DueCredit from '../main';
 
@@ -112,7 +112,7 @@ export class SettingsTab extends PluginSettingTab {
 		}
 		const engine = choosePdfEngine(splitArgs(settings.extraArgs, home), whereFor(vault).onPath);
 		if (engine.kind === 'found') found += ` A PDF goes through ${engine.engine}.`;
-		if (engine.kind === 'none') found += ' ⚠ A PDF needs xelatex, which comes with a TeX distribution, or typst, and neither was found. Word and Markdown work without them.';
+		if (engine.kind === 'none') found += ` ⚠ ${NO_PDF_ENGINE}`;
 		return found;
 	}
 

@@ -100,6 +100,9 @@ export interface Where {
 	onPath: (name: string) => string | null;
 }
 
+/** What an export says, and the settings tab, when no PDF engine is found: the fix is outside Due Credit, so both say it. */
+export const NO_PDF_ENGINE = "A PDF needs xelatex, which comes with a TeX distribution, or typst, and Due Credit can't find either. Install one, and restart Obsidian so it sees it. Word and Markdown work without them.";
+
 /**
  * What an export of `format` uses, or what's wrong, before anything slow
  * happens. A note's own `csl` and `reference-doc` win over the settings, for
@@ -161,9 +164,7 @@ export function exportInputs(
 	const bibliographies = [...(bibliography === null ? [] : [bibliography]), ...yours];
 	if (format !== 'pdf') return { bibliography, csl, referenceDoc, extra, bibliographies };
 	const engine = choosePdfEngine(extra, onPath);
-	if (engine.kind === 'none') {
-		return { problem: "A PDF needs xelatex, which comes with a TeX distribution, or typst, and Due Credit can't find either. Install one, and restart Obsidian so it sees it. Word and Markdown work without them." };
-	}
+	if (engine.kind === 'none') return { problem: NO_PDF_ENGINE };
 	return { bibliography, csl, referenceDoc, extra, bibliographies, ...(engine.kind === 'found' ? { pdfEngine: engine.engine } : {}) };
 }
 

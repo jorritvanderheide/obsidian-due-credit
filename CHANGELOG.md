@@ -3,6 +3,12 @@
 What changed in each release of Due Credit, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- When Due Credit can't find xelatex or typst, Settings → Due Credit says what
+  an export says: install one, and restart Obsidian so it sees it. Before, it
+  only said that neither was found.
+
 ## 2.2.3
 
 - **Table cells.** A citation in a table cell shows as it reads while you edit
