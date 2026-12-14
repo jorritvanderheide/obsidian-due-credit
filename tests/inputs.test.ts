@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bibliographyProblem, choosePdfEngine, citationInputs, exportInputs, isWebAddress, lostToAsk, missingNoteFile, noteOverrides, noteStylePath, type Where } from '../src/core/inputs';
+import { bibliographyProblem, choosePdfEngine, citationInputs, exportInputs, isWebAddress, lostToAsk, missingNoteFile, noteOverrides, type Where } from '../src/core/inputs';
 
 describe('choosePdfEngine', () => {
 	const on = (...names: string[]) => (name: string) => (names.includes(name) ? `/bin/${name}` : null);
@@ -23,14 +23,6 @@ describe('noteOverrides', () => {
 	it('reads null for what a note leaves out, leaves empty, or gives as anything but text', () => {
 		expect(noteOverrides({ csl: '', 'reference-doc': ['a.docx'] })).toEqual({ csl: null, referenceDoc: null });
 		expect(noteOverrides(null)).toEqual({ csl: null, referenceDoc: null });
-	});
-});
-
-describe('noteStylePath', () => {
-	it('looks a bare name up among Zotero’s styles, and a path up from the vault', () => {
-		expect(noteStylePath('apa', '/v', '/home/ann')).toBe('/home/ann/Zotero/styles/apa.csl');
-		expect(noteStylePath('Styles/journal.csl', '/v', '/home/ann')).toBe('/v/Styles/journal.csl');
-		expect(noteStylePath('~/styles/j.csl', '/v', '/home/ann')).toBe('/home/ann/styles/j.csl');
 	});
 });
 

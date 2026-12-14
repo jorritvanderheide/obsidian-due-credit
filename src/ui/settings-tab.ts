@@ -4,10 +4,10 @@ import { homedir } from 'os';
 import { join } from 'path';
 import { remote } from 'electron';
 import { debounce, FileSystemAdapter, PluginSettingTab, type App, type SettingDefinitionItem } from 'obsidian';
-import { bibEntries, installedStyles, keyPropertyStatus, pandocFor, settingPath, styleChoices, type Style, ANOTHER_STYLE } from 'obsidian-citation-core';
+import { bibEntries, installedStyles, keyPropertyStatus, pandocFor, settingPath, styleChoices, stylePath, type Style, ANOTHER_STYLE } from 'obsidian-citation-core';
 import { whereFor } from '../commands/export';
 import { refused, splitArgs } from '../core/arguments';
-import { bibliographyProblem, choosePdfEngine, isWebAddress, NO_PDF_ENGINE, noteStylePath, webStyle } from '../core/inputs';
+import { bibliographyProblem, choosePdfEngine, isWebAddress, NO_PDF_ENGINE, webStyle } from '../core/inputs';
 import { loadSettings, SETTINGS, type Settings } from '../core/settings';
 import type DueCredit from '../main';
 
@@ -130,12 +130,8 @@ export class SettingsTab extends PluginSettingTab {
 		}
 	}
 
-	// Said without a warning sign: naming paper notes for their keys works
-	// without the property, and someone who does is not doing it wrong.
 	private keyProperty(property: string): string {
-		if (property === '') return '';
-		const status = keyPropertyStatus(this.app.vault.getMarkdownFiles().map((file) => this.app.metadataCache.getFileCache(file)?.frontmatter), property);
-		return status === null ? '' : ` ${status}`;
+		return keyPropertyStatus(this.app.vault.getMarkdownFiles().map((file) => this.app.metadataCache.getFileCache(file)?.frontmatter), property);
 	}
 
 	private csl(value: string, vault: string, home: string, styles: Style[]): string {
@@ -143,7 +139,7 @@ export class SettingsTab extends PluginSettingTab {
 		const none = styles.length === 0 ? ` Zotero's styles folder, ${join(home, 'Zotero', 'styles')}, has no styles. Install a style in Zotero, or choose Another .csl file… to pick one.` : '';
 		if (value === '') return none;
 		if (isWebAddress(value)) return ` ⚠ ${webStyle(false)}`;
-		const file = noteStylePath(value, vault, home);
+		const file = stylePath(value, vault, home);
 		return existsSync(file) ? '' : ` ⚠ There's no citation style at ${file}.`;
 	}
 

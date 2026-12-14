@@ -2,7 +2,8 @@
 // asks for a page first: picking the work is the same move either way, and a
 // page is one key more.
 import { FuzzySuggestModal, type App, type FuzzyMatch } from 'obsidian';
-import { byline, type Entry } from 'obsidian-citation-core';
+import type { Entry } from 'obsidian-citation-core';
+import { byline } from '../core/works';
 
 /** What a work is found by: who, when, its title and its key. The picker and the @ suggestions search the same. */
 export function workText(entry: Entry): string {

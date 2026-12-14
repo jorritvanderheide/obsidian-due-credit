@@ -4,7 +4,8 @@
 // note's order. So which links cite, what a label says and how the style
 // writes it are an export's, and nothing here repeats them. This is what goes
 // in and how what comes out is read back.
-import { byline, segments, splitFrontmatter, type Entry } from 'obsidian-citation-core';
+import { segments, splitFrontmatter, type Entry } from 'obsidian-citation-core';
+import { byline } from './works';
 
 /** A link in a note that could be a citation, and where it sits: its target and label as written, a Markdown link's decoded. */
 export interface NoteLink {

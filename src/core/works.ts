@@ -1,6 +1,15 @@
-// The order the works an `@` search found are offered in. Enter takes the
-// first, so the first should be the one meant.
+// The works Insert citation and the `@` suggestions offer: how each is named,
+// and the order an `@` search found them in. Enter takes the first, so the
+// first should be the one meant.
 import type { Entry } from 'obsidian-citation-core';
+
+/** Who and when, as a citation would say it: "Marsh 2024", "Marsh and Lee 2024", "Marsh et al. 2024". */
+export function byline(entry: Entry): string {
+	const [first, second] = entry.names;
+	const who =
+		first === undefined ? '' : entry.more || entry.names.length > 2 ? `${first} et al.` : second === undefined ? first : `${first} and ${second}`;
+	return [who, entry.year].filter(Boolean).join(' ');
+}
 
 /**
  * The works found, best first: the one whose key is what was typed, then

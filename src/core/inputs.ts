@@ -19,15 +19,6 @@ export function noteOverrides(frontmatter: unknown): { csl: string | null; refer
 	return { csl: text(properties.csl), referenceDoc: text(properties['reference-doc']) };
 }
 
-/**
- * Where the citation style a note's `csl` property names is: a bare name
- * among the styles Zotero has installed, as for the setting, and a path from
- * the vault, as a Word template's is, so `Styles/journal.csl` works.
- */
-export function noteStylePath(value: string, vault: string, home: string): string {
-	return /[/\\]/.test(value) ? settingPath(value, vault, home) : stylePath(value, home);
-}
-
 /** What to say when the file a note's property names isn't there: its `csl` or its `reference-doc`. */
 export function missingNoteFile(property: 'csl' | 'reference-doc', path: string): string {
 	const what = property === 'csl' ? 'citation style' : 'Word template';
@@ -138,10 +129,10 @@ export function exportInputs(
 		return { problem: webStyle(own.csl !== null) };
 	}
 	if (own.csl !== null) {
-		csl = noteStylePath(own.csl, vault, home);
+		csl = stylePath(own.csl, vault, home);
 		if (!exists(csl)) return { problem: missingNoteFile('csl', csl) };
 	} else if (settings.csl) {
-		csl = noteStylePath(settings.csl, vault, home);
+		csl = stylePath(settings.csl, vault, home);
 		if (!exists(csl)) return { problem: missingStyle(csl, SETTINGS) };
 	}
 
