@@ -29,12 +29,9 @@ import {
 import { inputFiles } from '../core/arguments';
 import { documentMetadata, FORMATS, MARKDOWN_TEMPLATE, pandocArgs, type Format } from '../core/formats';
 import { exportInputs, lostToAsk, type Where } from '../core/inputs';
-import { startFolder } from '../core/settings';
+import { SETTINGS, startFolder } from '../core/settings';
 import { confirm } from '../ui/confirm';
 import type { Context } from '../context';
-
-/** Where pandoc's path is set, for the core's messages. */
-const SETTINGS = 'Settings → Due Credit';
 
 /** Where an export looks on this computer, for the vault at `vault`. */
 export function whereFor(vault: string): Where {

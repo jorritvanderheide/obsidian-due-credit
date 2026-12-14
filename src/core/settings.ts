@@ -12,6 +12,9 @@ import { ANOTHER_STYLE } from 'obsidian-citation-core';
  */
 export const SETTINGS_VERSION = 1;
 
+/** Where Due Credit's settings are, for the core's messages about pandoc and a style. */
+export const SETTINGS = 'Settings → Due Credit';
+
 export interface Settings {
 	version: number;
 	/** The pandoc executable: `pandoc`, found on the PATH, or a full path. */

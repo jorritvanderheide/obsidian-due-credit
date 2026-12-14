@@ -12,12 +12,10 @@ import { citingArgs, obsidianVault, pandocFor, prepare, readingArgs, withFiles, 
 import { citationMetadata, citationsDocument, sameLinks, shownCitations, type Shown } from '../core/citation-text';
 import { citationInputs } from '../core/inputs';
 import { citationProperties, CitationRuns } from '../core/render-state';
+import { SETTINGS } from '../core/settings';
 import { worksToSuggest } from './cite';
 import { whereFor } from './export';
 import type { Context } from '../context';
-
-/** Where pandoc's path is set, for the core's messages. */
-const SETTINGS = 'Settings → Due Credit';
 
 /** How often the bibliography is read again at most, in milliseconds, to notice a new auto-export. */
 const BIBLIOGRAPHY_EVERY = 2000;

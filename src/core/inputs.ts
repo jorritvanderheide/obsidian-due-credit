@@ -5,7 +5,7 @@
 import { isBibFile, missingBibliography, missingStyle, settingPath, stylePath, type Lost } from 'obsidian-citation-core';
 import { bibliographiesIn, refused, splitArgs, withoutCitationCommands } from './arguments';
 import { pdfEngineIn, type Format } from './formats';
-import type { Settings } from './settings';
+import { SETTINGS, type Settings } from './settings';
 
 /**
  * The citation style and Word template a note asks for in its properties,
@@ -139,7 +139,7 @@ export function exportInputs(
 		if (!exists(csl)) return { problem: missingNoteFile('csl', csl) };
 	} else if (settings.csl) {
 		csl = noteStylePath(settings.csl, vault, home);
-		if (!exists(csl)) return { problem: missingStyle(csl, 'Settings → Due Credit') };
+		if (!exists(csl)) return { problem: missingStyle(csl, SETTINGS) };
 	}
 
 	const extra = withoutCitationCommands(splitArgs(settings.extraArgs, home));

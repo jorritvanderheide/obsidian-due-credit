@@ -8,7 +8,7 @@ import { bibEntries, installedStyles, keyPropertyStatus, pandocFor, settingPath,
 import { whereFor } from '../commands/export';
 import { refused, splitArgs } from '../core/arguments';
 import { bibliographyProblem, choosePdfEngine, isWebAddress, noteStylePath, webStyle } from '../core/inputs';
-import { loadSettings, type Settings } from '../core/settings';
+import { loadSettings, SETTINGS, type Settings } from '../core/settings';
 import type DueCredit from '../main';
 
 /**
@@ -105,7 +105,7 @@ export class SettingsTab extends PluginSettingTab {
 	private async programs(settings: Settings, vault: string, home: string): Promise<string> {
 		let found: string;
 		try {
-			const pandoc = await pandocFor(settings.pandocPath, vault, 'Settings → Due Credit');
+			const pandoc = await pandocFor(settings.pandocPath, vault, SETTINGS);
 			found = ` Found pandoc${pandoc.version ? ` ${pandoc.version}` : ''} at ${pandoc.executable}.${pandoc.notice ? ` ⚠ ${pandoc.notice}` : ''}`;
 		} catch (error) {
 			found = ` ⚠ ${error instanceof Error ? error.message : String(error)}`;
