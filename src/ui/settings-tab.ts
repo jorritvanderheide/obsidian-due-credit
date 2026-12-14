@@ -230,13 +230,9 @@ async function pickStyleFile(): Promise<string | null> {
 	if (picking) return null;
 	picking = true;
 	try {
-		return await openStyleFile();
+		const answer = await remote.dialog.showOpenDialog({ title: 'Choose a citation style', properties: ['openFile'], filters: [{ name: 'Citation style', extensions: ['csl'] }] });
+		return answer.canceled ? null : (answer.filePaths[0] ?? null);
 	} finally {
 		picking = false;
 	}
-}
-
-async function openStyleFile(): Promise<string | null> {
-	const answer = await remote.dialog.showOpenDialog({ title: 'Choose a citation style', properties: ['openFile'], filters: [{ name: 'Citation style', extensions: ['csl'] }] });
-	return answer.canceled ? null : (answer.filePaths[0] ?? null);
 }
