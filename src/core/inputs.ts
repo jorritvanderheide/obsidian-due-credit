@@ -2,7 +2,7 @@
 // template, from the settings or the note, your Pandoc arguments, and the PDF
 // engine. Every rule for choosing them is here, so the export only acts on
 // the answer, and each rule has a test.
-import { isBibFile, missingBibliography, missingStyle, settingPath, stylePath } from 'obsidian-citation-core';
+import { isBibFile, missingBibliography, missingStyle, settingPath, stylePath, type Lost } from 'obsidian-citation-core';
 import { bibliographiesIn, refused, splitArgs, withoutCitationCommands } from './arguments';
 import { pdfEngineIn, type Format } from './formats';
 import type { Settings } from './settings';
@@ -183,4 +183,14 @@ export function citationInputs(
 	const inputs = exportInputs('md', own, frontmatter, where);
 	if (!('problem' in inputs)) return inputs;
 	return { problem: inputs.problem, tell: !('problem' in exportInputs('md', own, undefined, where)) };
+}
+
+/**
+ * How many citations an export asks about before it goes on: every link
+ * about to come out as plain text, as the check reports them, whenever there's
+ * a bibliography, so an empty one can't lose them all without a word. Without
+ * any, every link is meant as its words, and none is asked about.
+ */
+export function lostToAsk(inputs: Pick<ExportInputs, 'bibliographies'>, lost: Lost): number {
+	return inputs.bibliographies.length === 0 ? 0 : lost.papers.length + lost.unresolved.length;
 }

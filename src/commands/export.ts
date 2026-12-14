@@ -28,7 +28,7 @@ import {
 } from 'obsidian-citation-core';
 import { inputFiles } from '../core/arguments';
 import { documentMetadata, FORMATS, MARKDOWN_TEMPLATE, pandocArgs, type Format } from '../core/formats';
-import { exportInputs } from '../core/inputs';
+import { exportInputs, lostToAsk } from '../core/inputs';
 import { startFolder } from '../core/settings';
 import { confirm } from '../ui/confirm';
 import type { Context } from '../context';
@@ -116,13 +116,11 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 	const own = { 'markdown.template': MARKDOWN_TEMPLATE };
 	const done = await withFiles({ ...prepared, bibliographyKeys: bibliographies.length > 0 ? keys : undefined }, own, async (files) => {
 		// The citations about to come out as plain text, as the filter itself
-		// reports them. Asked whenever there's a bibliography, so an empty one
-		// can't lose them all without a word; without any, every link is meant
-		// as its words.
+		// reports them.
 		const report = await runCheck(pandoc, checkArgs({ ...files, ...reading, output: files.checked }), prepared.markdown, files.checked);
 		const lost = lostCitations(report, prepared.linkOf);
-		const count = lost.papers.length + lost.unresolved.length;
-		if (bibliographies.length > 0 && count > 0 && !(await confirmLost(context, lost, count, report.keys))) return null;
+		const count = lostToAsk(inputs, lost);
+		if (count > 0 && !(await confirmLost(context, lost, count, report.keys))) return null;
 
 		const output = await askOutput(context, file, format, vault);
 		if (output === null) return null;

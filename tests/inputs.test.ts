@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bibliographyProblem, choosePdfEngine, citationInputs, exportInputs, isWebAddress, missingNoteFile, noteOverrides, noteStylePath, type Where } from '../src/core/inputs';
+import { bibliographyProblem, choosePdfEngine, citationInputs, exportInputs, isWebAddress, lostToAsk, missingNoteFile, noteOverrides, noteStylePath, type Where } from '../src/core/inputs';
 
 describe('choosePdfEngine', () => {
 	const on = (...names: string[]) => (name: string) => (names.includes(name) ? `/bin/${name}` : null);
@@ -129,5 +129,18 @@ describe('citationInputs', () => {
 		expect(citationInputs(settings, { csl: 'mla' }, where)).toEqual({ problem: expect.stringContaining("This note's csl property") as unknown, tell: true });
 		expect(citationInputs({ ...settings, bibliography: 'gone.bib' }, { csl: 'mla' }, where)).toEqual({ problem: expect.stringContaining('gone.bib') as unknown, tell: false });
 		expect(citationInputs({ ...settings, csl: 'gone' }, null, where)).toMatchObject({ tell: false });
+	});
+});
+
+describe('lostToAsk', () => {
+	const lost = { papers: ['a'], unresolved: ['b', 'c'] };
+
+	it('counts every lost link when there is a bibliography, an empty one too', () => {
+		expect(lostToAsk({ bibliographies: ['/v/empty.bib'] }, lost)).toBe(3);
+		expect(lostToAsk({ bibliographies: ['/v/lib.bib'] }, { papers: [], unresolved: [] })).toBe(0);
+	});
+
+	it('asks about none without a bibliography, where every link is meant as its words', () => {
+		expect(lostToAsk({ bibliographies: [] }, lost)).toBe(0);
 	});
 });
