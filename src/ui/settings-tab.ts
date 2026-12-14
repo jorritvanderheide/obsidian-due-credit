@@ -1,10 +1,11 @@
 import { existsSync } from 'fs';
 import { readFile } from 'fs/promises';
 import { homedir } from 'os';
-import path, { join } from 'path';
+import { join } from 'path';
 import { remote } from 'electron';
 import { debounce, FileSystemAdapter, PluginSettingTab, type App, type SettingDefinitionItem } from 'obsidian';
-import { bibEntries, findOnPath, installedStyles, isFile, keyPropertyStatus, pandocFor, settingPath, styleChoices, type Style, ANOTHER_STYLE } from 'obsidian-citation-core';
+import { bibEntries, installedStyles, keyPropertyStatus, pandocFor, settingPath, styleChoices, type Style, ANOTHER_STYLE } from 'obsidian-citation-core';
+import { whereFor } from '../commands/export';
 import { refused, splitArgs } from '../core/arguments';
 import { bibliographyProblem, choosePdfEngine, isWebAddress, noteStylePath, webStyle } from '../core/inputs';
 import { loadSettings, type Settings } from '../core/settings';
@@ -109,7 +110,7 @@ export class SettingsTab extends PluginSettingTab {
 		} catch (error) {
 			found = ` ⚠ ${error instanceof Error ? error.message : String(error)}`;
 		}
-		const engine = choosePdfEngine(splitArgs(settings.extraArgs, home), (name) => findOnPath(name, process.env, path, isFile, process.platform));
+		const engine = choosePdfEngine(splitArgs(settings.extraArgs, home), whereFor(vault).onPath);
 		if (engine.kind === 'found') found += ` A PDF goes through ${engine.engine}.`;
 		if (engine.kind === 'none') found += ' ⚠ A PDF needs xelatex, which comes with a TeX distribution, or typst, and neither was found. Word and Markdown work without them.';
 		return found;

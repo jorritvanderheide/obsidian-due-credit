@@ -28,7 +28,7 @@ import {
 } from 'obsidian-citation-core';
 import { inputFiles } from '../core/arguments';
 import { documentMetadata, FORMATS, MARKDOWN_TEMPLATE, pandocArgs, type Format } from '../core/formats';
-import { exportInputs, lostToAsk } from '../core/inputs';
+import { exportInputs, lostToAsk, type Where } from '../core/inputs';
 import { startFolder } from '../core/settings';
 import { confirm } from '../ui/confirm';
 import type { Context } from '../context';
@@ -36,12 +36,16 @@ import type { Context } from '../context';
 /** Where pandoc's path is set, for the core's messages. */
 const SETTINGS = 'Settings → Due Credit';
 
+/** Where an export looks on this computer, for the vault at `vault`. */
+export function whereFor(vault: string): Where {
+	return { vault, home: homedir(), exists: existsSync, onPath: (name) => findOnPath(name, process.env, path, isFile, process.platform) };
+}
+
 export async function exportNote(context: Context, file: TFile, format: Format): Promise<void> {
 	const { app, settings } = context;
 	const adapter = app.vault.adapter;
 	if (!(adapter instanceof FileSystemAdapter)) throw new ExportError('Exporting needs the desktop app.');
 	const vault = adapter.getBasePath();
-	const home = homedir();
 
 	// The editor rather than the file when the note is open, since the file
 	// can be a couple of seconds behind what you just typed.
@@ -63,12 +67,7 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 	const text = await current();
 	const { yaml } = splitFrontmatter(text);
 	// Every file the export needs is there, before anything slow happens.
-	const inputs = exportInputs(format, settings, yaml === null ? null : properties(yaml), {
-		vault,
-		home,
-		exists: existsSync,
-		onPath: (name) => findOnPath(name, process.env, path, isFile, process.platform),
-	});
+	const inputs = exportInputs(format, settings, yaml === null ? null : properties(yaml), whereFor(vault));
 	if ('problem' in inputs) throw new ExportError(inputs.problem);
 	const { bibliography, csl, referenceDoc, extra, pdfEngine, bibliographies } = inputs;
 

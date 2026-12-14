@@ -5,16 +5,15 @@
 // counts and when to ask again `CitationRuns` in `core/render-state.ts`. This
 // runs pandoc, keeps the timers, and tells the editors and Reading view when
 // to draw again.
-import { existsSync } from 'fs';
 import { readFile } from 'fs/promises';
-import { homedir } from 'os';
-import path, { join } from 'path';
+import { join } from 'path';
 import { debounce, FileSystemAdapter, Notice, parseYaml } from 'obsidian';
-import { citingArgs, findOnPath, isFile, obsidianVault, pandocFor, prepare, readingArgs, withFiles, type Entry, type Pandoc } from 'obsidian-citation-core';
+import { citingArgs, obsidianVault, pandocFor, prepare, readingArgs, withFiles, type Entry, type Pandoc } from 'obsidian-citation-core';
 import { citationMetadata, citationsDocument, sameLinks, shownCitations, type Shown } from '../core/citation-text';
 import { citationInputs } from '../core/inputs';
 import { citationProperties, CitationRuns } from '../core/render-state';
 import { worksToSuggest } from './cite';
+import { whereFor } from './export';
 import type { Context } from '../context';
 
 /** Where pandoc's path is set, for the core's messages. */
@@ -208,12 +207,7 @@ export class CitationRenderer {
 		if (!(adapter instanceof FileSystemAdapter)) return none;
 		const vault = adapter.getBasePath();
 
-		const inputs = citationInputs(settings, frontmatter, {
-			vault,
-			home: homedir(),
-			exists: existsSync,
-			onPath: (name) => findOnPath(name, process.env, path, isFile, process.platform),
-		});
+		const inputs = citationInputs(settings, frontmatter, whereFor(vault));
 		if ('problem' in inputs) throw inputs.tell ? new Error(inputs.problem) : new NotNow(inputs.problem);
 		if (inputs.bibliography === null) return none;
 
