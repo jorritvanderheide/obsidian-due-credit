@@ -3,7 +3,7 @@
 What changed in each release of Due Credit, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
-## Unreleased
+## 2.3.0
 
 - **Toggle author in citation** puts the author back on a citation written
   `-@key`, and leaves the author out of one typed with `.md`, like
