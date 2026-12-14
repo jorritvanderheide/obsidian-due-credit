@@ -4,7 +4,7 @@
 // runs: after a property changed, the bibliography was written again, or a
 // setting changed.
 import { propertyKey, type Entry } from 'obsidian-citation-core';
-import { shownNow, type Shown } from './citation-text';
+import { sameLinks, shownNow, type Rendered, type Shown } from './citation-text';
 
 /** How long typing has to stop before pandoc runs again, in milliseconds. */
 export const PAUSE = 500;
@@ -16,9 +16,7 @@ export const RETRY = 30_000;
 const KEPT = 3;
 
 /** What pandoc made of a note's links, as they were written then, and whether it's still up to date. */
-export interface Answer {
-	written: readonly string[];
-	shown: readonly (Shown | null)[];
+export interface Answer extends Rendered {
 	fresh: boolean;
 }
 
@@ -32,13 +30,11 @@ export interface NoteRender {
 
 export const NOT_RENDERED: NoteRender = { answers: [], asked: null, failedAt: null };
 
-const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((text, i) => text === b[i]);
-
 /** Whether pandoc should be asked about these links: no answer for them is up to date, and they haven't been asked about, or that failed a while ago. */
 export function toAsk(render: NoteRender, written: readonly string[], now: number): boolean {
-	if (render.answers.some((answer) => answer.fresh && same(answer.written, written))) return false;
+	if (render.answers.some((answer) => answer.fresh && sameLinks(answer.written, written))) return false;
 	const retry = render.failedAt !== null && now - render.failedAt > RETRY;
-	return render.asked === null || !same(render.asked, written) || retry;
+	return render.asked === null || !sameLinks(render.asked, written) || retry;
 }
 
 /**
@@ -48,8 +44,8 @@ export function toAsk(render: NoteRender, written: readonly string[], now: numbe
  * is recent, which waits for `RETRY`.
  */
 export function needsAnswer(render: NoteRender, written: readonly string[], now: number): boolean {
-	if (render.answers.some((answer) => answer.fresh && same(answer.written, written))) return false;
-	const failedHere = render.failedAt !== null && render.asked !== null && same(render.asked, written) && now - render.failedAt <= RETRY;
+	if (render.answers.some((answer) => answer.fresh && sameLinks(answer.written, written))) return false;
+	const failedHere = render.failedAt !== null && render.asked !== null && sameLinks(render.asked, written) && now - render.failedAt <= RETRY;
 	return !failedHere;
 }
 
@@ -65,7 +61,7 @@ export function asking(render: NoteRender, written: readonly string[]): NoteRend
 
 /** The note with pandoc's answer for these links, kept with the latest others. */
 export function answered(render: NoteRender, written: readonly string[], shown: readonly (Shown | null)[]): NoteRender {
-	const others = render.answers.filter((answer) => !same(answer.written, written));
+	const others = render.answers.filter((answer) => !sameLinks(answer.written, written));
 	return { answers: [{ written, shown, fresh: true }, ...others].slice(0, KEPT), asked: render.asked, failedAt: null };
 }
 
@@ -81,7 +77,7 @@ export function outdated(render: NoteRender): NoteRender {
 
 /** What each link shows now: from the answer for exactly these links when there is one, otherwise the newest, link by link. */
 export function shownFor(render: NoteRender, written: readonly string[]): (Shown | null)[] {
-	const exact = render.answers.find((answer) => same(answer.written, written));
+	const exact = render.answers.find((answer) => sameLinks(answer.written, written));
 	return shownNow(exact ?? render.answers[0], written);
 }
 

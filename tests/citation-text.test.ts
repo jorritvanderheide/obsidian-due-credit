@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { asInTable, blockLines, cursorShown, findCell, linesAt, tableRanges, citationMetadata, citationsDocument, footnoteKey, numbersInPart, tableCell, footnoteNumbers, footnotesFor, lineStarts, listNumbers, listPlan, livePlan, look, matchDrawn, noteLinks, proseOnly, readingPlan, renumbered, sourcePlan, throughEdit, plainText, shownCitations, shownNow, silentHint, underCursor } from '../src/core/citation-text';
+import { asInTable, blockLines, cursorShown, findCell, linesAt, tableRanges, citationMetadata, citationsDocument, footnoteKey, numbersInPart, tableCell, footnoteNumbers, footnotesFor, lineStarts, listNumbers, listPlan, livePlan, look, matchDrawn, noteLinks, proseOnly, readingPlan, renumbered, sameLinks, sourcePlan, throughEdit, plainText, shownCitations, shownNow, silentHint, underCursor } from '../src/core/citation-text';
 
 const str = (c: string) => ({ t: 'Str', c });
 const space = { t: 'Space' };
@@ -85,6 +85,15 @@ describe('shownNow', () => {
 
 	it('takes the words of a link written the same way once they change, and nothing for a new one', () => {
 		expect(shownNow(rendered, ['[[c]]', '[[a]]', '[[b]]'])).toEqual([null, a1, null]);
+	});
+});
+
+describe('sameLinks', () => {
+	it('is true only for the same links in the same order', () => {
+		expect(sameLinks(['[[a]]', '[[b]]'], ['[[a]]', '[[b]]'])).toBe(true);
+		expect(sameLinks(['[[a]]', '[[b]]'], ['[[b]]', '[[a]]'])).toBe(false);
+		expect(sameLinks(['[[a]]'], ['[[a]]', '[[a]]'])).toBe(false);
+		expect(sameLinks([], [])).toBe(true);
 	});
 });
 

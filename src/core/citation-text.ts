@@ -214,6 +214,11 @@ export interface Rendered {
 	shown: readonly (Shown | null)[];
 }
 
+/** Whether two lists of links as written are the same links, in the same order. */
+export function sameLinks(a: readonly string[], b: readonly string[]): boolean {
+	return a.length === b.length && a.every((text, i) => text === b[i]);
+}
+
 /**
  * What each link shows while pandoc hasn't caught up with the note: the last
  * words for the same link, or nothing for a link that's new. Exact when the
@@ -222,8 +227,7 @@ export interface Rendered {
  */
 export function shownNow(rendered: Rendered | undefined, written: readonly string[]): (Shown | null)[] {
 	if (rendered === undefined) return written.map(() => null);
-	const same = rendered.written.length === written.length && rendered.written.every((text, i) => text === written[i]);
-	if (same) return [...rendered.shown];
+	if (sameLinks(rendered.written, written)) return [...rendered.shown];
 	const byText = new Map<string, Shown | null>();
 	rendered.written.forEach((text, i) => {
 		if (!byText.has(text)) byText.set(text, rendered.shown[i] ?? null);

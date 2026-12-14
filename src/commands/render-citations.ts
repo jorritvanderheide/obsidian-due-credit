@@ -11,7 +11,7 @@ import { homedir } from 'os';
 import path, { join } from 'path';
 import { debounce, FileSystemAdapter, Notice, parseYaml } from 'obsidian';
 import { citingArgs, findOnPath, isFile, obsidianVault, pandocFor, prepare, readingArgs, withFiles, type Entry, type Pandoc } from 'obsidian-citation-core';
-import { citationMetadata, citationsDocument, shownCitations, type Shown } from '../core/citation-text';
+import { citationMetadata, citationsDocument, sameLinks, shownCitations, type Shown } from '../core/citation-text';
 import { citationInputs } from '../core/inputs';
 import { citationProperties, CitationRuns } from '../core/render-state';
 import { worksToSuggest } from './cite';
@@ -25,8 +25,6 @@ const BIBLIOGRAPHY_EVERY = 2000;
 
 /** A run that couldn't start for a reason the settings tab already shows, like a missing bibliography: the links stay links, without a notice. */
 class NotNow extends Error {}
-
-const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((text, i) => text === b[i]);
 
 export class CitationRenderer {
 	private readonly runs = new CitationRuns();
@@ -61,7 +59,7 @@ export class CitationRenderer {
 		this.checkBibliography();
 		const running = this.running.get(path);
 		// Reading view asks once for each section of a note: they share one run.
-		if (running !== undefined && same(running.written, written)) await running.done;
+		if (running !== undefined && sameLinks(running.written, written)) await running.done;
 		// Without an answer that's up to date it runs pandoc now and waits: when
 		// that run's answer didn't count, as when everything went out of date while
 		// it ran, and when an editor asked a moment ago and its timer hasn't fired.
