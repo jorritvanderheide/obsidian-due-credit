@@ -4,7 +4,7 @@
 // the answer, and each rule has a test.
 import { isBibFile, missingBibliography, missingStyle, settingPath, stylePath, type Lost } from 'obsidian-citation-core';
 import { bibliographiesIn, refused, splitArgs, withoutCitationCommands } from './arguments';
-import { pdfEngineIn, type Format } from './formats';
+import { pdfEngineIn, propertiesOf, type Format } from './formats';
 import { SETTINGS, type Settings } from './settings';
 
 /**
@@ -14,7 +14,7 @@ import { SETTINGS, type Settings } from './settings';
  * journal in another, with the journal's template. Only text counts.
  */
 export function noteOverrides(frontmatter: unknown): { csl: string | null; referenceDoc: string | null } {
-	const properties = frontmatter !== null && typeof frontmatter === 'object' ? (frontmatter as Record<string, unknown>) : {};
+	const properties = propertiesOf(frontmatter);
 	const text = (value: unknown) => (typeof value === 'string' && value.trim() !== '' ? value.trim() : null);
 	return { csl: text(properties.csl), referenceDoc: text(properties['reference-doc']) };
 }

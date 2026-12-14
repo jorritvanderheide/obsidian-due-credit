@@ -5,6 +5,7 @@
 // setting changed.
 import { propertyKey, type Entry } from 'obsidian-citation-core';
 import { sameLinks, shownNow, type Rendered, type Shown } from './citation-text';
+import { propertiesOf } from './formats';
 
 /** How long typing has to stop before pandoc runs again, in milliseconds. */
 export const PAUSE = 500;
@@ -87,7 +88,7 @@ export function shownFor(render: NoteRender, written: readonly string[]): (Shown
  * other, like a date another plugin keeps up to date, doesn't ask pandoc again.
  */
 export function citationProperties(frontmatter: unknown): string {
-	const properties = frontmatter !== null && typeof frontmatter === 'object' ? (frontmatter as Record<string, unknown>) : {};
+	const properties = propertiesOf(frontmatter);
 	return JSON.stringify([properties.csl ?? null, properties.lang ?? null]);
 }
 

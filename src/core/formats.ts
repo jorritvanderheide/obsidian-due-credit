@@ -27,6 +27,11 @@ export const MARKDOWN_TEMPLATE = '$if(title)$# $title$\n\n$endif$$body$\n';
  * as a custom document property, so tags, reading states and whatever else
  * organises the vault would travel inside the file you send a supervisor.
  */
+/** A note's properties as Obsidian read them, or none when they aren't a set of keys. */
+export function propertiesOf(frontmatter: unknown): Record<string, unknown> {
+	return frontmatter !== null && typeof frontmatter === 'object' ? (frontmatter as Record<string, unknown>) : {};
+}
+
 const DOCUMENT_KEYS = ['subtitle', 'author', 'date', 'abstract', 'keywords', 'lang', 'reference-section-title'];
 
 /**
@@ -40,7 +45,7 @@ const DOCUMENT_KEYS = ['subtitle', 'author', 'date', 'abstract', 'keywords', 'la
  * language.
  */
 export function documentMetadata(frontmatter: unknown, heading: string | null, name: string, noteStyle: boolean): Record<string, unknown> {
-	const properties = frontmatter !== null && typeof frontmatter === 'object' ? (frontmatter as Record<string, unknown>) : {};
+	const properties = propertiesOf(frontmatter);
 	const property = typeof properties.title === 'string' ? properties.title.trim() : '';
 
 	const metadata: Record<string, unknown> = {

@@ -4,7 +4,16 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { withFiles } from 'obsidian-citation-core';
-import { documentMetadata, MARKDOWN_TEMPLATE, pandocArgs, pdfEngineIn, type Format, type Run } from '../src/core/formats';
+import { documentMetadata, MARKDOWN_TEMPLATE, pandocArgs, pdfEngineIn, propertiesOf, type Format, type Run } from '../src/core/formats';
+
+describe('propertiesOf', () => {
+	it('reads a set of keys as it is, and anything else as none', () => {
+		expect(propertiesOf({ csl: 'apa' })).toEqual({ csl: 'apa' });
+		expect(propertiesOf(null)).toEqual({});
+		expect(propertiesOf(undefined)).toEqual({});
+		expect(propertiesOf('text')).toEqual({});
+	});
+});
 
 describe('documentMetadata', () => {
 	it('takes the title from the heading first, then the property, then the name', () => {
