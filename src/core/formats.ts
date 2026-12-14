@@ -20,6 +20,11 @@ export const FORMATS: Record<Format, { name: string; extension: string }> = {
  */
 export const MARKDOWN_TEMPLATE = '$if(title)$# $title$\n\n$endif$$body$\n';
 
+/** A note's properties as Obsidian read them, or none when they aren't a set of keys. */
+export function propertiesOf(frontmatter: unknown): Record<string, unknown> {
+	return frontmatter !== null && typeof frontmatter === 'object' ? (frontmatter as Record<string, unknown>) : {};
+}
+
 /**
  * The frontmatter keys pandoc makes something of, and the only ones passed on.
  *
@@ -27,11 +32,6 @@ export const MARKDOWN_TEMPLATE = '$if(title)$# $title$\n\n$endif$$body$\n';
  * as a custom document property, so tags, reading states and whatever else
  * organises the vault would travel inside the file you send a supervisor.
  */
-/** A note's properties as Obsidian read them, or none when they aren't a set of keys. */
-export function propertiesOf(frontmatter: unknown): Record<string, unknown> {
-	return frontmatter !== null && typeof frontmatter === 'object' ? (frontmatter as Record<string, unknown>) : {};
-}
-
 const DOCUMENT_KEYS = ['subtitle', 'author', 'date', 'abstract', 'keywords', 'lang', 'reference-section-title'];
 
 /**

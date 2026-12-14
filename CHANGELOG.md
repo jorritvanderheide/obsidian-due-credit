@@ -5,6 +5,12 @@ breaking is in [Compatibility](docs/compatibility.md).
 
 ## Unreleased
 
+- **Toggle author in citation** puts the author back on a citation written
+  `-@key`, and leaves the author out of one typed with `.md`, like
+  `[[marsh2024.md]]`. Before, it did nothing to `-@key`, and wrote
+  `-marsh2024.md`, which an export didn't read as leaving the author out. A
+  link it wrote that way toggles back. **Add page to citation** leaves `.md`
+  out of the name it writes too.
 - When Due Credit can't find xelatex or typst, Settings → Due Credit says what
   an export says: install one, and restart Obsidian so it sees it. Before, it
   only said that neither was found.
