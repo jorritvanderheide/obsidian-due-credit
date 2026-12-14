@@ -223,8 +223,9 @@ the link, and the export reads the link.
   shows as grey empty brackets, `( )` (`styles.css`), whose tooltip names the paper
   (`silentHint`).
 - **Which links.** `noteLinks` finds the wikilinks and the Markdown links to
-  notes, `[x](a)`, which an export reads as wikilinks, in order. None in code,
-  in a comment, in the properties or as an embed: `proseOnly` blanks what an
+  notes, `[x](a)`, which an export reads as wikilinks (the core's
+  `markdownLinks`), in order. None in code, in a comment, in the properties
+  or as an embed: `proseOnly` blanks what an
   export leaves out, place for place. Neighbouring citations are drawn one by
   one, where an export puts `[[a]]; [[b]]` in one pair of brackets. A
   citation in a note embedded here counts in an export's footnote numbers
