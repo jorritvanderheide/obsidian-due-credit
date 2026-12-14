@@ -6,11 +6,14 @@
 //
 // Wiring only. Which links there are is `noteLinks`, what each shows comes
 // from pandoc (`CitationRenderer`), and what goes where is `livePlan`,
-// `sourcePlan`, `readingPlan` and `listPlan`, all in `core/citation-text.ts`.
+// `sourcePlan`, `readingPlan` and `listPlan`, all in `core/drawing.ts`.
 import { editorInfoField, editorLivePreviewField, Keymap, setTooltip, type HoverParent, type MarkdownPostProcessorContext } from 'obsidian';
 import { Prec, StateEffect, type Text } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, WidgetType, type DecorationSet, type ViewUpdate } from '@codemirror/view';
-import { asInTable, blockLines, cellNumbers, cursorShown, findCell, footnoteKey, footnotesFor, lineStarts, linesAt, listPlan, livePlan, noteLinks, numbersInPart, readingPlan, tableCell, tableRanges, renumbered, silentHint, sourcePlan, throughEdit, writtenOf, type Footnotes, type Look, type NoteLink, type OwnFootnote, type Shown } from '../core/citation-text';
+import { noteLinks, silentHint, writtenOf, type NoteLink, type Shown } from '../core/citation-text';
+import { listPlan, livePlan, readingPlan, renumbered, sourcePlan, throughEdit, type Look } from '../core/drawing';
+import { footnoteKey, footnotesFor, lineStarts, type Footnotes, type OwnFootnote } from '../core/footnotes';
+import { asInTable, blockLines, cellNumbers, cursorShown, findCell, linesAt, numbersInPart, tableCell, tableRanges } from '../core/tables';
 import type { CitationRenderer } from '../commands/render-citations';
 import type { Context } from '../context';
 
