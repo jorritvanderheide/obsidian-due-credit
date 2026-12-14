@@ -716,6 +716,18 @@ export function numbersInPart(links: readonly NoteLink[], numbers: readonly (num
 	return inPart.map(({ i }) => numbers[i] ?? null);
 }
 
+/**
+ * The footnote numbers a table cell's editor draws with: those `found` in the
+ * note for its links. While you type, the note has your change only a moment
+ * later (`lagging`), and finds none for the cell's new text: the numbers found
+ * before, moved with the text, stand until then, and only when there's one
+ * for each of the cell's `count` links.
+ */
+export function cellNumbers(found: (number | null)[], before: (number | null)[], count: number, lagging: boolean): (number | null)[] {
+	const unknown = found.every((number) => number === null);
+	return unknown && lagging && before.length === count ? before : found;
+}
+
 /** A table's second line: dashes, colons and pipes, with at least one pipe. */
 const TABLE_RULE = /^(?=[^\n]*\|)(?=[^\n]*-)[ \t|:-]+$/;
 

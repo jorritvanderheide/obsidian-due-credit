@@ -10,7 +10,7 @@
 import { editorInfoField, editorLivePreviewField, Keymap, setTooltip, type HoverParent, type MarkdownPostProcessorContext } from 'obsidian';
 import { Prec, StateEffect, type Text } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, WidgetType, type DecorationSet, type ViewUpdate } from '@codemirror/view';
-import { asInTable, blockLines, cursorShown, findCell, footnoteKey, footnotesFor, lineStarts, linesAt, listPlan, livePlan, noteLinks, numbersInPart, readingPlan, tableCell, tableRanges, renumbered, silentHint, sourcePlan, throughEdit, writtenOf, type Footnotes, type Look, type NoteLink, type OwnFootnote, type Shown } from '../core/citation-text';
+import { asInTable, blockLines, cellNumbers, cursorShown, findCell, footnoteKey, footnotesFor, lineStarts, linesAt, listPlan, livePlan, noteLinks, numbersInPart, readingPlan, tableCell, tableRanges, renumbered, silentHint, sourcePlan, throughEdit, writtenOf, type Footnotes, type Look, type NoteLink, type OwnFootnote, type Shown } from '../core/citation-text';
 import type { CitationRenderer } from '../commands/render-citations';
 import type { Context } from '../context';
 
@@ -263,13 +263,9 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
 				const raw = renderer.peek(path, this.written);
 				const shown = renderer.peek(path, this.written.map(asInTable)).map((cited, i) => cited ?? raw[i] ?? null);
 				if (shown.some((cited) => cited?.footnote)) {
-					// While you type, the note has your change only a moment later: the
-					// cell's text has changed and the note's hasn't. The numbers found
-					// before, moved with the text, stand until then, and only then.
+					// The cell's text has changed and the note's hasn't, yet.
 					const lagging = this.cellCount !== null && this.cellCount.doc === outer.state.doc && this.cellCount.cell !== state.doc.toString();
-					const found = this.numbersFromNote(outer, path);
-					const unknown = found.every((number) => number === null);
-					if (!(unknown && lagging && this.numbers.length === this.links.length)) this.numbers = found;
+					this.numbers = cellNumbers(this.numbersFromNote(outer, path), this.numbers, this.links.length, lagging);
 				} else this.numbers = [];
 				const numbers = this.numbers;
 				const info = outer.state.field(editorInfoField, false) ?? null;

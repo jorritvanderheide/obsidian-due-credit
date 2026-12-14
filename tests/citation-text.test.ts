@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { asInTable, blockLines, cursorShown, findCell, linesAt, tableRanges, citationMetadata, citationsDocument, footnoteKey, numbersInPart, tableCell, footnoteNumbers, footnotesFor, lineStarts, listNumbers, listPlan, livePlan, look, matchDrawn, noteLinks, proseOnly, readingPlan, renumbered, sameLinks, sourcePlan, throughEdit, writtenOf, plainText, shownCitations, shownNow, silentHint, underCursor } from '../src/core/citation-text';
+import { asInTable, blockLines, cursorShown, findCell, linesAt, tableRanges, citationMetadata, citationsDocument, footnoteKey, numbersInPart, cellNumbers, tableCell, footnoteNumbers, footnotesFor, lineStarts, listNumbers, listPlan, livePlan, look, matchDrawn, noteLinks, proseOnly, readingPlan, renumbered, sameLinks, sourcePlan, throughEdit, writtenOf, plainText, shownCitations, shownNow, silentHint, underCursor } from '../src/core/citation-text';
 
 const str = (c: string) => ({ t: 'Str', c });
 const space = { t: 'Space' };
@@ -458,6 +458,21 @@ describe('numbersInPart', () => {
 
 	it('gives none when the part has another number of links', () => {
 		expect(numbersInPart(links, numbers, { from: text.indexOf('| [[b'), to: text.lastIndexOf('|') }, 3)).toEqual([null, null, null]);
+	});
+});
+
+describe('cellNumbers', () => {
+	it('takes the numbers found in the note', () => {
+		expect(cellNumbers([2], [1], 1, true)).toEqual([2]);
+		expect(cellNumbers([null], [1], 1, false)).toEqual([null]);
+	});
+
+	it('keeps the numbers found before while the note lags behind the cell and finds none', () => {
+		expect(cellNumbers([null, null], [1, 2], 2, true)).toEqual([1, 2]);
+	});
+
+	it('keeps them only when there is one for each link', () => {
+		expect(cellNumbers([null, null], [1], 2, true)).toEqual([null, null]);
 	});
 });
 
