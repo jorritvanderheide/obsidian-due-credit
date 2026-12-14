@@ -280,7 +280,6 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
 				);
 			}
 
-			/** The footnote numbers of this cell's links, from the note's editor around it. */
 			/**
 			 * The note's footnote numbers for this cell's links, counted again only
 			 * when the note or the cell changed: a long note takes a while.

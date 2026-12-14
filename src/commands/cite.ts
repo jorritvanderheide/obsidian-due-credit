@@ -97,11 +97,6 @@ export async function insertCitation(context: Context, editor: Editor, source: s
 	editor.replaceSelection(citationLink(target, page));
 }
 
-/**
- * Put a page on the citation at the cursor, or just before it, where
- * Obsidian's own `[[` leaves the cursor: adding a page there otherwise means
- * typing the key again.
- */
 /** The citation at the cursor, or just before it, and its line, or null, having said so, when there's none. */
 function citationAtCursor(editor: Editor): { line: number; link: LinkSpan } | null {
 	const cursor = editor.getCursor();
@@ -113,6 +108,11 @@ function citationAtCursor(editor: Editor): { line: number; link: LinkSpan } | nu
 	return { line: cursor.line, link };
 }
 
+/**
+ * Put a page on the citation at the cursor, or just before it, where
+ * Obsidian's own `[[` leaves the cursor: adding a page there otherwise means
+ * typing the key again.
+ */
 export async function addPage(context: Context, editor: Editor): Promise<void> {
 	const { app } = context;
 	const found = citationAtCursor(editor);
