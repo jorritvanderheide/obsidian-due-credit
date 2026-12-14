@@ -58,6 +58,7 @@ These paths are in the core's repository, not this one.
 | `src/core/installed.ts` | Which pandoc runs (`pandocExecutable`), which versions work, and finding a program on the PATH. |
 | `src/pandoc.ts` | Running pandoc, the check before a run (`runCheck`), and writing its files to a temporary folder. |
 | `src/styles.ts` | The citation styles Zotero has installed, by title. |
+| `src/vault.ts` | What a run reads from Obsidian before pandoc: the note from an editor it's open in (`noteText`), the line breaks setting from `app.json` (`hardLineBreaks`), where images are (`resourcePath`), and every key in the bibliographies (`bibliographyKeys`). Also the vault as the core asks it (`obsidianVault`). |
 | `pandoc/` | The Lua filters. |
 | `fonts/` | Open Sans, for PDF. |
 
@@ -74,8 +75,8 @@ core, and one only Due Credit makes is in its own `src/core/`. `commands/` and
    pandoc is found and asked its version (the core's `pandocFor`), and asked
    whether it would read a word of your arguments as a file (`--dump-args`).
    Each failure is a sentence saying what to do.
-2. **Read the note**, from the editor when it's open, because the file can be a
-   moment behind what you just typed.
+2. **Read the note**, from an editor it's open in, in any pane (the core's
+   `noteText`), because the file can be a moment behind what you just typed.
 3. **Prepare it** with `prepare`: the note as pandoc's markdown, its metadata,
    each paper note's key, and what each link is in the vault.
 4. **Check the citations.** Pandoc runs on the prepared note with only the

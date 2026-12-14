@@ -14,6 +14,10 @@ breaking is in [Compatibility](docs/compatibility.md).
   setting now says "Point it at Better BibTeX's .bib export", the way In the
   Open and Take the Floor say it. It used to name the setting you were
   already looking at.
+- An export from the file menu takes the note as it is in the editor, also
+  when the note is open in a pane you're not working in. Before, only the
+  active pane counted, and an export from another one could miss what you
+  typed in the last couple of seconds.
 
 ## 2.2.3
 

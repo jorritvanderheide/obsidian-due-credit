@@ -5,21 +5,23 @@ import { readFile } from 'fs/promises';
 import { homedir } from 'os';
 import path, { basename, dirname, join } from 'path';
 import { remote, shell } from 'electron';
-import { FileSystemAdapter, MarkdownView, Notice, parseYaml, type TFile } from 'obsidian';
+import { FileSystemAdapter, Notice, parseYaml, type TFile } from 'obsidian';
 import {
-	bibEntries,
+	bibliographyKeys,
 	checkArgs,
 	ExportError,
 	findOnPath,
+	hardLineBreaks,
 	insideVault,
 	isFile,
-	lineBreaks,
 	lostCitations,
 	lostDialog,
 	noteStyle,
+	noteText,
 	obsidianVault,
 	pandocFor,
 	prepare,
+	resourcePath,
 	runCheck,
 	splitFrontmatter,
 	withExtension,
@@ -45,12 +47,6 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 	if (!(adapter instanceof FileSystemAdapter)) throw new ExportError('Exporting needs the desktop app.');
 	const vault = adapter.getBasePath();
 
-	// The editor rather than the file when the note is open, since the file
-	// can be a couple of seconds behind what you just typed.
-	const current = async () => {
-		const view = app.workspace.getActiveViewOfType(MarkdownView);
-		return view?.file === file ? view.editor.getValue() : await app.vault.read(file);
-	};
 	// Not exported without them: the author and date would go missing without a word.
 	const properties = (yaml: string): unknown => {
 		try {
@@ -60,9 +56,10 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 		}
 	};
 
-	// Read once: the note's own style and template come from the same text
-	// that's exported.
-	const text = await current();
+	// Read once, from an editor the note is open in, since the file can be a
+	// couple of seconds behind what you just typed: the note's own style and
+	// template come from the same text that's exported.
+	const text = await noteText(app, file);
 	const { yaml } = splitFrontmatter(text);
 	// Every file the export needs is there, before anything slow happens.
 	const inputs = exportInputs(format, settings, yaml === null ? null : properties(yaml), whereFor(vault));
@@ -85,33 +82,12 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 		metadata: (frontmatter, title) => documentMetadata(frontmatter, title, file.basename, notes),
 	});
 
-	let appConfig: unknown = null;
-	try {
-		appConfig = JSON.parse(await adapter.read(`${app.vault.configDir}/app.json`));
-	} catch {
-		// No app.json, or one that does not parse: Obsidian's defaults.
-	}
-	const reading = {
-		bibliography,
-		resourcePath: [vault, dirname(adapter.getFullPath(file.path))].join(path.delimiter),
-		hardLineBreaks: lineBreaks(appConfig),
-		extra,
-	};
-
-	// The keys, for the filter, read here: in Lua it would open the files by
-	// their bytes, which on Windows can miss one under a user folder like Jörg's.
-	const keys: string[] = [];
-	for (const path of bibliographies) {
-		try {
-			keys.push(...bibEntries(await readFile(path, 'utf8')).map((entry) => entry.key));
-		} catch {
-			throw new ExportError(`Due Credit couldn't read the bibliography at ${path}. Check that the file is there and that you can open it.`);
-		}
-	}
+	const reading = { bibliography, resourcePath: resourcePath(adapter, file), hardLineBreaks: await hardLineBreaks(app), extra };
+	const keys = await bibliographyKeys(bibliographies, 'Due Credit');
 
 	// One folder of pandoc's files for the check and the export.
 	const own = { 'markdown.template': MARKDOWN_TEMPLATE };
-	const done = await withFiles({ ...prepared, bibliographyKeys: bibliographies.length > 0 ? keys : undefined }, own, async (files) => {
+	const done = await withFiles({ ...prepared, bibliographyKeys: keys }, own, async (files) => {
 		// The citations about to come out as plain text, as the filter itself
 		// reports them.
 		const report = await runCheck(pandoc, checkArgs({ ...files, ...reading, output: files.checked }), prepared.markdown, files.checked);
