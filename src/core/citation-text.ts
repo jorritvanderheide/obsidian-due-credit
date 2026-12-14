@@ -43,12 +43,12 @@ function markdownTarget(words: string, written: string): string | null {
 
 /**
  * The text with what an export leaves out blanked, character for character,
- * so every place stays where it is: the properties block, with `properties`,
- * code, and `%%comments%%` and `<!-- HTML comments -->`, read the way the
- * core's `splitComments` reads them. Line breaks stay.
+ * so every place stays where it is: the properties block, code, and
+ * `%%comments%%` and `<!-- HTML comments -->`, read the way the core's
+ * `splitComments` reads them. Line breaks stay.
  */
-export function proseOnly(text: string, properties = true): string {
-	const body = properties ? splitFrontmatter(text).body : text;
+export function proseOnly(text: string): string {
+	const body = splitFrontmatter(text).body;
 	const blank = (part: string) => part.replace(/[^\n]/g, '\u0000');
 	const parts = [blank(text.slice(0, text.length - body.length))];
 	let closer: string | null = null;
@@ -87,11 +87,11 @@ export function proseOnly(text: string, properties = true): string {
 /**
  * Every link in the text that could be a citation, wikilinks and Markdown
  * links to notes, in order: none in code or a comment, which an export leaves
- * out, and no embed, which isn't a citation. With `properties`, the text is a
- * whole note, and links in its properties block are left too.
+ * out, no embed, which isn't a citation, and none in the note's properties
+ * block.
  */
-export function noteLinks(text: string, properties = true): NoteLink[] {
-	const prose = proseOnly(text, properties);
+export function noteLinks(text: string): NoteLink[] {
+	const prose = proseOnly(text);
 	const found: NoteLink[] = [];
 	for (const match of prose.matchAll(LINK)) {
 		if (match[1] || match[2] === undefined) continue;
@@ -317,7 +317,7 @@ export function lineStarts(text: string): number[] {
 }
 
 /** The line `offset` is on, from `lineStarts`. */
-export function lineAt(starts: readonly number[], offset: number): number {
+function lineAt(starts: readonly number[], offset: number): number {
 	let low = 0;
 	let high = starts.length - 1;
 	while (low < high) {

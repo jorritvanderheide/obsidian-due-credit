@@ -24,10 +24,6 @@ describe('noteLinks', () => {
 		expect(text.slice(found[0]!.from, found[0]!.to)).toBe('[[b]]');
 	});
 
-	it('reads a section, without properties, when told it is one', () => {
-		expect(noteLinks('---\n[[a]]\n---', false).map((link) => link.target)).toEqual(['a']);
-	});
-
 	it('takes no link across a line break, which Obsidian does not either', () => {
 		expect(noteLinks('[[a|see\nb]] [[c]]').map((link) => link.target)).toEqual(['c']);
 	});
