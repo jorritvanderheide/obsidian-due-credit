@@ -10,6 +10,10 @@ breaking is in [Compatibility](docs/compatibility.md).
   only said that neither was found.
 - Insert citation with no bibliography set points to Settings → Due Credit →
   **Bibliography**, where it used to say "the Due Credit settings".
+- When **Bibliography** names a file that isn't a `.bib`, the line under the
+  setting now says "Point it at Better BibTeX's .bib export", the way In the
+  Open and Take the Floor say it. It used to name the setting you were
+  already looking at.
 
 ## 2.2.3
 

@@ -29,14 +29,19 @@ they're gone from `data.json` the first time it saves.
 A path setting is relative to the vault, or absolute, or starts with `~` for
 the home folder (`settingPath`, `expandHome`). A citation style without a slash
 is looked up in Zotero's styles folder, `~/Zotero/styles/<name>.csl`
-(`cslPath`).
+(`cslPath`), and one with a slash is read the way a path setting is
+(`stylePath`).
 
 A setting that has to agree with something outside the plugin says when it
 doesn't, in a line under it in the settings tab: a bibliography, Word template
 or style that isn't there, a bibliography that isn't a `.bib` (`isBibFile`), a
-refused argument, and a key property no note has (`keyPropertyStatus`). An
-export stops with a sentence when the bibliography, Word template or style
-isn't there, or the bibliography isn't a `.bib`.
+refused argument, and a key property no note has. The lines under Pandoc,
+Bibliography, Citation style and Citation key property are the core's
+(`pandocStatus`, `bibliographyStatus`, `styleStatus`, `keyPropertyStatus`),
+so every plugin says the same. The line about the PDF engine and the one
+about a style given as a web address are Due Credit's own. An export stops
+with a sentence when the bibliography, Word template or style isn't there, or
+the bibliography isn't a `.bib`.
 
 ## Pandoc
 

@@ -56,7 +56,8 @@ export function webStyle(note: boolean): string {
 /**
  * What's wrong with the bibliography a setting names, or null when nothing
  * is: a file of another kind, from which no key is read, or none at all.
- * The export, Insert citation and the settings tab all say it the same way.
+ * The export and Insert citation say it the same way, and the settings tab
+ * says it under the setting, with the core's `bibliographyStatus`.
  */
 export function bibliographyProblem(path: string, exists: (path: string) => boolean): string | null {
 	if (!isBibFile(path)) return notBibFile(path.slice(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1), 'Due Credit');

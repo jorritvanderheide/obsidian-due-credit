@@ -1,13 +1,12 @@
 import { existsSync } from 'fs';
 import { readFile } from 'fs/promises';
 import { homedir } from 'os';
-import { join } from 'path';
 import { remote } from 'electron';
 import { debounce, FileSystemAdapter, PluginSettingTab, type App, type SettingDefinitionItem } from 'obsidian';
-import { bibEntries, installedStyles, keyPropertyStatus, pandocFor, settingPath, styleChoices, stylePath, type Style, ANOTHER_STYLE } from 'obsidian-citation-core';
+import { bibliographyStatus, installedStyles, keyPropertyStatus, pandocFor, pandocStatus, settingPath, styleChoices, styleStatus, type Style, ANOTHER_STYLE } from 'obsidian-citation-core';
 import { whereFor } from '../commands/export';
 import { refused, splitArgs } from '../core/arguments';
-import { bibliographyProblem, choosePdfEngine, isWebAddress, NO_PDF_ENGINE, webStyle } from '../core/inputs';
+import { choosePdfEngine, isWebAddress, NO_PDF_ENGINE, webStyle } from '../core/inputs';
 import { loadSettings, SETTINGS, type Settings } from '../core/settings';
 import type DueCredit from '../main';
 
@@ -105,10 +104,9 @@ export class SettingsTab extends PluginSettingTab {
 	private async programs(settings: Settings, vault: string, home: string): Promise<string> {
 		let found: string;
 		try {
-			const pandoc = await pandocFor(settings.pandocPath, vault, SETTINGS);
-			found = ` Found pandoc${pandoc.version ? ` ${pandoc.version}` : ''} at ${pandoc.executable}.${pandoc.notice ? ` ⚠ ${pandoc.notice}` : ''}`;
+			found = pandocStatus(await pandocFor(settings.pandocPath, vault, SETTINGS));
 		} catch (error) {
-			found = ` ⚠ ${error instanceof Error ? error.message : String(error)}`;
+			found = pandocStatus({ error });
 		}
 		const engine = choosePdfEngine(splitArgs(settings.extraArgs, home), whereFor(vault).onPath);
 		if (engine.kind === 'found') found += ` A PDF goes through ${engine.engine}.`;
@@ -119,15 +117,7 @@ export class SettingsTab extends PluginSettingTab {
 	/** What's wrong with the bibliography, or how many works it holds, so you know it's the right one. */
 	private async bibliography(settings: Settings, vault: string, home: string): Promise<string> {
 		if (settings.bibliography === '') return '';
-		const file = settingPath(settings.bibliography, vault, home);
-		const problem = bibliographyProblem(file, existsSync);
-		if (problem !== null) return ` ⚠ ${problem}`;
-		try {
-			const works = bibEntries(await readFile(file, 'utf8')).length;
-			return works === 0 ? ` ⚠ There's nothing to cite in ${file} yet.` : ` Found ${works} ${works === 1 ? 'work' : 'works'} in it.`;
-		} catch {
-			return ` ⚠ Due Credit couldn't read ${file}. Check that you can open it.`;
-		}
+		return bibliographyStatus(settingPath(settings.bibliography, vault, home), 'Due Credit', 'export', existsSync, (path) => readFile(path, 'utf8'));
 	}
 
 	private keyProperty(property: string): string {
@@ -135,12 +125,8 @@ export class SettingsTab extends PluginSettingTab {
 	}
 
 	private csl(value: string, vault: string, home: string, styles: Style[]): string {
-		// Said plainly: pandoc's own style is a fine answer, and needs no styles.
-		const none = styles.length === 0 ? ` Zotero's styles folder, ${join(home, 'Zotero', 'styles')}, has no styles. Install a style in Zotero, or choose Another .csl file… to pick one.` : '';
-		if (value === '') return none;
 		if (isWebAddress(value)) return ` ⚠ ${webStyle(false)}`;
-		const file = stylePath(value, vault, home);
-		return existsSync(file) ? '' : ` ⚠ There's no citation style at ${file}.`;
+		return styleStatus(value, vault, home, styles.length > 0, existsSync);
 	}
 
 	/** Worked out from the setting alone, so always as it is. */
