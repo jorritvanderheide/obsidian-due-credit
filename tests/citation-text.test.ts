@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { asInTable, blockLines, cursorShown, findCell, linesAt, tableRanges, citationMetadata, citationsDocument, footnoteKey, numbersInPart, tableCell, footnoteNumbers, footnotesFor, lineStarts, listNumbers, listPlan, livePlan, look, matchDrawn, noteLinks, proseOnly, readingPlan, renumbered, sameLinks, sourcePlan, throughEdit, plainText, shownCitations, shownNow, silentHint, underCursor } from '../src/core/citation-text';
+import { asInTable, blockLines, cursorShown, findCell, linesAt, tableRanges, citationMetadata, citationsDocument, footnoteKey, numbersInPart, tableCell, footnoteNumbers, footnotesFor, lineStarts, listNumbers, listPlan, livePlan, look, matchDrawn, noteLinks, proseOnly, readingPlan, renumbered, sameLinks, sourcePlan, throughEdit, writtenOf, plainText, shownCitations, shownNow, silentHint, underCursor } from '../src/core/citation-text';
 
 const str = (c: string) => ({ t: 'Str', c });
 const space = { t: 'Space' };
@@ -26,6 +26,13 @@ describe('noteLinks', () => {
 
 	it('takes no link across a line break, which Obsidian does not either', () => {
 		expect(noteLinks('[[a|see\nb]] [[c]]').map((link) => link.target)).toEqual(['c']);
+	});
+});
+
+describe('writtenOf', () => {
+	it('gives each link as written, in order', () => {
+		const text = 'As [[a]] and [x](b.md) say.';
+		expect(writtenOf(text, noteLinks(text))).toEqual(['[[a]]', '[x](b.md)']);
 	});
 });
 

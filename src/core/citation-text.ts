@@ -109,6 +109,11 @@ export function noteLinks(text: string): NoteLink[] {
 	return found.sort((a, b) => a.from - b.from);
 }
 
+/** Each link as written in `text`, of which they're the `noteLinks`: what pandoc is asked about. */
+export function writtenOf(text: string, links: readonly NoteLink[]): string[] {
+	return links.map((link) => text.slice(link.from, link.to));
+}
+
 /**
  * The document pandoc makes the citations from: each link as written, a
  * paragraph of its own, so the nth paragraph that comes back is the nth link.

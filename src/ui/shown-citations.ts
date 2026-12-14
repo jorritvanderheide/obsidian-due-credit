@@ -10,7 +10,7 @@
 import { editorInfoField, editorLivePreviewField, Keymap, setTooltip, type HoverParent, type MarkdownPostProcessorContext } from 'obsidian';
 import { Prec, StateEffect, type Text } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, WidgetType, type DecorationSet, type ViewUpdate } from '@codemirror/view';
-import { asInTable, blockLines, cursorShown, findCell, footnoteKey, footnotesFor, lineStarts, linesAt, listPlan, livePlan, noteLinks, numbersInPart, readingPlan, tableCell, tableRanges, renumbered, silentHint, sourcePlan, throughEdit, type Footnotes, type Look, type NoteLink, type OwnFootnote, type Shown } from '../core/citation-text';
+import { asInTable, blockLines, cursorShown, findCell, footnoteKey, footnotesFor, lineStarts, linesAt, listPlan, livePlan, noteLinks, numbersInPart, readingPlan, tableCell, tableRanges, renumbered, silentHint, sourcePlan, throughEdit, writtenOf, type Footnotes, type Look, type NoteLink, type OwnFootnote, type Shown } from '../core/citation-text';
 import type { CitationRenderer } from '../commands/render-citations';
 import type { Context } from '../context';
 
@@ -145,9 +145,9 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
 	const plugin = ViewPlugin.fromClass(
 		class {
 			decorations: DecorationSet;
-			private links: NoteLink[];
+			private links: NoteLink[] = [];
 			/** Each link as written, the same length as `links`. */
-			private written: string[];
+			private written: string[] = [];
 			private rescan: number | null = null;
 			/** Each link's footnote number, the same length as `links`, and the text and footnotes they were counted for. */
 			private numbers: (number | null)[] = [];
@@ -161,9 +161,7 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
 			private readonly stop: () => void;
 
 			constructor(private readonly view: EditorView) {
-				this.links = noteLinks(view.state.doc.toString());
-				this.tables = tableRanges(view.state.doc.toString(), lineStarts(view.state.doc.toString()));
-				this.written = this.links.map((link) => view.state.doc.sliceString(link.from, link.to));
+				this.scan();
 				this.decorations = this.draw();
 				this.stop = renderer.listen((path) => {
 					if (path === null || path === this.path()) this.view.dispatch({ effects: redraw.of(null) });
@@ -183,10 +181,7 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
 					if (this.rescan !== null) window.clearTimeout(this.rescan);
 					this.rescan = window.setTimeout(() => {
 						this.rescan = null;
-						const doc = this.view.state.doc;
-						this.links = noteLinks(doc.toString());
-						this.tables = tableRanges(doc.toString(), lineStarts(doc.toString()));
-						this.written = this.links.map((link) => doc.sliceString(link.from, link.to));
+						this.scan();
 						this.view.dispatch({ effects: redraw.of(null) });
 					}, RESCAN);
 				}
@@ -198,6 +193,14 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
 			destroy(): void {
 				this.stop();
 				if (this.rescan !== null) window.clearTimeout(this.rescan);
+			}
+
+			/** Read the note for its links and tables. */
+			private scan(): void {
+				const text = this.view.state.doc.toString();
+				this.links = noteLinks(text);
+				this.tables = tableRanges(text, lineStarts(text));
+				this.written = writtenOf(text, this.links);
 			}
 
 			/** The editor of the note around this one, when this is a table cell being edited, which holds only the cell. */
@@ -289,10 +292,7 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
 				if (this.cellCount?.doc === outer.state.doc && this.cellCount.cell === cellText) return this.cellCount.numbers;
 				const text = outer.state.doc.toString();
 				const links = noteLinks(text);
-				const shown = renderer.peek(
-					path,
-					links.map((link) => text.slice(link.from, link.to)),
-				);
+				const shown = renderer.peek(path, writtenOf(text, links));
 				const counted = footnotesFor(text, links, shown);
 				// By its row and column once it's on the page, which tells two cells
 				// with the same text apart; by its text before, as when it's just made.
@@ -403,7 +403,7 @@ export function showInReading(host: Context, renderer: CitationRenderer, onUnloa
 		const known = reads.get(path);
 		if (known?.text === text) return known;
 		const links = noteLinks(text);
-		const fresh = { text, links, written: links.map((link) => text.slice(link.from, link.to)), starts: lineStarts(text) };
+		const fresh = { text, links, written: writtenOf(text, links), starts: lineStarts(text) };
 		reads.delete(path);
 		reads.set(path, fresh);
 		if (reads.size > 4) reads.delete(reads.keys().next().value ?? path);
