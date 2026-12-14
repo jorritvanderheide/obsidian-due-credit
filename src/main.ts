@@ -1,5 +1,5 @@
 import { MarkdownView, Notice, Plugin, TFile } from 'obsidian';
-import { ExportError } from 'obsidian-citation-core';
+import { ExportError, failureMessage } from 'obsidian-citation-core';
 import { addPage, insertCitation, toggleAuthorAt } from './commands/cite';
 import { exportNote } from './commands/export';
 import { FORMATS, type Format } from './core/formats';
@@ -116,13 +116,8 @@ export default class DueCredit extends Plugin {
 	 */
 	private attempt(done: Promise<void>) {
 		done.catch((error: unknown) => {
-			const message = error instanceof Error ? error.message : String(error);
-			if (error instanceof ExportError || message.includes('This is a bug.')) {
-				new Notice(message, 0);
-				return;
-			}
-			console.error(error);
-			new Notice(`Due Credit ran into something it didn't expect. This is a bug. Please open an issue, and say what you were doing. (${message})`, 0);
+			if (!(error instanceof ExportError)) console.error(error);
+			new Notice(failureMessage(error, 'Due Credit'), 0);
 		});
 	}
 }
