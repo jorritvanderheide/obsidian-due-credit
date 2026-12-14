@@ -8,6 +8,8 @@ breaking is in [Compatibility](docs/compatibility.md).
 - When Due Credit can't find xelatex or typst, Settings → Due Credit says what
   an export says: install one, and restart Obsidian so it sees it. Before, it
   only said that neither was found.
+- Insert citation with no bibliography set points to Settings → Due Credit →
+  **Bibliography**, where it used to say "the Due Credit settings".
 
 ## 2.2.3
 

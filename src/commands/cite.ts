@@ -21,7 +21,7 @@ async function readWorks(context: Context): Promise<Entry[] | string> {
 	const adapter = app.vault.adapter;
 	// Due Credit is desktop only (isDesktopOnly), where the adapter is this one.
 	if (!(adapter instanceof FileSystemAdapter)) return 'Insert citation needs the desktop app.';
-	if (settings.bibliography === '') return 'Insert citation picks a paper from your bibliography, but no bibliography is set. Set its path in the Due Credit settings.';
+	if (settings.bibliography === '') return 'Insert citation picks a paper from your bibliography, but no bibliography is set. Set its path in Settings → Due Credit → Bibliography.';
 	const path = settingPath(settings.bibliography, adapter.getBasePath(), homedir());
 	const problem = bibliographyProblem(path, existsSync);
 	if (problem !== null) return problem;
