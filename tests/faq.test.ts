@@ -6,7 +6,8 @@
 //
 // How a heading matches. A heading quoted whole, `### "…"`, holds one message,
 // or two joined by `" or "` or `": "` (a title and its message). Every string
-// and template literal in the sources is read with TypeScript, and a `${…}` in
+// and template literal in the sources is read whole with TypeScript, so a
+// literal inside another one counts only as part of it, and a `${…}` in
 // one is filled in where the code says what it holds: a constant, a property of
 // a constant object, a conditional between strings, a string-literal type, or
 // an entry in HOLES below. Anything else stays a hole. A heading matches a
@@ -75,6 +76,7 @@ for (const file of program.getSourceFiles()) {
 	const visit = (node: ts.Node) => {
 		if (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node) || (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken)) {
 			for (const text of texts(node)) literals.add(text.replace(/\s+/g, ' '));
+			return;
 		}
 		ts.forEachChild(node, visit);
 	};
