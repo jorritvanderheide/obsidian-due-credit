@@ -3,7 +3,7 @@
 What changed in each release of Due Credit, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
-## Unreleased
+## 2.3.1
 
 - When Due Credit can't read the citation style, it says so, and what to do.
   Before, it said this was a bug.
