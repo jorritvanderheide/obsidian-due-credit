@@ -8,6 +8,9 @@ breaking is in [Compatibility](docs/compatibility.md).
 - When Due Credit can't read the citation style, it says so, and what to do.
   Before, it said this was a bug.
 - The FAQ says how to cite only from one Zotero collection.
+- In Live Preview, a citation of a paper whose note you haven't made yet is
+  greyed out, the way Obsidian shows a link to a missing note. Before, it
+  looked like a link to a note that's there, though Reading view greyed it.
 
 ## 2.3.0
 

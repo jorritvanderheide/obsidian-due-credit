@@ -7,7 +7,7 @@
 // Wiring only. Which links there are is `noteLinks`, what each shows comes
 // from pandoc (`CitationRenderer`), and what goes where is `livePlan`,
 // `sourcePlan`, `readingPlan` and `listPlan`, all in `core/drawing.ts`.
-import { editorInfoField, editorLivePreviewField, Keymap, setTooltip, type HoverParent, type MarkdownPostProcessorContext } from 'obsidian';
+import { editorInfoField, editorLivePreviewField, getLinkpath, Keymap, setTooltip, type HoverParent, type MarkdownPostProcessorContext } from 'obsidian';
 import { Prec, StateEffect, type Text } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, WidgetType, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import { noteLinks, silentHint, writtenOf, type NoteLink, type Shown } from '../core/citation-text';
@@ -83,17 +83,19 @@ class Citation extends WidgetType {
 		private readonly target: string,
 		private readonly source: string,
 		private readonly hoverParent: HoverParent | null,
+		private readonly unresolved: boolean,
 	) {
 		super();
 	}
 
 	eq(other: Citation): boolean {
-		return JSON.stringify(other.look) === JSON.stringify(this.look) && other.target === this.target && other.source === this.source;
+		return JSON.stringify(other.look) === JSON.stringify(this.look) && other.target === this.target && other.source === this.source && other.unresolved === this.unresolved;
 	}
 
 	// Obsidian's own classes for a link in Live Preview, so it looks like one.
 	// Under a footnote style, those of a footnote of yours, `[3]`, with the
-	// export's number, and the footnote on hover.
+	// export's number, and the footnote on hover. A link to a note that isn't
+	// there yet is greyed the way Obsidian greys it, as in Reading view.
 	toDOM(): HTMLElement {
 		let el: HTMLElement;
 		if (this.look.kind === 'footnote') {
@@ -103,6 +105,7 @@ class Citation extends WidgetType {
 			el = createSpan({ cls: 'cm-hmd-internal-link due-credit-citation' });
 			drawWords(el.createSpan({ cls: 'cm-underline' }), this.look, this.renderer);
 		}
+		if (this.unresolved) el.addClass('is-unresolved');
 		const workspace = this.host.app.workspace;
 		el.addEventListener('click', (event) => {
 			event.preventDefault();
@@ -143,6 +146,11 @@ class FootnoteNumber extends WidgetType {
 	}
 }
 
+/** Whether a link's note isn't in the vault yet. */
+function unresolved(host: Context, target: string, source: string): boolean {
+	return host.app.metadataCache.getFirstLinkpathDest(getLinkpath(target), source) === null;
+}
+
 /** The editor extension, registered once for every markdown editor. */
 export function shownCitations(host: Context, renderer: CitationRenderer) {
 	const plugin = ViewPlugin.fromClass(
@@ -162,6 +170,8 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
 			/** For a table cell's editor: its footnote numbers, and the note and cell text they were counted for. */
 			private cellCount: { doc: Text; cell: string; numbers: (number | null)[] } | null = null;
 			private readonly stop: () => void;
+			/** Stops drawing again when the vault's links resolve, as when a paper's note is made. */
+			private readonly stopResolved: () => void;
 
 			constructor(private readonly view: EditorView) {
 				this.scan();
@@ -169,6 +179,9 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
 				this.stop = renderer.listen((path) => {
 					if (path === null || path === this.path()) this.view.dispatch({ effects: redraw.of(null) });
 				});
+				const metadata = host.app.metadataCache;
+				const resolved = metadata.on('resolved', () => this.view.dispatch({ effects: redraw.of(null) }));
+				this.stopResolved = () => metadata.offref(resolved);
 			}
 
 			update(update: ViewUpdate): void {
@@ -195,6 +208,7 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
 
 			destroy(): void {
 				this.stop();
+				this.stopResolved();
 				if (this.rescan !== null) window.clearTimeout(this.rescan);
 			}
 
@@ -247,7 +261,7 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
 				const plan = livePlan(this.links, shown, this.numbers, this.own, state.selection.ranges, (from, to) => state.sliceDoc(from, to), { tables: this.tables });
 				const drawn = plan.citations.map(({ link, look }) => {
 					const { from, to, target } = this.links[link]!;
-					return Decoration.replace({ widget: new Citation(host, renderer, look, target, path, info) }).range(from, to);
+					return Decoration.replace({ widget: new Citation(host, renderer, look, target, path, info, unresolved(host, target, path)) }).range(from, to);
 				});
 				for (const ref of plan.footnotes) drawn.push(Decoration.replace({ widget: new FootnoteNumber(ref.number) }).range(ref.from, ref.to));
 				return Decoration.set(drawn, true);
@@ -275,8 +289,9 @@ export function shownCitations(host: Context, renderer: CitationRenderer) {
 				const plan = livePlan(this.links, shown, numbers, [], cursorShown(this.view.hasFocus, state.selection.ranges), (from, to) => state.sliceDoc(from, to), { footnotesNeedNumbers: true });
 				return Decoration.set(
 					plan.citations.map(({ link, look }) => {
-						const { from, to, target } = this.links[link]!;
-						return Decoration.replace({ widget: new Citation(host, renderer, look, target.replace(/\\$/, ''), path, info) }).range(from, to);
+						const { from, to } = this.links[link]!;
+						const target = this.links[link]!.target.replace(/\\$/, '');
+						return Decoration.replace({ widget: new Citation(host, renderer, look, target, path, info, unresolved(host, target, path)) }).range(from, to);
 					}),
 					true,
 				);
