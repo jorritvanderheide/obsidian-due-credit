@@ -7,6 +7,7 @@ breaking is in [Compatibility](docs/compatibility.md).
 
 - When Due Credit can't read the citation style, it says so, and what to do.
   Before, it said this was a bug.
+- The FAQ says how to cite only from one Zotero collection.
 
 ## 2.3.0
 

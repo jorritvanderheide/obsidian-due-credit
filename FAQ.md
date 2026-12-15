@@ -297,6 +297,18 @@ have. `[[marsh2024|marsh2024, p. 12]]` works better, and it's what
 The README covers the common ones. [Citations](docs/citations.md) in the docs
 lists every form Due Credit reads.
 
+### Can I cite only from one Zotero collection?
+
+Yes. Due Credit cites from the one `.bib` file in **Bibliography**, so export
+only that collection. In Zotero, right-click the collection, choose Export
+Collection…, pick the format Better BibTeX, tick Keep updated, and point
+**Bibliography** at the `.bib` file it saves. Only that collection's papers
+are offered after `@` and by **Insert citation**, and a link to any other
+paper exports as its text. Settings are per vault, so a vault for one paper,
+course or talk can have its own collection. Better BibTeX gives a paper the
+same key in every export, so your links still work if you later point
+**Bibliography** at your whole library.
+
 ## Footnote styles
 
 ### How do citations work with a footnote style?
