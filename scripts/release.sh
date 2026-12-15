@@ -98,22 +98,24 @@ jj git push --remote codeberg -b main
 commit=$(jj log -r main --no-graph -T 'commit_id')
 
 # Waits for the run of a workflow on GitHub, by the commit or tag it ran for,
-# and fails when that run did.
+# and fails when that run did. The last argument is what's left to do by hand
+# once the mirror has synced: main is pushed by then, and running the script
+# again stops at its guards, since the change it wrote isn't empty.
 wait_for() {
-	local workflow=$1 field=$2 value=$3 id=""
+	local workflow=$1 field=$2 value=$3 rest=$4 id=""
 	for _ in $(seq 1 90); do
 		id=$(gh run list -R "$github_owner/$repo" --workflow "$workflow" --limit 10 --json databaseId,headSha,headBranch \
 			-q ".[] | select(.$field == \"$value\") | .databaseId" | head -1)
 		[ -n "$id" ] && break
 		sleep 10
 	done
-	[ -n "$id" ] || fail "no $workflow run on GitHub for $value after 15 minutes; is the mirror pushing?"
+	[ -n "$id" ] || fail "no $workflow run on GitHub for $value after 15 minutes. Codeberg's push mirror may not have synced: press Synchronize now under the repository's Settings → Repository → Mirror settings on Codeberg. Then, $rest"
 	gh run watch -R "$github_owner/$repo" "$id" --exit-status >/dev/null || fail "the $workflow run for $value failed: https://github.com/$github_owner/$repo/actions/runs/$id"
 }
 
 if [ ! -f manifest.json ]; then
 	echo "release: waiting for CI on the GitHub mirror before tagging"
-	wait_for ci.yml headSha "$commit"
+	wait_for ci.yml headSha "$commit" "once CI has passed on it, tag it by hand, as this script would: jj tag set $version -r main && git push codeberg $version"
 	jj tag set "$version" -r main >/dev/null
 	git push codeberg "$version"
 	echo "release: $version tagged; move each plugin's pin to it"
@@ -123,7 +125,7 @@ fi
 jj tag set "$version" -r main >/dev/null
 git push codeberg "$version"
 echo "release: waiting for the release run"
-wait_for release.yml headBranch "$version"
+wait_for release.yml headBranch "$version" "once the release run has passed, check each file in the draft with gh attestation verify and publish it with gh release edit $version -R $github_owner/$repo --draft=false, as this script would"
 
 files=$(mktemp -d)
 gh release download "$version" -R "$github_owner/$repo" -D "$files"
