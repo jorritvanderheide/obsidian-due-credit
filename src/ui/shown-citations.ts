@@ -95,7 +95,7 @@ class Citation extends WidgetType {
 	// Obsidian's own classes for a link in Live Preview, so it looks like one.
 	// Under a footnote style, those of a footnote of yours, `[3]`, with the
 	// export's number, and the footnote on hover. A link to a note that isn't
-	// there yet is greyed the way Obsidian greys it, as in Reading view.
+	// there yet looks the way Obsidian shows one, as in Reading view.
 	toDOM(): HTMLElement {
 		let el: HTMLElement;
 		if (this.look.kind === 'footnote') {

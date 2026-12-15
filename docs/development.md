@@ -58,7 +58,9 @@ under `## Unreleased`.
 
 ## Tests
 
-Tests are in `tests/`, one per file in `src/core/`, named after it. The core's
+Tests are in `tests/`, one per file in `src/core/`, named after it, and
+`faq.test.ts`, which checks that the FAQ quotes only messages the code still
+says. The core's
 tests, the filters through a real pandoc among them, are in the core.
 
 ### Moving to a newer pandoc

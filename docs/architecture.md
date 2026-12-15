@@ -32,7 +32,7 @@ and your Pandoc arguments. The rest wires the two to Obsidian.
 | `src/commands/render-citations.ts` | Pandoc run on a note's links the way an export runs it, for Show citations as they read, with the timers that wait for typing to stop, the notices, and telling the editors and Reading view to draw again. `CitationRuns` decides what counts. |
 | `src/ui/` | The confirmation dialog, the settings tab, the citation picker (`citation-picker.ts`), the suggestions after `@` (`citation-suggest.ts`), citations shown as they read in Live Preview and Reading view (`shown-citations.ts`) and the page question (`prompt.ts`). |
 | `src/context.ts` | What a command gets from the plugin: the app, the settings and a way to save them, and nothing else. |
-| `src/main.ts` | Registers the commands, the `@` suggestions, the file menu items, and the editor extension and Reading view processor for citations shown as they read, with the vault events they need. |
+| `src/main.ts` | Registers the commands, the `@` suggestions, the file menu items, and the editor extension and Reading view processor for citations shown as they read, with the vault events they need. The editor extension listens itself for the vault's links to resolve, to show which citations have no note. |
 | `src/modules.d.ts` | What esbuild bundles from the core, and the part of Electron used here. |
 | `styles.css` | The grey empty brackets for a citation your style prints nothing for, and the raised grey look of a citation that's a footnote in source mode. |
 
