@@ -152,6 +152,14 @@ the list, and pick the style in the `styles` folder of your Zotero data
 folder. For one note only, give it a `csl` property with the full path to a
 `.csl` file, like `csl: ~/Zotero-data/styles/apa.csl`.
 
+### "Due Credit couldn't read the citation style. Check that you can open the file, or choose another style in the note's csl property or in Settings → Due Credit → Citation style. (…)"
+
+The style is there, but Due Credit couldn't open it. Usually your user
+account isn't allowed to read it, or the path points at a folder. The path and
+what your system said are at the end, in brackets. Check that you can open the
+file in a text editor, or choose another style: in the note's `csl` property
+when the note names one, and under **Citation style** otherwise.
+
 ### "There's no Word template at …"
 
 Settings → Due Credit → **Word template** points at a file that isn't there.

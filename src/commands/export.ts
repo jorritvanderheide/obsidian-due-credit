@@ -76,7 +76,7 @@ export async function exportNote(context: Context, file: TFile, format: Format):
 	}
 
 	const lookup = obsidianVault({ metadataCache: app.metadataCache, adapter }, file.path, properties);
-	const notes = csl !== null && noteStyle(await readFile(csl, 'utf8'));
+	const notes = csl !== null && noteStyle(await styleText(csl));
 	const prepared = prepare(text, lookup, {
 		keyProperty: settings.keyProperty,
 		metadata: (frontmatter, title) => documentMetadata(frontmatter, title, file.basename, notes),
@@ -179,4 +179,14 @@ function exported(output: string, warnings: string): void {
 		if (warnings) el.createEl('pre', { text: warnings });
 	});
 	new Notice(fragment, warnings ? 0 : 10000);
+}
+
+/** The citation style's file. It is there, `exportInputs` checked, so a failure here is one you can fix. */
+async function styleText(csl: string): Promise<string> {
+	try {
+		return await readFile(csl, 'utf8');
+	} catch (error) {
+		const why = error instanceof Error ? error.message : String(error);
+		throw new ExportError(`Due Credit couldn't read the citation style. Check that you can open the file, or choose another style in the note's csl property or in ${SETTINGS} → Citation style. (${csl}: ${why})`);
+	}
 }

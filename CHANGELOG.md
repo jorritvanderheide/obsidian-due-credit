@@ -3,6 +3,11 @@
 What changed in each release of Due Credit, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- When Due Credit can't read the citation style, it says so, and what to do.
+  Before, it said this was a bug.
+
 ## 2.3.0
 
 - **Toggle author in citation** puts the author back on a citation written
