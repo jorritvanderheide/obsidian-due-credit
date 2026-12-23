@@ -3,6 +3,13 @@
 What changed in each release of Due Credit, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
+## Unreleased
+
+- **One Export row on a note's menu.** Right-click a note and choose
+  **Export**, then Word, PDF or Markdown. The three exports used to be three
+  rows among Obsidian's own, mixed with other plugins' items. With Take the
+  Floor installed, its slides export is behind the same row.
+
 ## 2.3.1
 
 - When Due Credit can't read the citation style, it says so, and what to do.

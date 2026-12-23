@@ -56,6 +56,7 @@ These paths are in the core's repository, not this one.
 | `src/core/document.ts` | The document's metadata, how every run reads a note and the check's arguments (`readingArgs`, `citingArgs`, `checkArgs`), and what pandoc's error output means. |
 | `src/core/paths.ts` | Settings paths, `~`, where a citation style is, whether a file is a `.bib`, what to say when a file isn't there, and whether a path is inside the vault. |
 | `src/core/installed.ts` | Which pandoc runs (`pandocExecutable`), which versions work, and finding a program on the PATH. |
+| `src/core/menu-groups.ts` | Where the plugin's items go on a note's right-click menu, and the order of the groups that Loose Ends, Paper Trail, Due Credit, Take the Floor and In the Open add to it. The same file in all five. |
 | `src/pandoc.ts` | Running pandoc, the check before a run (`runCheck`), and writing its files to a temporary folder. |
 | `src/styles.ts` | The citation styles Zotero has installed, by title. |
 | `src/vault.ts` | What a run reads from Obsidian before pandoc: the note from an editor it's open in (`noteText`), the line breaks setting from `app.json` (`hardLineBreaks`), where images are (`resourcePath`), and every key in the bibliographies (`bibliographyKeys`). Also the vault as the core asks it (`obsidianVault`). |

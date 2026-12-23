@@ -76,8 +76,8 @@ Due Credit needs Obsidian 1.13 or later, on desktop.
    `Archives shape what can be known [[marsh2024]].` You can also type `@`,
    which opens a list of your papers, and then part of an author, title or
    key, like `@marsh`, to narrow it down. Typing the link yourself works just as well.
-3. **Export it.** Run **Export to Word**, or right-click the note and choose it
-   from the menu. Pick where to save it, and open the file. The sentence now
+3. **Export it.** Run **Export to Word**, or right-click the note and choose
+   **Export**, then **Word**. Pick where to save it, and open the file. The sentence now
    reads "Archives shape what can be known (Marsh 2024).", and there's a
    reference list at the end.
 
@@ -88,7 +88,7 @@ Due Credit cites from your `.bib`, and doesn't make a note for each paper. A
 link cites the paper either way, note or not. For a note per paper, use
 [Paper Trail](#101-paper-trail), or click the link to make one yourself.
 
-<!-- SCREENSHOT images/export: the menu of a note, with Export to Word, Export to PDF and Export to Markdown -->
+<!-- SCREENSHOT images/export: the menu of a note, with Export open and Word, PDF and Markdown behind it -->
 
 <br/>
 
@@ -386,8 +386,8 @@ you already use. You can set your own in Settings → Hotkeys.
 - `Due Credit: Export to Markdown` - Plain Markdown under its title, with
   citations, for pasting elsewhere.
 
-Each export is also on a note's right-click menu, in the file explorer or on
-its tab, so you can export a note without opening it.
+Each export is also on a note's right-click menu, under **Export**, in the file
+explorer or on its tab. That way you can export a note without opening it.
 
 <br/>
 

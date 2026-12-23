@@ -3,6 +3,7 @@ import { ExportError, failureMessage } from 'obsidian-citation-core';
 import { addPage, insertCitation, toggleAuthorAt } from './commands/cite';
 import { exportNote } from './commands/export';
 import { FORMATS, type Format } from './core/formats';
+import { EXPORT_SUBMENU, useGroup } from './core/menu-groups';
 import { citationSettings, loadSettings, type Settings } from './core/settings';
 import { CitationSuggest } from './ui/citation-suggest';
 import { CitationRenderer } from './commands/render-citations';
@@ -67,12 +68,16 @@ export default class DueCredit extends Plugin {
 		this.registerEvent(
 			this.app.workspace.on('file-menu', (menu, file) => {
 				if (!(file instanceof TFile) || file.extension !== 'md') return;
+				// One Export row with the formats behind it, shared with Take the
+				// Floor's slides (`core/menu-groups.ts`). Where a menu can't do that,
+				// a row per format among Obsidian's own actions, as it was.
+				const group = useGroup(menu, 'output.export', EXPORT_SUBMENU);
 				for (const format of Object.keys(FORMATS) as Format[]) {
 					menu.addItem((item) =>
 						item
-							.setTitle(`Export to ${FORMATS[format].name}`)
+							.setTitle(group ? FORMATS[format].name : `Export to ${FORMATS[format].name}`)
 							.setIcon('file-output')
-							.setSection('action')
+							.setSection(group ?? 'action')
 							.onClick(() => this.attempt(exportNote(this, file, format))),
 					);
 				}
