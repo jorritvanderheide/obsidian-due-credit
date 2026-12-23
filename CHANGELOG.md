@@ -3,7 +3,7 @@
 What changed in each release of Due Credit, newest first. What counts as
 breaking is in [Compatibility](docs/compatibility.md).
 
-## Unreleased
+## 2.4.0
 
 - **One Export row on a note's menu.** Right-click a note and choose
   **Export**, then Word, PDF or Markdown. The three exports used to be three
